@@ -7,6 +7,7 @@ import {
   integer,
   primaryKey,
   text,
+  timestamp,
   unique,
   uniqueIndex,
   uuid,
@@ -83,12 +84,15 @@ export const users = pos.table(
     email: text(),
     fullName: text().notNull(),
     passwordHash: text().notNull(),
-    /** PIN de 4 a 6 dígitos para autorizar en la caja (solo administradores). */
+    /** PIN de 4 a 6 dígitos para autorizar en la caja (solo administradores; Fase 4). */
     pinHash: text(),
+    pinFailedCount: integer().notNull().default(0),
+    pinLockedUntil: timestamp({ withTimezone: true }),
     isPlatformAdmin: boolean().notNull().default(false),
-    /** Sube al cambiar rol, clave o desactivar: los tokens anteriores dejan de valer. */
+    /** Sube al cambiar clave, rol o desactivar: los tokens anteriores dejan de valer. */
     tokenVersion: integer().notNull().default(1),
     mustChangePassword: boolean().notNull().default(false),
+    lastLoginAt: timestamp({ withTimezone: true }),
     isActive: isActive(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

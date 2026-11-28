@@ -1,3 +1,5 @@
+import { Public } from '@nestjs/authentication';
+import { SkipThrottle } from '@nestjs/throttler';
 import { Controller, Get, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
@@ -25,6 +27,9 @@ export class DatabaseHealthIndicator {
   }
 }
 
+/** Público y sin límite de peticiones: lo consultan los monitores y la página de estado. */
+@Public()
+@SkipThrottle()
 @Controller()
 export class HealthController {
   constructor(

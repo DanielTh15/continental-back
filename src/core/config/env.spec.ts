@@ -3,7 +3,22 @@ import { validateEnv } from './env';
 describe('configuración (.env)', () => {
   const base = {
     DATABASE_URL: 'postgresql://pos_app:x@localhost:5432/pos_dev',
+    JWT_SECRET: 'un-secreto-de-prueba-con-32-bytes-o-mas-xx',
   };
+
+  it('exige un JWT_SECRET de 32 bytes o más que no sea el de ejemplo', () => {
+    expect(() => validateEnv({ ...base, JWT_SECRET: 'corto' })).toThrow(
+      /JWT_SECRET/,
+    );
+    expect(() =>
+      validateEnv({
+        ...base,
+        JWT_SECRET: 'CAMBIAR_POR_UN_SECRETO_ALEATORIO_DE_32_BYTES_O_MAS',
+      }),
+    ).toThrow(/JWT_SECRET/);
+    const { JWT_SECRET: _omit, ...withoutSecret } = base;
+    expect(() => validateEnv(withoutSecret)).toThrow(/JWT_SECRET/);
+  });
 
   it('aplica los valores por defecto y convierte tipos', () => {
     const env = validateEnv({

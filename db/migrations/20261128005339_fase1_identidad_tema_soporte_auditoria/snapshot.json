@@ -1,0 +1,1455 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ba7d46ca-12ad-422f-a58c-982abb0f009b",
+  "prevIds": [
+    "0e25ecf7-6c12-48c3-9bca-e80ca22d57ff"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_schema",
+      "statementTarget": [
+        "schema",
+        "pos_auth"
+      ],
+      "writes": [
+        "s|sch|pos_auth",
+        "n|sch|pos_auth",
+        "e|sch|pos_auth"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "audit_events"
+      ],
+      "writes": [
+        "s|tbl|pos.audit_events",
+        "n|tbl|pos.audit_events",
+        "e|tbl|pos.audit_events",
+        "n|rel|pos.audit_events",
+        "n|type|pos.audit_events",
+        "n|rel|pos.audit_events_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "support_sessions"
+      ],
+      "writes": [
+        "s|tbl|pos.support_sessions",
+        "n|tbl|pos.support_sessions",
+        "e|tbl|pos.support_sessions",
+        "n|rel|pos.support_sessions",
+        "n|type|pos.support_sessions",
+        "n|rel|pos.support_sessions_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|tbl|pos.tenant_themes",
+        "n|tbl|pos.tenant_themes",
+        "e|tbl|pos.tenant_themes",
+        "n|rel|pos.tenant_themes",
+        "n|type|pos.tenant_themes",
+        "n|rel|pos.tenant_themes_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos_auth",
+        "refresh_tokens"
+      ],
+      "writes": [
+        "s|tbl|pos_auth.refresh_tokens",
+        "n|tbl|pos_auth.refresh_tokens",
+        "e|tbl|pos_auth.refresh_tokens",
+        "n|rel|pos_auth.refresh_tokens",
+        "n|type|pos_auth.refresh_tokens",
+        "n|rel|pos_auth.refresh_tokens_pkey"
+      ],
+      "reads": [
+        "n|sch|pos_auth"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos_auth",
+        "revoked_refresh_families"
+      ],
+      "writes": [
+        "s|tbl|pos_auth.revoked_refresh_families",
+        "n|tbl|pos_auth.revoked_refresh_families",
+        "e|tbl|pos_auth.revoked_refresh_families",
+        "n|rel|pos_auth.revoked_refresh_families",
+        "n|type|pos_auth.revoked_refresh_families",
+        "n|rel|pos_auth.revoked_refresh_families_pkey"
+      ],
+      "reads": [
+        "n|sch|pos_auth"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "users",
+        "pin_failed_count"
+      ],
+      "writes": [
+        "s|col|pos.users.pin_failed_count",
+        "n|col|pos.users.pin_failed_count",
+        "e|col|pos.users.pin_failed_count"
+      ],
+      "reads": [
+        "n|tbl|pos.users",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "users",
+        "pin_locked_until"
+      ],
+      "writes": [
+        "s|col|pos.users.pin_locked_until",
+        "n|col|pos.users.pin_locked_until",
+        "e|col|pos.users.pin_locked_until"
+      ],
+      "reads": [
+        "n|tbl|pos.users",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "users",
+        "last_login_at"
+      ],
+      "writes": [
+        "s|col|pos.users.last_login_at",
+        "n|col|pos.users.last_login_at",
+        "e|col|pos.users.last_login_at"
+      ],
+      "reads": [
+        "n|tbl|pos.users",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "audit_events",
+        "audit_events_tenant_at_idx"
+      ],
+      "writes": [
+        "s|idx|pos.audit_events_tenant_at_idx",
+        "n|idx|pos.audit_events_tenant_at_idx",
+        "e|idx|pos.audit_events_tenant_at_idx",
+        "n|rel|pos.audit_events_tenant_at_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.audit_events",
+        "n|sch|pos",
+        "n|col|pos.audit_events.tenant_id",
+        "n|col|pos.audit_events.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "support_sessions",
+        "support_sessions_open_idx"
+      ],
+      "writes": [
+        "s|idx|pos.support_sessions_open_idx",
+        "n|idx|pos.support_sessions_open_idx",
+        "e|idx|pos.support_sessions_open_idx",
+        "n|rel|pos.support_sessions_open_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.support_sessions",
+        "n|sch|pos",
+        "n|col|pos.support_sessions.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos_auth",
+        "refresh_tokens",
+        "refresh_tokens_family_idx"
+      ],
+      "writes": [
+        "s|idx|pos_auth.refresh_tokens_family_idx",
+        "n|idx|pos_auth.refresh_tokens_family_idx",
+        "e|idx|pos_auth.refresh_tokens_family_idx",
+        "n|rel|pos_auth.refresh_tokens_family_idx"
+      ],
+      "reads": [
+        "n|tbl|pos_auth.refresh_tokens",
+        "n|sch|pos_auth",
+        "n|col|pos_auth.refresh_tokens.family_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos_auth",
+        "refresh_tokens",
+        "refresh_tokens_user_idx"
+      ],
+      "writes": [
+        "s|idx|pos_auth.refresh_tokens_user_idx",
+        "n|idx|pos_auth.refresh_tokens_user_idx",
+        "e|idx|pos_auth.refresh_tokens_user_idx",
+        "n|rel|pos_auth.refresh_tokens_user_idx"
+      ],
+      "reads": [
+        "n|tbl|pos_auth.refresh_tokens",
+        "n|sch|pos_auth",
+        "n|col|pos_auth.refresh_tokens.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "audit_events"
+      ],
+      "writes": [
+        "s|fk|pos.audit_events.audit_events_tenant_id_tenants_id_fkey",
+        "n|fk|pos.audit_events.audit_events_tenant_id_tenants_id_fkey",
+        "e|fk|pos.audit_events.audit_events_tenant_id_tenants_id_fkey",
+        "n|con|pos.audit_events.audit_events_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.audit_events",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.audit_events.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "audit_events"
+      ],
+      "writes": [
+        "s|fk|pos.audit_events.audit_events_actor_id_users_id_fkey",
+        "n|fk|pos.audit_events.audit_events_actor_id_users_id_fkey",
+        "e|fk|pos.audit_events.audit_events_actor_id_users_id_fkey",
+        "n|con|pos.audit_events.audit_events_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.audit_events",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.audit_events.actor_id",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "audit_events"
+      ],
+      "writes": [
+        "s|fk|pos.audit_events.audit_events_on_behalf_of_users_id_fkey",
+        "n|fk|pos.audit_events.audit_events_on_behalf_of_users_id_fkey",
+        "e|fk|pos.audit_events.audit_events_on_behalf_of_users_id_fkey",
+        "n|con|pos.audit_events.audit_events_on_behalf_of_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.audit_events",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.audit_events.on_behalf_of",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "support_sessions"
+      ],
+      "writes": [
+        "s|fk|pos.support_sessions.support_sessions_user_id_users_id_fkey",
+        "n|fk|pos.support_sessions.support_sessions_user_id_users_id_fkey",
+        "e|fk|pos.support_sessions.support_sessions_user_id_users_id_fkey",
+        "n|con|pos.support_sessions.support_sessions_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.support_sessions",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.support_sessions.user_id",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "support_sessions"
+      ],
+      "writes": [
+        "s|fk|pos.support_sessions.support_sessions_tenant_id_tenants_id_fkey",
+        "n|fk|pos.support_sessions.support_sessions_tenant_id_tenants_id_fkey",
+        "e|fk|pos.support_sessions.support_sessions_tenant_id_tenants_id_fkey",
+        "n|con|pos.support_sessions.support_sessions_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.support_sessions",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.support_sessions.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|fk|pos.tenant_themes.tenant_themes_tenant_id_tenants_id_fkey",
+        "n|fk|pos.tenant_themes.tenant_themes_tenant_id_tenants_id_fkey",
+        "e|fk|pos.tenant_themes.tenant_themes_tenant_id_tenants_id_fkey",
+        "n|con|pos.tenant_themes.tenant_themes_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|fk|pos.tenant_themes.tenant_themes_updated_by_users_id_fkey",
+        "n|fk|pos.tenant_themes.tenant_themes_updated_by_users_id_fkey",
+        "e|fk|pos.tenant_themes.tenant_themes_updated_by_users_id_fkey",
+        "n|con|pos.tenant_themes.tenant_themes_updated_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.updated_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "name": "pos_auth",
+        "entityType": "schemas"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "audit_events",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "support_sessions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "tenant_themes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "name": "refresh_tokens",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "name": "revoked_refresh_families",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "users",
+        "name": "pin_failed_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "users",
+        "name": "pin_locked_until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "users",
+        "name": "last_login_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "audit_events_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "actor_role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "on_behalf_of",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "action",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "entity",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "entity_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "before",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "after",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "ended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "preset",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'indigo'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "default_mode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'system'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tokens",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "family_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "family_expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "claims",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "revoked_refresh_families",
+        "name": "family_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "revoked_refresh_families",
+        "name": "revoked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "audit_events_tenant_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "support_sessions_open_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "refresh_tokens_family_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "family_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "refresh_tokens_user_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "audit_events_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "audit_events_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "audit_events_on_behalf_of_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "on_behalf_of"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "support_sessions_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "support_sessions_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tenant_themes_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tenant_themes_updated_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "updated_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "audit_events_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "support_sessions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tenant_themes_pkey",
+        "columns": [
+          "tenant_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "refresh_tokens",
+        "name": "refresh_tokens_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos_auth",
+        "table": "revoked_refresh_families",
+        "name": "revoked_refresh_families_pkey",
+        "columns": [
+          "family_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "audit_events",
+        "name": "audit_events_action",
+        "value": "\"action\" ~ '^[A-Z][A-Z_]{2,59}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "support_sessions_reason_len",
+        "value": "char_length(btrim(\"reason\")) between 5 and 200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "support_sessions",
+        "name": "support_sessions_window",
+        "value": "\"expires_at\" > \"started_at\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tenant_themes_preset",
+        "value": "preset in ('indigo', 'brasa', 'bosque', 'oceano', 'grafito', 'alto-contraste')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tenant_themes_mode",
+        "value": "default_mode in ('light', 'dark', 'system')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

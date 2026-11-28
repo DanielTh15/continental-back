@@ -1,4 +1,6 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
+import { AuthenticationError } from '@nestjs/authentication';
+import { AuthorizationError } from '@nestjs/authorization';
 import { pgErrorCode } from '../db/tx';
 import { BusinessError, type ErrorBody } from './business-error';
 
@@ -107,6 +109,15 @@ export function mapError(error: unknown): MappedError {
       },
       unexpected: false,
     };
+  }
+
+  // Errores de los paquetes de sesión y permisos que no son HttpException: nunca un 500.
+  if (error instanceof AuthenticationError) {
+    return { status: 401, body: { ...HTTP_CODES[401]! }, unexpected: false };
+  }
+  if (error instanceof AuthorizationError) {
+    const status = error.status === 401 ? 401 : 403;
+    return { status, body: { ...HTTP_CODES[status]! }, unexpected: false };
   }
 
   if (error instanceof HttpException) {

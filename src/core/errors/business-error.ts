@@ -8,7 +8,7 @@ export class BusinessError extends Error {
     readonly code: string,
     message: string,
     /** 409 = choca con el estado actual; 422 = la petición es válida pero la regla la rechaza. */
-    readonly status: 409 | 422 | 404 | 403 = 409,
+    readonly status: 401 | 403 | 404 | 409 | 422 | 429 = 409,
     readonly details?: Record<string, unknown>,
   ) {
     super(message);

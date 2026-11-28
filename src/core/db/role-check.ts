@@ -20,7 +20,7 @@ const QUERY = `
       where n.nspname = 'pos' and c.relkind in ('r', 'p')
         and pg_has_role(current_user, c.relowner, 'USAGE')) as owned_tables,
     (select count(*)::int from pg_namespace n
-      where n.nspname in ('pos', 'pos_meta') and pg_has_role(current_user, n.nspowner, 'USAGE')) as owned_schemas
+      where n.nspname in ('pos', 'pos_meta', 'pos_auth') and pg_has_role(current_user, n.nspowner, 'USAGE')) as owned_schemas
   from pg_roles r, pg_database d
   where r.rolname = current_user and d.datname = current_database()`;
 
@@ -46,7 +46,7 @@ export async function inspectDbRole(
     problems.push('es dueño de la base de datos (o miembro del dueño)');
   if (r.owned_schemas > 0)
     problems.push(
-      'es dueño de los esquemas pos/pos_meta (o miembro del dueño)',
+      'es dueño de los esquemas pos/pos_meta/pos_auth (o miembro del dueño)',
     );
   if (r.owned_tables > 0)
     problems.push(

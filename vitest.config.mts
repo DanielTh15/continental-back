@@ -40,6 +40,10 @@ export default defineConfig({
             DATABASE_URL: pick('TEST_DATABASE_URL'),
             MIGRATIONS_URL: pick('TEST_MIGRATIONS_URL'),
             CORS_ORIGINS: 'http://localhost:4200',
+            // Secreto solo de pruebas (no es el del .env).
+            JWT_SECRET: 'secreto-de-pruebas-de-32-bytes-o-mas-0123456789',
+            // Las pruebas inician muchas sesiones desde la misma IP; el límite por IP se prueba aparte.
+            LOGIN_IP_LIMIT: '10000',
           },
         },
       },

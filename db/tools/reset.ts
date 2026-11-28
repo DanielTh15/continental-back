@@ -19,6 +19,7 @@ export async function resetDatabase(
   try {
     await client.query('drop schema if exists pos cascade');
     await client.query('drop schema if exists pos_meta cascade');
+    await client.query('drop schema if exists pos_auth cascade');
   } finally {
     await client.end();
   }

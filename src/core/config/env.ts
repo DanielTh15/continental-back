@@ -16,6 +16,13 @@ export const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   /** Conexión de la API: rol pos_app (no dueño de las tablas). */
   DATABASE_URL: postgresUrl,
+  /** Firma de los tokens de acceso (HS256): 32 bytes o más. */
+  JWT_SECRET: z
+    .string()
+    .refine(
+      (v) => Buffer.byteLength(v, 'utf8') >= 32 && !v.startsWith('CAMBIAR'),
+      'Debe tener 32 bytes o más y no ser el valor de ejemplo',
+    ),
   /** Orígenes permitidos para el navegador, separados por coma. */
   CORS_ORIGINS: z
     .string()

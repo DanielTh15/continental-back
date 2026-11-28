@@ -22,20 +22,28 @@ export function pgErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
+interface Context {
+  tenantId?: string;
+  userId?: string | null;
+  platform?: boolean;
+}
+
 /**
- * Transacción con el contexto del restaurante para RLS (`app.tenant_id`, `app.user_id`),
- * válido solo dentro de la transacción. Reintenta una vez ante un conflicto de concurrencia.
+ * Transacción con el contexto de RLS (`app.tenant_id`, `app.user_id`, `app.platform`), válido solo
+ * dentro de la transacción. Reintenta una vez ante un conflicto de concurrencia.
  * Nunca esperes una llamada HTTP ni a un usuario aquí dentro.
  */
-export async function inTenant<T>(
+async function withContext<T>(
   db: Database,
-  scope: TenantScope,
+  ctx: Context,
   fn: (tx: Tx) => Promise<T>,
 ): Promise<T> {
   const run = () =>
     db.transaction(async (tx) => {
       await tx.execute(
-        sql`select set_config('app.tenant_id', ${scope.tenantId}, true), set_config('app.user_id', ${scope.userId ?? ''}, true)`,
+        sql`select set_config('app.tenant_id', ${ctx.tenantId ?? ''}, true),
+                   set_config('app.user_id', ${ctx.userId ?? ''}, true),
+                   set_config('app.platform', ${ctx.platform ? 'on' : ''}, true)`,
       );
       return fn(tx);
     });
@@ -46,4 +54,38 @@ export async function inTenant<T>(
     if (code && RETRYABLE.has(code)) return run();
     throw error;
   }
+}
+
+/** Operaciones de un restaurante: solo ve y toca lo de ese restaurante. */
+export function inTenant<T>(
+  db: Database,
+  scope: TenantScope,
+  fn: (tx: Tx) => Promise<T>,
+): Promise<T> {
+  return withContext(
+    db,
+    { tenantId: scope.tenantId, userId: scope.userId },
+    fn,
+  );
+}
+
+/**
+ * Operaciones del super administrador sobre la plataforma (restaurantes, sus administradores,
+ * soporte). Úsala SOLO detrás de la política `platform` (AccessPolicy).
+ */
+export function inPlatform<T>(
+  db: Database,
+  userId: string,
+  fn: (tx: Tx) => Promise<T>,
+): Promise<T> {
+  return withContext(db, { userId, platform: true }, fn);
+}
+
+/** Operaciones de una persona sobre sí misma (cambiar su clave), sin restaurante. */
+export function asUser<T>(
+  db: Database,
+  userId: string,
+  fn: (tx: Tx) => Promise<T>,
+): Promise<T> {
+  return withContext(db, { userId }, fn);
 }

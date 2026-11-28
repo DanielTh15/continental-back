@@ -8,7 +8,7 @@ export default defineConfig({
   dialect: 'postgresql',
   schema: './src/core/db/schema/index.ts',
   out: './db/migrations',
-  schemaFilter: ['pos'],
+  schemaFilter: ['pos', 'pos_auth'],
   dbCredentials: { url },
   migrations: { schema: 'pos_meta', table: 'migrations' },
   verbose: true,

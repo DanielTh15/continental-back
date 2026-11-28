@@ -111,44 +111,39 @@ export async function seedDemo(
 
     return await db.transaction(async (tx) => {
       const t = DEMO_TENANT_ID;
-      await tx
-        .insert(s.tenants)
-        .values({
-          id: t,
-          name: 'FAST FOOD DEMO',
-          legalName: 'Fast Food Demo S.A.S.',
-        });
-      await tx
-        .insert(s.branches)
-        .values({
-          id: DEMO_BRANCH_ID,
-          tenantId: t,
-          code: 'PRINCIPAL',
-          name: 'Sede principal',
-        });
+      await tx.insert(s.tenants).values({
+        id: t,
+        name: 'FAST FOOD DEMO',
+        legalName: 'Fast Food Demo S.A.S.',
+      });
+      await tx.insert(s.branches).values({
+        id: DEMO_BRANCH_ID,
+        tenantId: t,
+        code: 'PRINCIPAL',
+        name: 'Sede principal',
+      });
       await tx.insert(s.tenantSettings).values({ tenantId: t });
+      await tx
+        .insert(s.tenantThemes)
+        .values({ tenantId: t, preset: 'indigo', defaultMode: 'system' });
 
       // Personas: el super administrador es de plataforma (sin restaurante); el resto, uno por rol.
       for (const u of DEMO_USERS) {
         const userId = newId();
-        await tx
-          .insert(s.users)
-          .values({
-            id: userId,
-            username: u.username,
-            fullName: u.fullName,
-            passwordHash,
-            isPlatformAdmin: u.platformAdmin,
-          });
+        await tx.insert(s.users).values({
+          id: userId,
+          username: u.username,
+          fullName: u.fullName,
+          passwordHash,
+          isPlatformAdmin: u.platformAdmin,
+        });
         if (u.role)
-          await tx
-            .insert(s.memberships)
-            .values({
-              userId,
-              tenantId: t,
-              branchId: DEMO_BRANCH_ID,
-              role: u.role,
-            });
+          await tx.insert(s.memberships).values({
+            userId,
+            tenantId: t,
+            branchId: DEMO_BRANCH_ID,
+            role: u.role,
+          });
       }
 
       const stationIds = new Map<string, string>();
@@ -210,27 +205,23 @@ export async function seedDemo(
 
       // Adicionales: un grupo para todos los platos (no para bebidas ni jugos).
       const groupId = newId();
-      await tx
-        .insert(s.modifierGroups)
-        .values({
-          id: groupId,
+      await tx.insert(s.modifierGroups).values({
+        id: groupId,
+        tenantId: t,
+        name: 'Adicionales',
+        minSelect: 0,
+        maxSelect: 10,
+      });
+      await tx.insert(s.modifiers).values(
+        carta.addons.map((a) => ({
+          id: newId(),
           tenantId: t,
-          name: 'Adicionales',
-          minSelect: 0,
-          maxSelect: 10,
-        });
-      await tx
-        .insert(s.modifiers)
-        .values(
-          carta.addons.map((a) => ({
-            id: newId(),
-            tenantId: t,
-            groupId,
-            name: a.name,
-            priceDeltaCop: a.priceCop,
-            sort: a.sort,
-          })),
-        );
+          groupId,
+          name: a.name,
+          priceDeltaCop: a.priceCop,
+          sort: a.sort,
+        })),
+      );
       const noAddon = new Set(carta.noAddonCategories);
       const withAddons = products.filter(
         (p) =>
@@ -275,17 +266,15 @@ export async function seedDemo(
       await tx.insert(s.diningTables).values(tables);
 
       // Medios de pago: comisiones en 0 % hasta poner las reales en Configuración.
-      await tx
-        .insert(s.paymentMethods)
-        .values(
-          PAYMENT_METHODS.map((m, sort) => ({
-            id: newId(),
-            tenantId: t,
-            name: m.name,
-            isCash: m.isCash,
-            sort,
-          })),
-        );
+      await tx.insert(s.paymentMethods).values(
+        PAYMENT_METHODS.map((m, sort) => ({
+          id: newId(),
+          tenantId: t,
+          name: m.name,
+          isCash: m.isCash,
+          sort,
+        })),
+      );
 
       return {
         skipped: false,

@@ -1,7 +1,12 @@
 import { eq, sql } from 'drizzle-orm';
 import type { DatabaseHandle } from '../src/core/db/database';
-import { branches, menuCategories, tenants } from '../src/core/db/schema';
-import { inTenant, pgErrorCode } from '../src/core/db/tx';
+import {
+  auditEvents,
+  branches,
+  menuCategories,
+  tenants,
+} from '../src/core/db/schema';
+import { inPlatform, inTenant, pgErrorCode } from '../src/core/db/tx';
 import { newId } from '../src/core/ids';
 import { appDb, ownerDb } from './helpers';
 
@@ -128,9 +133,68 @@ describe('RLS: un restaurante nunca ve ni toca los datos de otro', () => {
 
     const { rows } = await owner.pool.query<{ n: number }>(
       `select count(*)::int as n from information_schema.role_table_grants
-        where grantee = 'pos_app' and table_schema = 'pos' and privilege_type in ('DELETE', 'TRUNCATE')`,
+        where grantee = 'pos_app' and table_schema in ('pos', 'pos_auth') and privilege_type in ('DELETE', 'TRUNCATE')`,
     );
     expect(rows[0]?.n).toBe(0);
+  });
+
+  it('la auditoría no se edita ni se borra, ni siquiera el dueño de las tablas', async () => {
+    await owner.pool.query(
+      `insert into pos.audit_events (tenant_id, action, entity) values ($1, 'PRUEBA_INMUTABLE', 'prueba')`,
+      [t.a.tenantId],
+    );
+    const upd = await owner.pool
+      .query(
+        `update pos.audit_events set action = 'CAMBIADO' where action = 'PRUEBA_INMUTABLE'`,
+      )
+      .catch((e: unknown) => e);
+    expect(pgErrorCode(upd)).toBe('42501');
+    const del = await owner.pool
+      .query(`delete from pos.audit_events where action = 'PRUEBA_INMUTABLE'`)
+      .catch((e: unknown) => e);
+    expect(pgErrorCode(del)).toBe('42501');
+    // La API tampoco tiene UPDATE sobre la auditoría.
+    const appUpd = await inTenant(app.db, { tenantId: t.a.tenantId }, (tx) =>
+      tx.execute(sql`update pos.audit_events set reason = 'x'`),
+    ).catch((e: unknown) => e);
+    expect(pgErrorCode(appUpd)).toBe('42501');
+    // Y cada restaurante solo ve la suya.
+    const seenByB = await inTenant(app.db, { tenantId: t.b.tenantId }, (tx) =>
+      tx
+        .select({ id: auditEvents.id })
+        .from(auditEvents)
+        .where(eq(auditEvents.action, 'PRUEBA_INMUTABLE')),
+    );
+    expect(seenByB).toEqual([]);
+  });
+
+  it('el contexto de plataforma solo lo activa la API a propósito; sin él no se ven otros restaurantes', async () => {
+    const asA = await inTenant(app.db, { tenantId: t.a.tenantId }, (tx) =>
+      tx.select({ id: tenants.id }).from(tenants),
+    );
+    expect(asA.map((r) => r.id)).toEqual([t.a.tenantId]);
+    const all = await inPlatform(app.db, t.a.tenantId, (tx) =>
+      tx.select({ id: tenants.id }).from(tenants),
+    );
+    expect(all.map((r) => r.id)).toEqual(
+      expect.arrayContaining([t.a.tenantId, t.b.tenantId]),
+    );
+  });
+
+  it('las funciones de login devuelven solo lo necesario y no saltan RLS para nada más', async () => {
+    const { rows: cols } = await owner.pool.query<{ fn: string; args: string }>(
+      `select p.proname as fn, pg_get_function_result(p.oid) as args from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'pos' and p.prosecdef order by 1`,
+    );
+    // Solo estas dos funciones corren con permisos del dueño.
+    expect(cols.map((c) => c.fn)).toEqual([
+      'auth_login_lookup',
+      'auth_principal',
+    ]);
+    expect(cols[0]?.args).toBe(
+      'TABLE(user_id uuid, password_hash text, is_active boolean)',
+    );
+    expect(cols[1]?.args).not.toMatch(/password_hash|pin_hash|phone|email/);
   });
 
   it('la API no puede leer las tablas internas de migraciones', async () => {
