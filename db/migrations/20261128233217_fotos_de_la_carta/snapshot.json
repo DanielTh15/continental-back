@@ -1,0 +1,174 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "570973a4-e80d-493b-a62c-a936d11832f5",
+  "prevIds": [
+    "1cb1141c-bc5f-44ed-9101-3187712981ce"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenants",
+        "logo_key"
+      ],
+      "writes": [
+        "s|col|pos.tenants.logo_key",
+        "n|col|pos.tenants.logo_key",
+        "e|col|pos.tenants.logo_key"
+      ],
+      "reads": [
+        "n|tbl|pos.tenants",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenants",
+        "cover_key"
+      ],
+      "writes": [
+        "s|col|pos.tenants.cover_key",
+        "n|col|pos.tenants.cover_key",
+        "e|col|pos.tenants.cover_key"
+      ],
+      "reads": [
+        "n|tbl|pos.tenants",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "products",
+        "photo_key"
+      ],
+      "writes": [
+        "s|col|pos.products.photo_key",
+        "n|col|pos.products.photo_key",
+        "e|col|pos.products.photo_key"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenants"
+      ],
+      "writes": [
+        "s|ck|pos.tenants.tenants_image_keys",
+        "n|ck|pos.tenants.tenants_image_keys",
+        "e|ck|pos.tenants.tenants_image_keys",
+        "n|con|pos.tenants.tenants_image_keys"
+      ],
+      "reads": [
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.tenants.logo_key",
+        "n|col|pos.tenants.cover_key"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "products"
+      ],
+      "writes": [
+        "s|ck|pos.products.products_photo_key",
+        "n|ck|pos.products.products_photo_key",
+        "e|ck|pos.products.products_photo_key",
+        "n|con|pos.products.products_photo_key"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|col|pos.products.photo_key"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenants",
+        "name": "logo_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenants",
+        "name": "cover_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "products",
+        "name": "photo_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenants",
+        "name": "tenants_image_keys",
+        "value": "(\"logo_key\" is null or \"logo_key\" ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') and (\"cover_key\" is null or \"cover_key\" ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "products",
+        "name": "products_photo_key",
+        "value": "\"photo_key\" ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -28,6 +28,7 @@ import {
 } from '../../core/db/schema';
 import { inTenant, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
+import { type ImageUrls, imageUrls } from '../media/media';
 
 /**
  * Carta pública: lo que ve el cliente sin iniciar sesión. SOLO lectura y SOLO lo que se le puede
@@ -39,7 +40,13 @@ import { BusinessError } from '../../core/errors/business-error';
 export interface PublicCarta {
   /** Cambia con la carta o el tema de la carta. Es el ETag. */
   version: string;
-  restaurant: { code: string; name: string };
+  restaurant: {
+    code: string;
+    name: string;
+    logo: ImageUrls | null;
+    /** Foto grande de la portada; sin ella, la carta usa la de un producto. */
+    cover: ImageUrls | null;
+  };
   theme: { preset: CartaPreset };
   categories: {
     id: string;
@@ -49,6 +56,7 @@ export interface PublicCarta {
       id: string;
       name: string;
       description: string | null;
+      photo: ImageUrls | null;
       isSoldOut: boolean;
       variants: { id: string; name: string; priceCop: number }[];
       modifierGroupIds: string[];
@@ -108,7 +116,12 @@ export class PublicMenuService {
       const t = tenantId;
       const version = await versionOf(tx, t);
       const [tenant] = await tx
-        .select({ name: tenants.name, code: tenants.publicCode })
+        .select({
+          name: tenants.name,
+          code: tenants.publicCode,
+          logoKey: tenants.logoKey,
+          coverKey: tenants.coverKey,
+        })
         .from(tenants)
         .where(eq(tenants.id, t));
       const [theme] = await tx
@@ -136,6 +149,7 @@ export class PublicMenuService {
           categoryId: products.categoryId,
           name: products.name,
           description: products.description,
+          photoKey: products.photoKey,
           isSoldOut: products.isSoldOut,
           sort: products.sort,
         })
@@ -217,7 +231,12 @@ export class PublicMenuService {
 
       return {
         version,
-        restaurant: { code: tenant?.code ?? '', name: tenant?.name ?? '' },
+        restaurant: {
+          code: tenant?.code ?? '',
+          name: tenant?.name ?? '',
+          logo: imageUrls(tenant?.logoKey ?? null),
+          cover: imageUrls(tenant?.coverKey ?? null),
+        },
         theme: { preset: (theme?.preset ?? 'aji') as CartaPreset },
         categories: cats
           .sort(bySort)
@@ -232,6 +251,7 @@ export class PublicMenuService {
                 id: p.id,
                 name: p.name,
                 description: p.description,
+                photo: imageUrls(p.photoKey),
                 isSoldOut: p.isSoldOut,
                 variants: vars
                   .filter((v) => v.productId === p.id)

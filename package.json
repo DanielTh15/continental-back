@@ -25,7 +25,8 @@
     "db:seed": "tsx db/seeds/seed.ts",
     "db:fresh": "npm run db:reset && npm run db:seed",
     "db:generate": "drizzle-kit generate",
-    "carta:importar": "tsx scripts/importar-carta-excel.ts"
+    "carta:importar": "tsx scripts/importar-carta-excel.ts",
+    "fotos:importar": "tsx scripts/importar-fotos.ts"
   },
   "dependencies": {
     "@nestjs/authentication": "^0.1.8",
@@ -41,9 +42,11 @@
     "cookie-parser": "^1.4.7",
     "drizzle-orm": "1.0.0-rc.6",
     "helmet": "^8.3.0",
+    "multer": "^2.5.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "sharp": "^0.35.6",
     "uuid": "^14.0.3",
     "zod": "^4.6.7"
   },
@@ -55,6 +58,7 @@
     "@swc/core": "^1.16.22",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.0",
+    "@types/multer": "^2.3.0",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",

@@ -23,6 +23,8 @@ export const envSchema = z.object({
       (v) => Buffer.byteLength(v, 'utf8') >= 32 && !v.startsWith('CAMBIAR'),
       'Debe tener 32 bytes o más y no ser el valor de ejemplo',
     ),
+  /** Carpeta de las fotos de la carta (relativa a donde corre la API). Ignorada por git. */
+  MEDIA_DIR: z.string().min(1).default('storage/media'),
   /** Orígenes permitidos para el navegador, separados por coma. */
   CORS_ORIGINS: z
     .string()

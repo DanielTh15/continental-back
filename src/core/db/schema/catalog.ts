@@ -20,6 +20,7 @@ import {
   pos,
   sortOrder,
   tenantRef,
+  UUID_RE,
   updatedAt,
 } from './common';
 import { branches, tenants } from './platform';
@@ -100,6 +101,8 @@ export const products = pos.table(
     categoryId: uuid().notNull(),
     name: text().notNull(),
     description: text(),
+    /** Foto opcional (clave de la imagen; ver modules/media). */
+    photoKey: text(),
     sort: sortOrder(),
     isActive: isActive(),
     /** Agotado por hoy ("86"): se ve en la carta pero avisa al tomar el pedido. */
@@ -120,6 +123,7 @@ export const products = pos.table(
       'products_name_len',
       sql`char_length(btrim(${t.name})) between 1 and 80`,
     ),
+    check('products_photo_key', sql`${t.photoKey} ~ ${sql.raw(UUID_RE)}`),
   ],
 );
 

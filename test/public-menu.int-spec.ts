@@ -25,17 +25,21 @@ import { ownerDb } from './helpers';
  */
 const ALLOWED_KEYS: Record<string, string[]> = {
   '': ['version', 'restaurant', 'theme', 'categories', 'modifierGroups'],
-  restaurant: ['code', 'name'],
+  restaurant: ['code', 'name', 'logo', 'cover'],
+  'restaurant.logo': ['small', 'large'],
+  'restaurant.cover': ['small', 'large'],
   theme: ['preset'],
   'categories[]': ['id', 'name', 'color', 'products'],
   'categories[].products[]': [
     'id',
     'name',
     'description',
+    'photo',
     'isSoldOut',
     'variants',
     'modifierGroupIds',
   ],
+  'categories[].products[].photo': ['small', 'large'],
   'categories[].products[].variants[]': ['id', 'name', 'priceCop'],
   'modifierGroups[]': ['id', 'name', 'minSelect', 'maxSelect', 'modifiers'],
   'modifierGroups[].modifiers[]': ['id', 'name', 'priceDeltaCop'],
@@ -92,7 +96,7 @@ describe('carta pública (sin sesión, solo lectura)', () => {
   it('cualquiera la ve sin iniciar sesión, con el nombre, los precios y los adicionales', async () => {
     const res = await http().get(`/api/public/carta/${code}`).expect(200);
     expect(res.body).toMatchObject({
-      restaurant: { code, name: t.name },
+      restaurant: { code, name: t.name, logo: null, cover: null },
       theme: { preset: 'aji' },
       categories: [
         {
@@ -104,6 +108,7 @@ describe('carta pública (sin sesión, solo lectura)', () => {
               id: m.productId,
               name: 'SENCILLO',
               description: null,
+              photo: null,
               isSoldOut: false,
               variants: [{ id: m.variantId, name: 'Único', priceCop: 3700 }],
               modifierGroupIds: [m.groupId],

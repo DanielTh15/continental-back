@@ -21,6 +21,7 @@ import {
   isActive,
   pos,
   tenantRef,
+  UUID_RE,
   updatedAt,
 } from './common';
 
@@ -42,6 +43,9 @@ export const tenants = pos.table(
      * el restaurante no tiene carta pública.
      */
     publicCode: text(),
+    /** Logo y foto de portada de la carta pública (clave de la imagen; ver modules/media). */
+    logoKey: text(),
+    coverKey: text(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -50,6 +54,10 @@ export const tenants = pos.table(
     check(
       'tenants_public_code_format',
       sql`${t.publicCode} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(${t.publicCode}) between 3 and 40`,
+    ),
+    check(
+      'tenants_image_keys',
+      sql`(${t.logoKey} is null or ${t.logoKey} ~ ${sql.raw(UUID_RE)}) and (${t.coverKey} is null or ${t.coverKey} ~ ${sql.raw(UUID_RE)})`,
     ),
     check(
       'tenants_name_len',

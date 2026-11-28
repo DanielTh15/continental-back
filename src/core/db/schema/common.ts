@@ -33,3 +33,7 @@ export const bp = () => integer();
 
 export const isActive = () => boolean().notNull().default(true);
 export const sortOrder = () => integer().notNull().default(0);
+
+/** Expresión (SQL) de una clave de imagen: un uuid en minúsculas. */
+export const UUID_RE =
+  "'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'";

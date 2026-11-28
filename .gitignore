@@ -45,6 +45,9 @@ lerna-debug.log*
 .env.production.local
 .env.local
 
+# Fotos de la carta (MEDIA_DIR)
+/storage
+
 # temp directory
 .temp
 .tmp

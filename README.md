@@ -37,6 +37,17 @@ Todas las rutas cuelgan de `/api`. En desarrollo, la web (`pos-web`) las llama p
 | `npm run test:int` | Pruebas de integración contra `pos_test` (la reinician primero). |
 | `npm run check` | Tipos + lint + todas las pruebas + build. Debe quedar en verde antes de cerrar una fase. |
 
+## Fotos de la carta
+
+Se suben desde Administración → Carta (editar un producto → Foto), o todas de una vez desde la carpeta de la diseñadora:
+
+```bash
+npm run fotos:importar                      # carpeta ../marca, restaurante "demo", base pos_dev
+npm run fotos:importar -- --carpeta D:/marca --reemplazar
+```
+
+En la carpeta van `logo.svg` (o .png/.webp/.jpg), `portada.jpg` (foto grande de la portada) y `fotos/<producto>.jpg`. El nombre del archivo es el del producto, sin importar tildes ni mayúsculas. Si el nombre se repite en dos categorías ("Sencillo" está en Perros y en Maicitos), se le agrega la categoría: `perro-sencillo.jpg`. Al final el script lista los archivos que no encontraron su producto y explica por qué. No pisa una foto que ya exista, salvo con `--reemplazar`. Los archivos quedan en `MEDIA_DIR` (`storage/media`).
+
 ## Usuarios del DEMO (solo local)
 
 Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
@@ -63,12 +74,14 @@ Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
 | `GET /api/menu` | administrador | La carta completa para administrarla (incluye lo desactivado) y su `version`. |
 | `POST/PATCH /api/menu/stations`, `/categories`, `/products`, `/products/:id/variants`, `/variants/:id`, `/modifier-groups`, `/modifier-groups/:id/modifiers`, `/modifiers/:id` | administrador | Estaciones de cocina, categorías, productos con sus precios y adicionales. Nada se borra: `isActive: false`. |
 | `POST /api/menu/reorder` | administrador | Orden de una lista (`kind` + `ids` en el orden nuevo). |
+| `PUT /api/menu/products/:id/photo` · `DELETE /api/menu/products/:id/photo` | administrador | Foto opcional del producto (`multipart/form-data`, campo `foto`): solo JPG, PNG o WebP de hasta 5 MB, reconocidos por su contenido y no por la extensión. Se guarda en WebP 480×360 y 1200×900, sin metadatos (se va el GPS). Quitarla la deja en `null`. Las dos quedan en la auditoría (`FOTO_CAMBIADA`, `FOTO_QUITADA`). |
 | `PUT /api/menu/products/:id/sold-out` | cocina, caja, administrador | Agotado por hoy ("86"), auditado. |
 | `GET /api/floor`, `POST/PATCH /api/floor/zones`, `/tables`, `POST /api/floor/tables/bulk`, `POST /api/floor/reorder` | administrador | Salón: zonas y mesas ("Mesa 13" … "Mesa 16" de una vez). |
 | `GET/POST /api/payment-methods`, `PATCH /:id`, `POST /reorder` | administrador | Medios de pago con comisión en puntos básicos (auditada). |
 | `GET /api/bootstrap/mesero` | mesero, caja, administrador | Carta + mesas + tema, solo lo activo. `ETag` débil (`W/"c<catálogo>-t<tema>"`): con `If-None-Match` igual responde `304` sin cuerpo. |
 | `/api/platform/...` | super administrador | Restaurantes, sus administradores, activar/desactivar y modo soporte. |
 | `GET /api/health` · `GET /api/ready` | público | Vida del proceso y base de datos. |
+| `GET /api/public/fotos/<clave>-<s|l>.webp` | público | Fotos de la carta, con caché de un año (cada foto nueva tiene otra clave). Solo sirve nombres con ese formato exacto. |
 | `GET /api/public/carta/:codigo` | público (sin sesión) | Carta que ve el cliente, **solo lectura**: nombres, descripciones, precios, agotado, colores de categoría y adicionales. Nada de estaciones, costos, personal ni configuración. Un código desconocido o un restaurante desactivado → `404 CARTA_NO_ENCONTRADA`. `ETag` + `Cache-Control: public, max-age=60`; límite de 120 por minuto por IP. El DEMO tiene el código `demo`. |
 
 ## Reglas que el código hace cumplir
@@ -102,6 +115,8 @@ db/
   seeds/       semilla del DEMO y carta del Excel (carta-original.xlsx → carta.json); demo-showcase.ts:
                código público y descripciones de ejemplo (se agregan también a un DEMO que ya existía)
   tools/       migrar y reiniciar
+scripts/       importar la carta del Excel y las fotos de la diseñadora (fotos:importar)
+storage/       fotos de la carta (MEDIA_DIR; ignorada por git)
 test/          integración contra pos_test (sesión, roles, plataforma, personal, tema, carta, salón,
                medios de pago, bootstrap, aislamiento, RLS)
 ```

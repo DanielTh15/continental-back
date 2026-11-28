@@ -33,6 +33,7 @@ import {
 import { inTenant, type TenantScope, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
 import { newId } from '../../core/ids';
+import { type ImageUrls, imageUrls } from '../media/media';
 import type {
   CreateCategory,
   CreateGroup,
@@ -68,6 +69,8 @@ export interface ProductView {
   categoryId: string;
   name: string;
   description: string | null;
+  /** Foto opcional, en dos tamaños (null = sin foto: la carta muestra el respaldo de su categoría). */
+  photo: ImageUrls | null;
   sort: number;
   isActive: boolean;
   isSoldOut: boolean;
@@ -191,6 +194,7 @@ export class MenuService {
           categoryId: products.categoryId,
           name: products.name,
           description: products.description,
+          photoKey: products.photoKey,
           sort: products.sort,
           isActive: products.isActive,
           isSoldOut: products.isSoldOut,
@@ -254,17 +258,20 @@ export class MenuService {
         stations: stations.sort(bySort),
         categories: cats.sort(bySort).map((c) => ({
           ...c,
-          products: (productsOf.get(c.id) ?? []).sort(bySort).map((p) => ({
-            ...p,
-            variants: (variantsOf.get(p.id) ?? []).sort(bySort).map((v) => ({
-              id: v.id,
-              name: v.name,
-              priceCop: v.priceCop,
-              sort: v.sort,
-              isActive: v.isActive,
+          products: (productsOf.get(c.id) ?? [])
+            .sort(bySort)
+            .map(({ photoKey, ...p }) => ({
+              ...p,
+              photo: imageUrls(photoKey),
+              variants: (variantsOf.get(p.id) ?? []).sort(bySort).map((v) => ({
+                id: v.id,
+                name: v.name,
+                priceCop: v.priceCop,
+                sort: v.sort,
+                isActive: v.isActive,
+              })),
+              modifierGroupIds: (linksOf.get(p.id) ?? []).map((l) => l.groupId),
             })),
-            modifierGroupIds: (linksOf.get(p.id) ?? []).map((l) => l.groupId),
-          })),
         })),
         modifierGroups: groups.sort(bySort).map((g) => ({
           ...g,
@@ -492,6 +499,30 @@ export class MenuService {
     });
   }
 
+  /** Comprueba que el producto existe en este restaurante (antes de procesar una foto). */
+  async assertProduct(id: string): Promise<void> {
+    await this.run((tx, { tenantId }) => lockProduct(tx, tenantId, id));
+  }
+
+  /** Pone (clave nueva) o quita (null) la foto de un producto; queda en la auditoría. */
+  async setPhoto(id: string, photoKey: string | null): Promise<ProductView> {
+    return this.run(async (tx, { tenantId }) => {
+      const before = await lockProduct(tx, tenantId, id);
+      if (before.photoKey !== photoKey) {
+        await tx.update(products).set({ photoKey }).where(eq(products.id, id));
+        await this.audit.record(tx, {
+          tenantId,
+          action: photoKey ? 'FOTO_CAMBIADA' : 'FOTO_QUITADA',
+          entity: 'products',
+          entityId: id,
+          before: { name: before.name, photoKey: before.photoKey },
+          after: { photoKey },
+        });
+      }
+      return this.product(tx, tenantId, id);
+    });
+  }
+
   /** Deja activos exactamente estos grupos, en este orden (los quitados se desactivan, no se borran). */
   private async syncGroups(
     tx: Tx,
@@ -552,6 +583,7 @@ export class MenuService {
         categoryId: products.categoryId,
         name: products.name,
         description: products.description,
+        photoKey: products.photoKey,
         sort: products.sort,
         isActive: products.isActive,
         isSoldOut: products.isSoldOut,
@@ -579,8 +611,10 @@ export class MenuService {
         ),
       )
       .orderBy(asc(productModifierGroups.sort));
+    const { photoKey, ...rest } = p;
     return {
-      ...p,
+      ...rest,
+      photo: imageUrls(photoKey),
       variants: variants.sort(bySort),
       modifierGroupIds: links.map((l) => l.groupId),
     };
