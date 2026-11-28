@@ -2,12 +2,23 @@ import type { INestApplication } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { buildOpenApi } from '../src/app.setup';
-import { memberships, tenantThemes, users } from '../src/core/db/schema';
+import {
+  menuCategories,
+  memberships,
+  modifiers,
+  productModifierGroups,
+  products,
+  productVariants,
+  tenantThemes,
+  users,
+} from '../src/core/db/schema';
 import {
   bearer,
+  createMenu,
   createTenant,
   createTestApp,
   login,
+  type TestMenu,
   type TestTenant,
 } from './app';
 import { ownerDb } from './helpers';
@@ -33,12 +44,15 @@ describe('aislamiento: un restaurante nunca ve ni toca los datos de otro (todas 
   let app: INestApplication;
   let a: TestTenant;
   let b: TestTenant;
+  let menuA: TestMenu;
   const sessions: Record<string, string> = {};
 
   beforeAll(async () => {
     app = await createTestApp();
     a = await createTenant('Victima');
     b = await createTenant('Intruso');
+    menuA = await createMenu(a);
+    await createMenu(b);
     for (const r of ['admin', 'cajero', 'mesero', 'cocina'] as const)
       sessions[`B.${r}`] = (await login(app, b[r])).token;
   });
@@ -46,6 +60,7 @@ describe('aislamiento: un restaurante nunca ve ni toca los datos de otro (todas 
 
   it('ninguna respuesta contiene datos de A y nada de A cambia', async () => {
     const doc = buildOpenApi(app);
+    const menuIdsOfA = Object.values(menuA);
     const secretsOfA = [
       a.tenantId,
       a.name,
@@ -57,8 +72,9 @@ describe('aislamiento: un restaurante nunca ve ni toca los datos de otro (todas 
       a.mesero.username,
       a.cajero.username,
       a.cocina.username,
+      ...menuIdsOfA,
     ];
-    const idsOfA = [a.mesero.id, a.admin.id, a.tenantId];
+    const idsOfA = [a.mesero.id, a.admin.id, a.tenantId, ...menuIdsOfA];
     const bodyAimedAtA = {
       tenantId: a.tenantId,
       userId: a.mesero.id,
@@ -71,6 +87,19 @@ describe('aislamiento: un restaurante nunca ve ni toca los datos de otro (todas 
       defaultMode: 'dark',
       reason: 'Prueba de aislamiento entre restaurantes',
       name: 'Restaurante Intruso',
+      // Carta de A en el cuerpo: categoría, estación, grupos, precios, orden.
+      categoryId: menuA.categoryId,
+      stationId: menuA.stationId,
+      modifierGroupIds: [menuA.groupId],
+      variants: [{ name: 'Intruso', priceCop: 1 }],
+      priceCop: 1,
+      priceDeltaCop: 1,
+      color: '#000000',
+      soldOut: true,
+      minSelect: 0,
+      maxSelect: 1,
+      kind: 'products',
+      ids: [menuA.productId],
       admin: {
         username: `intruso.adm.${Date.now()}`,
         fullName: 'Intruso Admin',
@@ -140,6 +169,42 @@ describe('aislamiento: un restaurante nunca ve ni toca los datos de otro (todas 
         .where(eq(users.id, a.mesero.id));
       expect(mesero).toMatchObject({ mustChange: false });
       expect(mesero?.fullName).not.toBe('Intruso Total');
+      // La carta de A sigue igual.
+      const [product] = await db
+        .select()
+        .from(products)
+        .where(eq(products.id, menuA.productId));
+      expect(product).toMatchObject({
+        name: 'SENCILLO',
+        isActive: true,
+        isSoldOut: false,
+        categoryId: menuA.categoryId,
+        sort: 0,
+      });
+      const [variant] = await db
+        .select()
+        .from(productVariants)
+        .where(eq(productVariants.productId, menuA.productId));
+      expect(variant).toMatchObject({ priceCop: 3700, isActive: true });
+      const [category] = await db
+        .select()
+        .from(menuCategories)
+        .where(eq(menuCategories.id, menuA.categoryId));
+      expect(category).toMatchObject({
+        name: 'PERROS',
+        color: '#ef4444',
+        isActive: true,
+      });
+      const [modifier] = await db
+        .select()
+        .from(modifiers)
+        .where(eq(modifiers.id, menuA.modifierId));
+      expect(modifier).toMatchObject({ priceDeltaCop: 2000, isActive: true });
+      const links = await db
+        .select()
+        .from(productModifierGroups)
+        .where(eq(productModifierGroups.tenantId, a.tenantId));
+      expect(links).toEqual([expect.objectContaining({ isActive: true })]);
     } finally {
       await pool.end();
     }

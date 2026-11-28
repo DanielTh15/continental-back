@@ -7,7 +7,14 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import {
   branches,
+  kitchenStations,
   memberships,
+  menuCategories,
+  modifierGroups,
+  modifiers,
+  productModifierGroups,
+  products,
+  productVariants,
   type Role,
   tenants,
   tenantSettings,
@@ -156,3 +163,70 @@ export function refreshCookie(
 }
 
 export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+export interface TestMenu {
+  stationId: string;
+  categoryId: string;
+  productId: string;
+  variantId: string;
+  groupId: string;
+  modifierId: string;
+}
+
+/** Carta mínima: 1 estación, 1 categoría, 1 producto con 1 precio y 1 grupo con 1 adicional. */
+export async function createMenu(t: TestTenant): Promise<TestMenu> {
+  const { db, pool } = ownerDb();
+  try {
+    const m: TestMenu = {
+      stationId: newId(),
+      categoryId: newId(),
+      productId: newId(),
+      variantId: newId(),
+      groupId: newId(),
+      modifierId: newId(),
+    };
+    const tenantId = t.tenantId;
+    await db.insert(kitchenStations).values({
+      id: m.stationId,
+      tenantId,
+      branchId: t.branchId,
+      name: 'Plancha',
+    });
+    await db.insert(menuCategories).values({
+      id: m.categoryId,
+      tenantId,
+      name: 'PERROS',
+      color: '#ef4444',
+      stationId: m.stationId,
+    });
+    await db.insert(products).values({
+      id: m.productId,
+      tenantId,
+      categoryId: m.categoryId,
+      name: 'SENCILLO',
+    });
+    await db.insert(productVariants).values({
+      id: m.variantId,
+      tenantId,
+      productId: m.productId,
+      name: 'Único',
+      priceCop: 3700,
+    });
+    await db
+      .insert(modifierGroups)
+      .values({ id: m.groupId, tenantId, name: 'Adicionales' });
+    await db.insert(modifiers).values({
+      id: m.modifierId,
+      tenantId,
+      groupId: m.groupId,
+      name: 'Queso',
+      priceDeltaCop: 2000,
+    });
+    await db
+      .insert(productModifierGroups)
+      .values({ tenantId, productId: m.productId, groupId: m.groupId });
+    return m;
+  } finally {
+    await pool.end();
+  }
+}

@@ -43,6 +43,10 @@ export const kitchenStations = pos.table(
   },
   (t) => [
     unique('kitchen_stations_id_tenant').on(t.id, t.tenantId),
+    uniqueIndex('kitchen_stations_name_uq').on(
+      t.branchId,
+      sql`lower(${t.name})`,
+    ),
     foreignKey({
       name: 'kitchen_stations_branch_id_fk',
       columns: [t.branchId, t.tenantId],
@@ -167,6 +171,10 @@ export const modifierGroups = pos.table(
   },
   (t) => [
     unique('modifier_groups_id_tenant').on(t.id, t.tenantId),
+    uniqueIndex('modifier_groups_name_uq').on(
+      t.tenantId,
+      sql`lower(${t.name})`,
+    ),
     check(
       'modifier_groups_select',
       sql`${t.minSelect} >= 0 and ${t.maxSelect} >= 1 and ${t.maxSelect} >= ${t.minSelect}`,
@@ -214,6 +222,8 @@ export const productModifierGroups = pos.table(
     productId: uuid().notNull(),
     groupId: uuid().notNull(),
     sort: sortOrder(),
+    /** Quitar un grupo de un producto lo desactiva aquí (la API no borra filas). */
+    isActive: isActive(),
   },
   (t) => [
     primaryKey({ columns: [t.productId, t.groupId] }),

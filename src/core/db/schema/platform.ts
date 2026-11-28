@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   foreignKey,
@@ -173,6 +174,8 @@ export const tenantSettings = pos.table(
     qrEnabled: boolean().notNull().default(false),
     qrTtlMin: integer().notNull().default(20),
     qrMaxPending: integer().notNull().default(15),
+    /** Sube con cada cambio de carta, salón, estaciones o medios de pago (trigger): ETag del bootstrap. */
+    catalogVersion: bigint({ mode: 'number' }).notNull().default(1),
     updatedAt: updatedAt(),
   },
   (t) => [

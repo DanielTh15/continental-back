@@ -18,6 +18,7 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
+import { MenuModule } from './modules/menu/menu.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -49,6 +50,7 @@ import { UsersModule } from './modules/users/users.module';
     PlatformModule,
     UsersModule,
     TenantsModule,
+    MenuModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

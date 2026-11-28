@@ -22,6 +22,18 @@ export function pgErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
+/** Nombre de la restricción que falló (p. ej. 'products_name_uq'), para explicar el choque. */
+export function pgConstraint(error: unknown): string | undefined {
+  for (
+    let e = error as { constraint?: unknown; cause?: unknown } | undefined;
+    e;
+    e = e.cause as typeof e
+  ) {
+    if (typeof e.constraint === 'string') return e.constraint;
+  }
+  return undefined;
+}
+
 interface Context {
   tenantId?: string;
   userId?: string | null;

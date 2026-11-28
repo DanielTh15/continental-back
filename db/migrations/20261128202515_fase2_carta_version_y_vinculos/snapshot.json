@@ -1,0 +1,181 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "439b154b-458b-4ca8-93c3-fdd1865d4695",
+  "prevIds": [
+    "03075296-6d74-40ba-9df8-70972c763bbc"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "catalog_version"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.catalog_version",
+        "n|col|pos.tenant_settings.catalog_version",
+        "e|col|pos.tenant_settings.catalog_version"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "product_modifier_groups",
+        "is_active"
+      ],
+      "writes": [
+        "s|col|pos.product_modifier_groups.is_active",
+        "n|col|pos.product_modifier_groups.is_active",
+        "e|col|pos.product_modifier_groups.is_active"
+      ],
+      "reads": [
+        "n|tbl|pos.product_modifier_groups",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "kitchen_stations",
+        "kitchen_stations_name_uq"
+      ],
+      "writes": [
+        "s|idx|pos.kitchen_stations_name_uq",
+        "n|idx|pos.kitchen_stations_name_uq",
+        "e|idx|pos.kitchen_stations_name_uq",
+        "n|rel|pos.kitchen_stations_name_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.kitchen_stations",
+        "n|sch|pos",
+        "n|col|pos.kitchen_stations.branch_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "modifier_groups",
+        "modifier_groups_name_uq"
+      ],
+      "writes": [
+        "s|idx|pos.modifier_groups_name_uq",
+        "n|idx|pos.modifier_groups_name_uq",
+        "e|idx|pos.modifier_groups_name_uq",
+        "n|rel|pos.modifier_groups_name_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.modifier_groups",
+        "n|sch|pos",
+        "n|col|pos.modifier_groups.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "catalog_version",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "product_modifier_groups",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "kitchen_stations",
+        "name": "kitchen_stations_name_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lower(\"name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "modifier_groups",
+        "name": "modifier_groups_name_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lower(\"name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}
