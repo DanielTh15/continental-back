@@ -49,7 +49,7 @@ Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
 | `mesero` | Mesero |
 | `cocina` | Cocina |
 
-## Rutas (Fases 1 y 2)
+## Rutas (Fases 1 y 2, y la carta pública)
 
 | Ruta | Quién | Qué hace |
 |---|---|---|
@@ -69,6 +69,7 @@ Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
 | `GET /api/bootstrap/mesero` | mesero, caja, administrador | Carta + mesas + tema, solo lo activo. `ETag` débil (`W/"c<catálogo>-t<tema>"`): con `If-None-Match` igual responde `304` sin cuerpo. |
 | `/api/platform/...` | super administrador | Restaurantes, sus administradores, activar/desactivar y modo soporte. |
 | `GET /api/health` · `GET /api/ready` | público | Vida del proceso y base de datos. |
+| `GET /api/public/carta/:codigo` | público (sin sesión) | Carta que ve el cliente, **solo lectura**: nombres, descripciones, precios, agotado, colores de categoría y adicionales. Nada de estaciones, costos, personal ni configuración. Un código desconocido o un restaurante desactivado → `404 CARTA_NO_ENCONTRADA`. `ETag` + `Cache-Control: public, max-age=60`; límite de 120 por minuto por IP. El DEMO tiene el código `demo`. |
 
 ## Reglas que el código hace cumplir
 
@@ -83,6 +84,7 @@ Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
 - **Validación** con zod (`@Body({ schema })`) y mensajes en español; errores `{ code, message, details?, requestId }`.
 - **Carta**: nombres únicos sin importar mayúsculas (choque → `409` con el mensaje exacto); un producto activo siempre tiene un precio activo; una estación con categorías activas no se desactiva; quitar un grupo de adicionales de un producto lo desactiva en el vínculo; cada cambio de precio queda en la auditoría (`PRECIO_CAMBIADO`, `PRECIO_ADICIONAL_CAMBIADO`, `PRECIO_NUEVO`). Cualquier cambio de carta, salón, estaciones o medios de pago sube `tenant_settings.catalog_version` (trigger): será el ETag del bootstrap del mesero.
 - **Salón**: nombres de zona y de mesa únicos por sede; una zona con mesas activas no se desactiva; crear varias mesas no crea ninguna si alguna ya existe (y dice cuáles). **Medios de pago**: siempre queda un efectivo activo (la caja lo cuenta al cerrar).
+- **Carta pública**: el código (`tenants.public_code`) se traduce a su restaurante con `pos.public_tenant_by_code()` (del dueño; solo devuelve el id y solo si el restaurante está activo) y después se lee con RLS como cualquier otra petición. Cada campo de la respuesta está escrito a mano y una prueba falla si aparece una clave que no está en la lista permitida. El tema de la carta (`tenant_themes.carta_preset`, por ahora `aji`) va aparte del tema del personal.
 - **Dinero** en pesos enteros y porcentajes en puntos básicos (`src/core/money`); **fechas** en UTC con el día de negocio de Bogotá (`src/core/time`).
 
 ## Estructura
@@ -92,11 +94,13 @@ src/
   core/        auth (principal, políticas, guard de acceso) · audit · config · db (esquema, RLS,
                transacciones) · errors · logging · money · rate-limit · time · ids
   modules/     auth · platform (super administrador) · users (personal) · tenants (tema) · menu (carta) ·
-               floor (salón) · payment-methods · bootstrap (datos del mesero con ETag)
+               floor (salón) · payment-methods · bootstrap (datos del mesero con ETag) ·
+               public-menu (carta pública sin sesión)
   health/      /api/health y /api/ready
 db/
   migrations/  SQL generado por drizzle-kit + SQL escrito a mano (RLS, permisos, funciones de login)
-  seeds/       semilla del DEMO y carta del Excel (carta-original.xlsx → carta.json)
+  seeds/       semilla del DEMO y carta del Excel (carta-original.xlsx → carta.json); demo-showcase.ts:
+               código público y descripciones de ejemplo (se agregan también a un DEMO que ya existía)
   tools/       migrar y reiniciar
 test/          integración contra pos_test (sesión, roles, plataforma, personal, tema, carta, salón,
                medios de pago, bootstrap, aislamiento, RLS)

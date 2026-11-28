@@ -181,20 +181,23 @@ describe('RLS: un restaurante nunca ve ni toca los datos de otro', () => {
     );
   });
 
-  it('las funciones de login devuelven solo lo necesario y no saltan RLS para nada más', async () => {
+  it('las funciones del dueño (login y carta pública) devuelven solo lo necesario y no saltan RLS para nada más', async () => {
     const { rows: cols } = await owner.pool.query<{ fn: string; args: string }>(
       `select p.proname as fn, pg_get_function_result(p.oid) as args from pg_proc p join pg_namespace n on n.oid = p.pronamespace
         where n.nspname = 'pos' and p.prosecdef order by 1`,
     );
-    // Solo estas dos funciones corren con permisos del dueño.
+    // Solo estas funciones corren con permisos del dueño: las dos del login y la que traduce el
+    // código de la carta pública a su restaurante (devuelve solo el id, nada más).
     expect(cols.map((c) => c.fn)).toEqual([
       'auth_login_lookup',
       'auth_principal',
+      'public_tenant_by_code',
     ]);
     expect(cols[0]?.args).toBe(
       'TABLE(user_id uuid, password_hash text, is_active boolean)',
     );
     expect(cols[1]?.args).not.toMatch(/password_hash|pin_hash|phone|email/);
+    expect(cols[2]?.args).toBe('uuid');
   });
 
   it('la API no puede leer las tablas internas de migraciones', async () => {

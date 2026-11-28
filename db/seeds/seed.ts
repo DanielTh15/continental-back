@@ -4,8 +4,9 @@
  *
  *   npm run db:seed        (después de npm run db:reset)
  *
- * Corre con el rol dueño (MIGRATIONS_URL). Si el DEMO ya existe no hace nada: para empezar de cero,
- * `npm run db:reset` primero. Las recetas e inventario de ejemplo llegan con su fase (Fase 5).
+ * Corre con el rol dueño (MIGRATIONS_URL). Si el DEMO ya existe no vuelve a sembrarlo: solo le agrega
+ * lo que falte de la carta pública (código y descripciones, ver demo-showcase.ts). Para empezar de
+ * cero, `npm run db:reset` primero. Las recetas e inventario de ejemplo llegan con su fase (Fase 5).
  */
 import { PasswordHasher } from '@nestjs/authentication';
 import { eq } from 'drizzle-orm';
@@ -14,6 +15,7 @@ import * as s from '../../src/core/db/schema';
 import { newId } from '../../src/core/ids';
 import { assertLocalDatabase, loadDotEnv, requireEnv } from '../tools/env';
 import { type CartaFile, readCartaJson } from './carta/load-carta';
+import { applyDemoShowcase } from './demo-showcase';
 
 export const DEMO_TENANT_ID = '10000000-0000-4000-8000-000000000001';
 export const DEMO_BRANCH_ID = '20000000-0000-4000-8000-000000000001';
@@ -82,6 +84,8 @@ export interface SeedSummary {
   addons: number;
   tables: number;
   users: number;
+  /** Lo que se agregó para la carta pública (también cuando el DEMO ya existía). */
+  showcase: { codeSet: boolean; descriptions: number };
 }
 
 export async function seedDemo(
@@ -97,7 +101,11 @@ export async function seedDemo(
       .from(s.tenants)
       .where(eq(s.tenants.id, DEMO_TENANT_ID));
     if (existing.length > 0) {
+      const showcase = await db.transaction((tx) =>
+        applyDemoShowcase(tx, DEMO_TENANT_ID),
+      );
       return {
+        showcase,
         skipped: true,
         categories: 0,
         products: 0,
@@ -123,9 +131,12 @@ export async function seedDemo(
         name: 'Sede principal',
       });
       await tx.insert(s.tenantSettings).values({ tenantId: t });
-      await tx
-        .insert(s.tenantThemes)
-        .values({ tenantId: t, preset: 'indigo', defaultMode: 'system' });
+      await tx.insert(s.tenantThemes).values({
+        tenantId: t,
+        preset: 'indigo',
+        defaultMode: 'system',
+        cartaPreset: 'aji',
+      });
 
       // Personas: el super administrador es de plataforma (sin restaurante); el resto, uno por rol.
       for (const u of DEMO_USERS) {
@@ -276,7 +287,9 @@ export async function seedDemo(
         })),
       );
 
+      const showcase = await applyDemoShowcase(tx, t);
       return {
+        showcase,
         skipped: false,
         categories: categories.length,
         products: products.length,
@@ -298,14 +311,17 @@ if (require.main === module) {
   seedDemo(url, { password: requireEnv('SEED_PASSWORD') })
     .then((r) => {
       if (r.skipped) {
+        const { codeSet, descriptions } = r.showcase;
         console.log(
-          `El restaurante DEMO ya existe en ${database}: no se cambió nada (usa npm run db:reset para empezar de cero).`,
+          codeSet || descriptions > 0
+            ? `El restaurante DEMO ya existía en ${database}: se le agregó lo de la carta pública (${codeSet ? 'código "demo", ' : ''}${descriptions} descripciones).`
+            : `El restaurante DEMO ya existe en ${database}: no se cambió nada (usa npm run db:reset para empezar de cero).`,
         );
         return;
       }
       console.log(
         `DEMO sembrado en ${database}: ${r.categories} categorías, ${r.products} productos, ${r.variants} variantes, ` +
-          `${r.addons} adicionales, ${r.tables} mesas, ${r.users} usuarios (${DEMO_USERS.map((u) => u.username).join(', ')}).`,
+          `${r.addons} adicionales, ${r.tables} mesas, ${r.users} usuarios, ${r.showcase.descriptions} descripciones (${DEMO_USERS.map((u) => u.username).join(', ')}).`,
       );
     })
     .catch((error: unknown) => {

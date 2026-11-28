@@ -22,6 +22,7 @@ import { BootstrapModule } from './modules/bootstrap/bootstrap';
 import { FloorModule } from './modules/floor/floor.module';
 import { MenuModule } from './modules/menu/menu.module';
 import { PaymentMethodsModule } from './modules/payment-methods/payment-methods';
+import { PublicMenuModule } from './modules/public-menu/public-menu';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -57,6 +58,7 @@ import { UsersModule } from './modules/users/users.module';
     FloorModule,
     PaymentMethodsModule,
     BootstrapModule,
+    PublicMenuModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

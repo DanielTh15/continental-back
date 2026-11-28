@@ -22,6 +22,12 @@ export const THEME_PRESETS = [
   'alto-contraste',
 ] as const;
 export type ThemePreset = (typeof THEME_PRESETS)[number];
+/**
+ * Temas de la carta pública que ve el cliente (colores en pos-web/src/shared/theme/carta-presets.ts).
+ * Van aparte de los del personal: cambiar uno no toca las pantallas del otro.
+ */
+export const CARTA_PRESETS = ['aji'] as const;
+export type CartaPreset = (typeof CARTA_PRESETS)[number];
 export const THEME_MODES = ['light', 'dark', 'system'] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
 
@@ -35,6 +41,8 @@ export const tenantThemes = pos.table(
     preset: text().notNull().default('indigo'),
     defaultMode: text().notNull().default('system'),
     tokens: jsonb(),
+    /** Tema de la carta pública (el cliente). El modo claro u oscuro lo decide su celular. */
+    cartaPreset: text().notNull().default('aji'),
     version: integer().notNull().default(1),
     updatedBy: uuid().references(() => users.id),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -43,6 +51,12 @@ export const tenantThemes = pos.table(
     check(
       'tenant_themes_preset',
       sql.raw(`preset in (${THEME_PRESETS.map((p) => `'${p}'`).join(', ')})`),
+    ),
+    check(
+      'tenant_themes_carta_preset',
+      sql.raw(
+        `carta_preset in (${CARTA_PRESETS.map((p) => `'${p}'`).join(', ')})`,
+      ),
     ),
     check(
       'tenant_themes_mode',

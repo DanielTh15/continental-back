@@ -1,0 +1,182 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5a4310f8-1062-410a-aff9-811a0fda8154",
+  "prevIds": [
+    "69b3c8b4-2240-40e4-a9b8-03e5922570bb"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenants",
+        "public_code"
+      ],
+      "writes": [
+        "s|col|pos.tenants.public_code",
+        "n|col|pos.tenants.public_code",
+        "e|col|pos.tenants.public_code"
+      ],
+      "reads": [
+        "n|tbl|pos.tenants",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_preset"
+      ],
+      "writes": [
+        "s|col|pos.tenant_themes.carta_preset",
+        "n|col|pos.tenant_themes.carta_preset",
+        "e|col|pos.tenant_themes.carta_preset"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "tenants",
+        "tenants_public_code_uq"
+      ],
+      "writes": [
+        "s|idx|pos.tenants_public_code_uq",
+        "n|idx|pos.tenants_public_code_uq",
+        "e|idx|pos.tenants_public_code_uq",
+        "n|rel|pos.tenants_public_code_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.tenants.public_code"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenants"
+      ],
+      "writes": [
+        "s|ck|pos.tenants.tenants_public_code_format",
+        "n|ck|pos.tenants.tenants_public_code_format",
+        "e|ck|pos.tenants.tenants_public_code_format",
+        "n|con|pos.tenants.tenants_public_code_format"
+      ],
+      "reads": [
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.tenants.public_code"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_carta_preset",
+        "n|ck|pos.tenant_themes.tenant_themes_carta_preset",
+        "e|ck|pos.tenant_themes.tenant_themes_carta_preset",
+        "n|con|pos.tenant_themes.tenant_themes_carta_preset"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_preset"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenants",
+        "name": "public_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "carta_preset",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'aji'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenants",
+        "name": "tenants_public_code_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "public_code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenants",
+        "name": "tenants_public_code_format",
+        "value": "\"public_code\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(\"public_code\") between 3 and 40",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tenant_themes_carta_preset",
+        "value": "carta_preset in ('aji')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

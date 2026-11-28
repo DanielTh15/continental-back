@@ -1,7 +1,13 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { and, count, eq, isNull, type SQL, sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
-import { DEMO_TENANT_ID, DEMO_USERS, seedDemo } from '../db/seeds/seed';
+import { DEMO_DESCRIPTIONS, DEMO_PUBLIC_CODE } from '../db/seeds/demo-showcase';
+import {
+  DEMO_TENANT_ID,
+  DEMO_USERS,
+  type SeedSummary,
+  seedDemo,
+} from '../db/seeds/seed';
 import * as s from '../src/core/db/schema';
 import { inTenant } from '../src/core/db/tx';
 import { appDb, ownerDb } from './helpers';
@@ -11,13 +17,36 @@ const cheapHasher = new PasswordHasher({ logN: 10 });
 
 describe('semilla del restaurante DEMO', () => {
   const ownerUrl = () => process.env.MIGRATIONS_URL!;
+  let first: SeedSummary;
 
   beforeAll(async () => {
-    const r = await seedDemo(ownerUrl(), {
+    first = await seedDemo(ownerUrl(), {
       password: PASSWORD,
       hasher: cheapHasher,
     });
-    expect(r.skipped).toBe(false);
+    expect(first.skipped).toBe(false);
+  });
+
+  it('deja lista la carta pública: código "demo", tema Ají y todas las descripciones de ejemplo', async () => {
+    // Cada descripción encontró su producto (si el Excel cambia un nombre, esto avisa).
+    expect(first.showcase).toEqual({
+      codeSet: true,
+      descriptions: DEMO_DESCRIPTIONS.length,
+    });
+    const { db, pool } = ownerDb();
+    try {
+      const [tenant] = await db
+        .select({
+          code: s.tenants.publicCode,
+          preset: s.tenantThemes.cartaPreset,
+        })
+        .from(s.tenants)
+        .innerJoin(s.tenantThemes, eq(s.tenantThemes.tenantId, s.tenants.id))
+        .where(eq(s.tenants.id, DEMO_TENANT_ID));
+      expect(tenant).toEqual({ code: DEMO_PUBLIC_CODE, preset: 'aji' });
+    } finally {
+      await pool.end();
+    }
   });
 
   it('carga la carta real del Excel, el salón, la cocina, la caja y un usuario por rol', async () => {
@@ -146,6 +175,7 @@ describe('semilla del restaurante DEMO', () => {
       hasher: cheapHasher,
     });
     expect(again.skipped).toBe(true);
+    expect(again.showcase).toEqual({ codeSet: false, descriptions: 0 });
     const { db, pool } = ownerDb();
     try {
       const [r] = await db
@@ -153,6 +183,66 @@ describe('semilla del restaurante DEMO', () => {
         .from(s.products)
         .where(eq(s.products.tenantId, DEMO_TENANT_ID));
       expect(r?.n).toBe(143);
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it('en un DEMO que ya existía solo completa lo que falta, sin pisar lo que escribió el administrador', async () => {
+    const { db, pool } = ownerDb();
+    try {
+      const [sencillo] = await db
+        .select({ id: s.products.id })
+        .from(s.products)
+        .innerJoin(
+          s.menuCategories,
+          eq(s.menuCategories.id, s.products.categoryId),
+        )
+        .where(
+          and(
+            eq(s.products.tenantId, DEMO_TENANT_ID),
+            eq(s.menuCategories.name, 'PERROS'),
+            eq(s.products.name, 'SENCILLO'),
+          ),
+        );
+      const [suizo] = await db
+        .select({ id: s.products.id })
+        .from(s.products)
+        .innerJoin(
+          s.menuCategories,
+          eq(s.menuCategories.id, s.products.categoryId),
+        )
+        .where(
+          and(
+            eq(s.products.tenantId, DEMO_TENANT_ID),
+            eq(s.menuCategories.name, 'PERROS'),
+            eq(s.products.name, 'SUIZO'),
+          ),
+        );
+      // Como una base sembrada antes de la carta pública: sin código y sin una descripción.
+      await db
+        .update(s.tenants)
+        .set({ publicCode: null })
+        .where(eq(s.tenants.id, DEMO_TENANT_ID));
+      await db
+        .update(s.products)
+        .set({ description: null })
+        .where(eq(s.products.id, sencillo!.id));
+      await db
+        .update(s.products)
+        .set({ description: 'La del administrador' })
+        .where(eq(s.products.id, suizo!.id));
+
+      const again = await seedDemo(ownerUrl(), {
+        password: PASSWORD,
+        hasher: cheapHasher,
+      });
+      expect(again.showcase).toEqual({ codeSet: true, descriptions: 1 });
+      const [kept] = await db
+        .select({ d: s.products.description })
+        .from(s.products)
+        .where(eq(s.products.id, suizo!.id));
+      expect(kept?.d).toBe('La del administrador');
     } finally {
       await pool.end();
     }

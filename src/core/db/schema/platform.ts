@@ -37,10 +37,20 @@ export const tenants = pos.table(
     isActive: isActive(),
     /** Sube con cada cambio de la carta: el celular la pide de nuevo solo si cambió. */
     menuVersion: integer().notNull().default(1),
+    /**
+     * Código de la carta pública (`/c/<codigo>`): minúsculas, números y guiones sueltos. Sin código,
+     * el restaurante no tiene carta pública.
+     */
+    publicCode: text(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
+    uniqueIndex('tenants_public_code_uq').on(t.publicCode),
+    check(
+      'tenants_public_code_format',
+      sql`${t.publicCode} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(${t.publicCode}) between 3 and 40`,
+    ),
     check(
       'tenants_name_len',
       sql`char_length(btrim(${t.name})) between 2 and 120`,
