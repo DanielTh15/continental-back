@@ -1,0 +1,42 @@
+import { z } from 'zod';
+
+const postgresUrl = z
+  .string()
+  .url()
+  .refine(
+    (v) => /^postgres(ql)?:\/\//.test(v),
+    'Debe ser una cadena postgresql://',
+  );
+
+/** Variables de entorno de la API. Si falta o sobra algo inválido, la API no arranca. */
+export const envSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  /** Conexión de la API: rol pos_app (no dueño de las tablas). */
+  DATABASE_URL: postgresUrl,
+  /** Orígenes permitidos para el navegador, separados por coma. */
+  CORS_ORIGINS: z
+    .string()
+    .default('http://localhost:4200')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function validateEnv(raw: Record<string, unknown>): Env {
+  const parsed = envSchema.safeParse(raw);
+  if (!parsed.success) {
+    const detail = parsed.error.issues
+      .map((i) => `${i.path.join('.')}: ${i.message}`)
+      .join('; ');
+    throw new Error(`Configuración inválida (revisa .env): ${detail}`);
+  }
+  return parsed.data;
+}

@@ -1,0 +1,4342 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5e5d1e03-31cd-409e-ba84-d0f1854c55ef",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_schema",
+      "statementTarget": [
+        "schema",
+        "pos"
+      ],
+      "writes": [
+        "s|sch|pos",
+        "n|sch|pos",
+        "e|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "pos",
+        "role"
+      ],
+      "writes": [
+        "s|enum|pos.role",
+        "n|enum|pos.role",
+        "e|enum|pos.role",
+        "n|type|pos.role"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "branches"
+      ],
+      "writes": [
+        "s|tbl|pos.branches",
+        "n|tbl|pos.branches",
+        "e|tbl|pos.branches",
+        "n|rel|pos.branches",
+        "n|type|pos.branches",
+        "n|rel|pos.branches_pkey",
+        "n|rel|pos.branches_tenant_code",
+        "n|rel|pos.branches_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "memberships"
+      ],
+      "writes": [
+        "s|tbl|pos.memberships",
+        "n|tbl|pos.memberships",
+        "e|tbl|pos.memberships",
+        "n|rel|pos.memberships",
+        "n|type|pos.memberships",
+        "n|rel|pos.memberships_pkey"
+      ],
+      "reads": [
+        "n|sch|pos",
+        "n|enum|pos.role"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_settings"
+      ],
+      "writes": [
+        "s|tbl|pos.tenant_settings",
+        "n|tbl|pos.tenant_settings",
+        "e|tbl|pos.tenant_settings",
+        "n|rel|pos.tenant_settings",
+        "n|type|pos.tenant_settings",
+        "n|rel|pos.tenant_settings_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenants"
+      ],
+      "writes": [
+        "s|tbl|pos.tenants",
+        "n|tbl|pos.tenants",
+        "e|tbl|pos.tenants",
+        "n|rel|pos.tenants",
+        "n|type|pos.tenants",
+        "n|rel|pos.tenants_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "users"
+      ],
+      "writes": [
+        "s|tbl|pos.users",
+        "n|tbl|pos.users",
+        "e|tbl|pos.users",
+        "n|rel|pos.users",
+        "n|type|pos.users",
+        "n|rel|pos.users_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "dining_tables"
+      ],
+      "writes": [
+        "s|tbl|pos.dining_tables",
+        "n|tbl|pos.dining_tables",
+        "e|tbl|pos.dining_tables",
+        "n|rel|pos.dining_tables",
+        "n|type|pos.dining_tables",
+        "n|rel|pos.dining_tables_pkey",
+        "n|rel|pos.dining_tables_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "kitchen_stations"
+      ],
+      "writes": [
+        "s|tbl|pos.kitchen_stations",
+        "n|tbl|pos.kitchen_stations",
+        "e|tbl|pos.kitchen_stations",
+        "n|rel|pos.kitchen_stations",
+        "n|type|pos.kitchen_stations",
+        "n|rel|pos.kitchen_stations_pkey",
+        "n|rel|pos.kitchen_stations_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "menu_categories"
+      ],
+      "writes": [
+        "s|tbl|pos.menu_categories",
+        "n|tbl|pos.menu_categories",
+        "e|tbl|pos.menu_categories",
+        "n|rel|pos.menu_categories",
+        "n|type|pos.menu_categories",
+        "n|rel|pos.menu_categories_pkey",
+        "n|rel|pos.menu_categories_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "modifier_groups"
+      ],
+      "writes": [
+        "s|tbl|pos.modifier_groups",
+        "n|tbl|pos.modifier_groups",
+        "e|tbl|pos.modifier_groups",
+        "n|rel|pos.modifier_groups",
+        "n|type|pos.modifier_groups",
+        "n|rel|pos.modifier_groups_pkey",
+        "n|rel|pos.modifier_groups_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "modifiers"
+      ],
+      "writes": [
+        "s|tbl|pos.modifiers",
+        "n|tbl|pos.modifiers",
+        "e|tbl|pos.modifiers",
+        "n|rel|pos.modifiers",
+        "n|type|pos.modifiers",
+        "n|rel|pos.modifiers_pkey",
+        "n|rel|pos.modifiers_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payment_methods"
+      ],
+      "writes": [
+        "s|tbl|pos.payment_methods",
+        "n|tbl|pos.payment_methods",
+        "e|tbl|pos.payment_methods",
+        "n|rel|pos.payment_methods",
+        "n|type|pos.payment_methods",
+        "n|rel|pos.payment_methods_pkey",
+        "n|rel|pos.payment_methods_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "product_modifier_groups"
+      ],
+      "writes": [
+        "s|tbl|pos.product_modifier_groups",
+        "n|tbl|pos.product_modifier_groups",
+        "e|tbl|pos.product_modifier_groups",
+        "n|rel|pos.product_modifier_groups",
+        "n|type|pos.product_modifier_groups",
+        "n|rel|pos.product_modifier_groups_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "product_variants"
+      ],
+      "writes": [
+        "s|tbl|pos.product_variants",
+        "n|tbl|pos.product_variants",
+        "e|tbl|pos.product_variants",
+        "n|rel|pos.product_variants",
+        "n|type|pos.product_variants",
+        "n|rel|pos.product_variants_pkey",
+        "n|rel|pos.product_variants_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "products"
+      ],
+      "writes": [
+        "s|tbl|pos.products",
+        "n|tbl|pos.products",
+        "e|tbl|pos.products",
+        "n|rel|pos.products",
+        "n|type|pos.products",
+        "n|rel|pos.products_pkey",
+        "n|rel|pos.products_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "zones"
+      ],
+      "writes": [
+        "s|tbl|pos.zones",
+        "n|tbl|pos.zones",
+        "e|tbl|pos.zones",
+        "n|rel|pos.zones",
+        "n|type|pos.zones",
+        "n|rel|pos.zones_pkey",
+        "n|rel|pos.zones_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "memberships",
+        "memberships_one_active_uq"
+      ],
+      "writes": [
+        "s|idx|pos.memberships_one_active_uq",
+        "n|idx|pos.memberships_one_active_uq",
+        "e|idx|pos.memberships_one_active_uq",
+        "n|rel|pos.memberships_one_active_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.memberships",
+        "n|sch|pos",
+        "n|col|pos.memberships.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "memberships",
+        "memberships_tenant_idx"
+      ],
+      "writes": [
+        "s|idx|pos.memberships_tenant_idx",
+        "n|idx|pos.memberships_tenant_idx",
+        "e|idx|pos.memberships_tenant_idx",
+        "n|rel|pos.memberships_tenant_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.memberships",
+        "n|sch|pos",
+        "n|col|pos.memberships.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "users",
+        "users_username_uq"
+      ],
+      "writes": [
+        "s|idx|pos.users_username_uq",
+        "n|idx|pos.users_username_uq",
+        "e|idx|pos.users_username_uq",
+        "n|rel|pos.users_username_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.users",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "users",
+        "users_email_uq"
+      ],
+      "writes": [
+        "s|idx|pos.users_email_uq",
+        "n|idx|pos.users_email_uq",
+        "e|idx|pos.users_email_uq",
+        "n|rel|pos.users_email_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.users",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "dining_tables",
+        "dining_tables_label_uq"
+      ],
+      "writes": [
+        "s|idx|pos.dining_tables_label_uq",
+        "n|idx|pos.dining_tables_label_uq",
+        "e|idx|pos.dining_tables_label_uq",
+        "n|rel|pos.dining_tables_label_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos",
+        "n|col|pos.dining_tables.branch_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "menu_categories",
+        "menu_categories_name_uq"
+      ],
+      "writes": [
+        "s|idx|pos.menu_categories_name_uq",
+        "n|idx|pos.menu_categories_name_uq",
+        "e|idx|pos.menu_categories_name_uq",
+        "n|rel|pos.menu_categories_name_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.menu_categories",
+        "n|sch|pos",
+        "n|col|pos.menu_categories.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "modifiers",
+        "modifiers_name_uq"
+      ],
+      "writes": [
+        "s|idx|pos.modifiers_name_uq",
+        "n|idx|pos.modifiers_name_uq",
+        "e|idx|pos.modifiers_name_uq",
+        "n|rel|pos.modifiers_name_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.modifiers",
+        "n|sch|pos",
+        "n|col|pos.modifiers.group_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "payment_methods",
+        "payment_methods_name_uq"
+      ],
+      "writes": [
+        "s|idx|pos.payment_methods_name_uq",
+        "n|idx|pos.payment_methods_name_uq",
+        "e|idx|pos.payment_methods_name_uq",
+        "n|rel|pos.payment_methods_name_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.payment_methods",
+        "n|sch|pos",
+        "n|col|pos.payment_methods.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "product_variants",
+        "product_variants_name_uq"
+      ],
+      "writes": [
+        "s|idx|pos.product_variants_name_uq",
+        "n|idx|pos.product_variants_name_uq",
+        "e|idx|pos.product_variants_name_uq",
+        "n|rel|pos.product_variants_name_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.product_variants",
+        "n|sch|pos",
+        "n|col|pos.product_variants.product_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "products",
+        "products_name_uq"
+      ],
+      "writes": [
+        "s|idx|pos.products_name_uq",
+        "n|idx|pos.products_name_uq",
+        "e|idx|pos.products_name_uq",
+        "n|rel|pos.products_name_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|col|pos.products.category_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "products",
+        "products_tenant_idx"
+      ],
+      "writes": [
+        "s|idx|pos.products_tenant_idx",
+        "n|idx|pos.products_tenant_idx",
+        "e|idx|pos.products_tenant_idx",
+        "n|rel|pos.products_tenant_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|col|pos.products.tenant_id",
+        "n|col|pos.products.category_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "branches"
+      ],
+      "writes": [
+        "s|fk|pos.branches.branches_tenant_id_tenants_id_fkey",
+        "n|fk|pos.branches.branches_tenant_id_tenants_id_fkey",
+        "e|fk|pos.branches.branches_tenant_id_tenants_id_fkey",
+        "n|con|pos.branches.branches_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.branches",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.branches.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "memberships"
+      ],
+      "writes": [
+        "s|fk|pos.memberships.memberships_user_id_users_id_fkey",
+        "n|fk|pos.memberships.memberships_user_id_users_id_fkey",
+        "e|fk|pos.memberships.memberships_user_id_users_id_fkey",
+        "n|con|pos.memberships.memberships_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.memberships",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.memberships.user_id",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "memberships"
+      ],
+      "writes": [
+        "s|fk|pos.memberships.memberships_tenant_id_tenants_id_fkey",
+        "n|fk|pos.memberships.memberships_tenant_id_tenants_id_fkey",
+        "e|fk|pos.memberships.memberships_tenant_id_tenants_id_fkey",
+        "n|con|pos.memberships.memberships_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.memberships",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.memberships.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "memberships"
+      ],
+      "writes": [
+        "s|fk|pos.memberships.memberships_branch_id_fk",
+        "n|fk|pos.memberships.memberships_branch_id_fk",
+        "e|fk|pos.memberships.memberships_branch_id_fk",
+        "n|con|pos.memberships.memberships_branch_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.memberships",
+        "n|sch|pos",
+        "n|tbl|pos.branches",
+        "n|sch|pos",
+        "n|col|pos.memberships.branch_id",
+        "n|col|pos.memberships.tenant_id",
+        "n|col|pos.branches.id",
+        "n|col|pos.branches.tenant_id",
+        "e|uniqueness|pos.branches.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_settings"
+      ],
+      "writes": [
+        "s|fk|pos.tenant_settings.tenant_settings_tenant_id_tenants_id_fkey",
+        "n|fk|pos.tenant_settings.tenant_settings_tenant_id_tenants_id_fkey",
+        "e|fk|pos.tenant_settings.tenant_settings_tenant_id_tenants_id_fkey",
+        "n|con|pos.tenant_settings.tenant_settings_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.tenant_settings.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "dining_tables"
+      ],
+      "writes": [
+        "s|fk|pos.dining_tables.dining_tables_tenant_id_tenants_id_fkey",
+        "n|fk|pos.dining_tables.dining_tables_tenant_id_tenants_id_fkey",
+        "e|fk|pos.dining_tables.dining_tables_tenant_id_tenants_id_fkey",
+        "n|con|pos.dining_tables.dining_tables_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.dining_tables.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "dining_tables"
+      ],
+      "writes": [
+        "s|fk|pos.dining_tables.dining_tables_branch_id_fk",
+        "n|fk|pos.dining_tables.dining_tables_branch_id_fk",
+        "e|fk|pos.dining_tables.dining_tables_branch_id_fk",
+        "n|con|pos.dining_tables.dining_tables_branch_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos",
+        "n|tbl|pos.branches",
+        "n|sch|pos",
+        "n|col|pos.dining_tables.branch_id",
+        "n|col|pos.dining_tables.tenant_id",
+        "n|col|pos.branches.id",
+        "n|col|pos.branches.tenant_id",
+        "e|uniqueness|pos.branches.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "dining_tables"
+      ],
+      "writes": [
+        "s|fk|pos.dining_tables.dining_tables_zone_id_fk",
+        "n|fk|pos.dining_tables.dining_tables_zone_id_fk",
+        "e|fk|pos.dining_tables.dining_tables_zone_id_fk",
+        "n|con|pos.dining_tables.dining_tables_zone_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos",
+        "n|tbl|pos.zones",
+        "n|sch|pos",
+        "n|col|pos.dining_tables.zone_id",
+        "n|col|pos.dining_tables.tenant_id",
+        "n|col|pos.zones.id",
+        "n|col|pos.zones.tenant_id",
+        "e|uniqueness|pos.zones.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "kitchen_stations"
+      ],
+      "writes": [
+        "s|fk|pos.kitchen_stations.kitchen_stations_tenant_id_tenants_id_fkey",
+        "n|fk|pos.kitchen_stations.kitchen_stations_tenant_id_tenants_id_fkey",
+        "e|fk|pos.kitchen_stations.kitchen_stations_tenant_id_tenants_id_fkey",
+        "n|con|pos.kitchen_stations.kitchen_stations_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.kitchen_stations",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.kitchen_stations.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "kitchen_stations"
+      ],
+      "writes": [
+        "s|fk|pos.kitchen_stations.kitchen_stations_branch_id_fk",
+        "n|fk|pos.kitchen_stations.kitchen_stations_branch_id_fk",
+        "e|fk|pos.kitchen_stations.kitchen_stations_branch_id_fk",
+        "n|con|pos.kitchen_stations.kitchen_stations_branch_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.kitchen_stations",
+        "n|sch|pos",
+        "n|tbl|pos.branches",
+        "n|sch|pos",
+        "n|col|pos.kitchen_stations.branch_id",
+        "n|col|pos.kitchen_stations.tenant_id",
+        "n|col|pos.branches.id",
+        "n|col|pos.branches.tenant_id",
+        "e|uniqueness|pos.branches.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "menu_categories"
+      ],
+      "writes": [
+        "s|fk|pos.menu_categories.menu_categories_tenant_id_tenants_id_fkey",
+        "n|fk|pos.menu_categories.menu_categories_tenant_id_tenants_id_fkey",
+        "e|fk|pos.menu_categories.menu_categories_tenant_id_tenants_id_fkey",
+        "n|con|pos.menu_categories.menu_categories_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.menu_categories",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.menu_categories.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "menu_categories"
+      ],
+      "writes": [
+        "s|fk|pos.menu_categories.menu_categories_station_id_fk",
+        "n|fk|pos.menu_categories.menu_categories_station_id_fk",
+        "e|fk|pos.menu_categories.menu_categories_station_id_fk",
+        "n|con|pos.menu_categories.menu_categories_station_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.menu_categories",
+        "n|sch|pos",
+        "n|tbl|pos.kitchen_stations",
+        "n|sch|pos",
+        "n|col|pos.menu_categories.station_id",
+        "n|col|pos.menu_categories.tenant_id",
+        "n|col|pos.kitchen_stations.id",
+        "n|col|pos.kitchen_stations.tenant_id",
+        "e|uniqueness|pos.kitchen_stations.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "modifier_groups"
+      ],
+      "writes": [
+        "s|fk|pos.modifier_groups.modifier_groups_tenant_id_tenants_id_fkey",
+        "n|fk|pos.modifier_groups.modifier_groups_tenant_id_tenants_id_fkey",
+        "e|fk|pos.modifier_groups.modifier_groups_tenant_id_tenants_id_fkey",
+        "n|con|pos.modifier_groups.modifier_groups_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.modifier_groups",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.modifier_groups.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "modifiers"
+      ],
+      "writes": [
+        "s|fk|pos.modifiers.modifiers_tenant_id_tenants_id_fkey",
+        "n|fk|pos.modifiers.modifiers_tenant_id_tenants_id_fkey",
+        "e|fk|pos.modifiers.modifiers_tenant_id_tenants_id_fkey",
+        "n|con|pos.modifiers.modifiers_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.modifiers",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.modifiers.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "modifiers"
+      ],
+      "writes": [
+        "s|fk|pos.modifiers.modifiers_group_id_fk",
+        "n|fk|pos.modifiers.modifiers_group_id_fk",
+        "e|fk|pos.modifiers.modifiers_group_id_fk",
+        "n|con|pos.modifiers.modifiers_group_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.modifiers",
+        "n|sch|pos",
+        "n|tbl|pos.modifier_groups",
+        "n|sch|pos",
+        "n|col|pos.modifiers.group_id",
+        "n|col|pos.modifiers.tenant_id",
+        "n|col|pos.modifier_groups.id",
+        "n|col|pos.modifier_groups.tenant_id",
+        "e|uniqueness|pos.modifier_groups.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payment_methods"
+      ],
+      "writes": [
+        "s|fk|pos.payment_methods.payment_methods_tenant_id_tenants_id_fkey",
+        "n|fk|pos.payment_methods.payment_methods_tenant_id_tenants_id_fkey",
+        "e|fk|pos.payment_methods.payment_methods_tenant_id_tenants_id_fkey",
+        "n|con|pos.payment_methods.payment_methods_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.payment_methods",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.payment_methods.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "product_modifier_groups"
+      ],
+      "writes": [
+        "s|fk|pos.product_modifier_groups.product_modifier_groups_tenant_id_tenants_id_fkey",
+        "n|fk|pos.product_modifier_groups.product_modifier_groups_tenant_id_tenants_id_fkey",
+        "e|fk|pos.product_modifier_groups.product_modifier_groups_tenant_id_tenants_id_fkey",
+        "n|con|pos.product_modifier_groups.product_modifier_groups_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.product_modifier_groups",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.product_modifier_groups.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "product_modifier_groups"
+      ],
+      "writes": [
+        "s|fk|pos.product_modifier_groups.product_modifier_groups_product_id_fk",
+        "n|fk|pos.product_modifier_groups.product_modifier_groups_product_id_fk",
+        "e|fk|pos.product_modifier_groups.product_modifier_groups_product_id_fk",
+        "n|con|pos.product_modifier_groups.product_modifier_groups_product_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.product_modifier_groups",
+        "n|sch|pos",
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|col|pos.product_modifier_groups.product_id",
+        "n|col|pos.product_modifier_groups.tenant_id",
+        "n|col|pos.products.id",
+        "n|col|pos.products.tenant_id",
+        "e|uniqueness|pos.products.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "product_modifier_groups"
+      ],
+      "writes": [
+        "s|fk|pos.product_modifier_groups.product_modifier_groups_group_id_fk",
+        "n|fk|pos.product_modifier_groups.product_modifier_groups_group_id_fk",
+        "e|fk|pos.product_modifier_groups.product_modifier_groups_group_id_fk",
+        "n|con|pos.product_modifier_groups.product_modifier_groups_group_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.product_modifier_groups",
+        "n|sch|pos",
+        "n|tbl|pos.modifier_groups",
+        "n|sch|pos",
+        "n|col|pos.product_modifier_groups.group_id",
+        "n|col|pos.product_modifier_groups.tenant_id",
+        "n|col|pos.modifier_groups.id",
+        "n|col|pos.modifier_groups.tenant_id",
+        "e|uniqueness|pos.modifier_groups.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "product_variants"
+      ],
+      "writes": [
+        "s|fk|pos.product_variants.product_variants_tenant_id_tenants_id_fkey",
+        "n|fk|pos.product_variants.product_variants_tenant_id_tenants_id_fkey",
+        "e|fk|pos.product_variants.product_variants_tenant_id_tenants_id_fkey",
+        "n|con|pos.product_variants.product_variants_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.product_variants",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.product_variants.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "product_variants"
+      ],
+      "writes": [
+        "s|fk|pos.product_variants.product_variants_product_id_fk",
+        "n|fk|pos.product_variants.product_variants_product_id_fk",
+        "e|fk|pos.product_variants.product_variants_product_id_fk",
+        "n|con|pos.product_variants.product_variants_product_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.product_variants",
+        "n|sch|pos",
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|col|pos.product_variants.product_id",
+        "n|col|pos.product_variants.tenant_id",
+        "n|col|pos.products.id",
+        "n|col|pos.products.tenant_id",
+        "e|uniqueness|pos.products.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "products"
+      ],
+      "writes": [
+        "s|fk|pos.products.products_tenant_id_tenants_id_fkey",
+        "n|fk|pos.products.products_tenant_id_tenants_id_fkey",
+        "e|fk|pos.products.products_tenant_id_tenants_id_fkey",
+        "n|con|pos.products.products_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.products.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "products"
+      ],
+      "writes": [
+        "s|fk|pos.products.products_category_id_fk",
+        "n|fk|pos.products.products_category_id_fk",
+        "e|fk|pos.products.products_category_id_fk",
+        "n|con|pos.products.products_category_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|tbl|pos.menu_categories",
+        "n|sch|pos",
+        "n|col|pos.products.category_id",
+        "n|col|pos.products.tenant_id",
+        "n|col|pos.menu_categories.id",
+        "n|col|pos.menu_categories.tenant_id",
+        "e|uniqueness|pos.menu_categories.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "zones"
+      ],
+      "writes": [
+        "s|fk|pos.zones.zones_tenant_id_tenants_id_fkey",
+        "n|fk|pos.zones.zones_tenant_id_tenants_id_fkey",
+        "e|fk|pos.zones.zones_tenant_id_tenants_id_fkey",
+        "n|con|pos.zones.zones_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.zones",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.zones.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "zones"
+      ],
+      "writes": [
+        "s|fk|pos.zones.zones_branch_id_fk",
+        "n|fk|pos.zones.zones_branch_id_fk",
+        "e|fk|pos.zones.zones_branch_id_fk",
+        "n|con|pos.zones.zones_branch_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.zones",
+        "n|sch|pos",
+        "n|tbl|pos.branches",
+        "n|sch|pos",
+        "n|col|pos.zones.branch_id",
+        "n|col|pos.zones.tenant_id",
+        "n|col|pos.branches.id",
+        "n|col|pos.branches.tenant_id",
+        "e|uniqueness|pos.branches.id.tenant_id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "name": "pos",
+      "entityType": "schemas"
+    },
+    {
+      "schema": "pos",
+      "name": "branches",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "memberships",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "tenant_settings",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "tenants",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "users",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "dining_tables",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "kitchen_stations",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "menu_categories",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "modifier_groups",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "modifiers",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "payment_methods",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "product_modifier_groups",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "product_variants",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "products",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "zones",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "pos",
+      "name": "role",
+      "values": [
+        "ADMIN",
+        "CAJERO",
+        "MESERO",
+        "COCINA"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "code",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "address",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "phone",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "branch_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "role",
+      "type": "role",
+      "typeSchema": "pos",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "opening_float_min_cop",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "20000",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "opening_float_max_cop",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "500000",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "cash_warn_diff_cop",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "2000",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "cash_approval_diff_cop",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "20000",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "block_close_with_open_orders",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "tip_enabled",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "tip_suggested_bp",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1000",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "inc_enabled",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "inc_rate_bp",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "800",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "kds_delayed_min",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "8",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "kds_late_min",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "15",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "kds_bell_enabled",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "kds_undo_sec",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "5",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "kds_recall_min",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "30",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "kds_density",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'LARGE'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "kds_cook_can_mark",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "deplete_on",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'SEND_TO_KITCHEN'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "max_recipe_depth",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "5",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "delivery_fee_default_cop",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "qr_enabled",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "qr_ttl_min",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "20",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "qr_max_pending",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "15",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "legal_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "nit",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "timezone",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'America/Bogota'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "currency",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'COP'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "menu_version",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "username",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "email",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "full_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "password_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "pin_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "is_platform_admin",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "token_version",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "must_change_password",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "branch_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "zone_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "label",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "seats",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "4",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "pos_x",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "pos_y",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "branch_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "color",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'#64748b'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "station_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "min_select",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "max_select",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "10",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "group_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "price_delta_cop",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "is_cash",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "fee_bp",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_modifier_groups",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_modifier_groups",
+      "name": "product_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_modifier_groups",
+      "name": "group_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_modifier_groups",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "product_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'Único'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "price_cop",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "category_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "is_sold_out",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "tenant_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "branch_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "sort",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "memberships_one_active_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"is_active\"",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "memberships_tenant_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "tenant_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "users_username_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "lower(\"username\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "users_email_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "lower(\"email\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"email\" is not null",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "dining_tables_label_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "branch_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "lower(\"label\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "menu_categories_name_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "tenant_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "lower(\"name\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "modifiers_name_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "group_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "lower(\"name\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "payment_methods_name_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "tenant_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "lower(\"name\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "product_variants_name_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "product_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "lower(\"name\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "products_name_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "category_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "lower(\"name\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "products_tenant_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "tenant_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "category_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "branches_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "memberships_user_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "memberships_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "memberships_branch_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "branch_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "branches",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "tenant_settings_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "dining_tables_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "dining_tables_branch_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "branch_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "branches",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "dining_tables_zone_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "zone_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "zones",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "kitchen_stations_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "kitchen_stations_branch_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "branch_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "branches",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "menu_categories_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "menu_categories_station_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "station_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "kitchen_stations",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "modifier_groups_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "modifiers_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "modifiers_group_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "group_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "modifier_groups",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "payment_methods_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "product_modifier_groups",
+      "name": "product_modifier_groups_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "product_modifier_groups",
+      "name": "product_modifier_groups_product_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "product_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "products",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "product_modifier_groups",
+      "name": "product_modifier_groups_group_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "group_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "modifier_groups",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "product_variants_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "product_variants_product_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "product_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "products",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "products_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "products_category_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "category_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "menu_categories",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "zones_tenant_id_tenants_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "tenants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "zones_branch_id_fk",
+      "nameExplicit": true,
+      "columns": [
+        "branch_id",
+        "tenant_id"
+      ],
+      "schemaTo": "pos",
+      "tableTo": "branches",
+      "columnsTo": [
+        "id",
+        "tenant_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "pos",
+      "table": "memberships",
+      "name": "memberships_pkey",
+      "columns": [
+        "user_id",
+        "tenant_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "product_modifier_groups",
+      "name": "product_modifier_groups_pkey",
+      "columns": [
+        "product_id",
+        "group_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "branches_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "tenant_settings_pkey",
+      "columns": [
+        "tenant_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "tenants_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "users_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "dining_tables_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "kitchen_stations_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "menu_categories_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "modifier_groups_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "modifiers_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "payment_methods_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "product_variants_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "products_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "zones_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "branches_tenant_code",
+      "nameExplicit": true,
+      "columns": [
+        "tenant_id",
+        "code"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "branches",
+      "name": "branches_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "dining_tables_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "kitchen_stations_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "menu_categories_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "modifier_groups_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "modifiers_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "payment_methods_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "product_variants_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "products_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "zones_id_tenant",
+      "nameExplicit": true,
+      "columns": [
+        "id",
+        "tenant_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_float",
+      "value": "\"opening_float_min_cop\" >= 0 and \"opening_float_max_cop\" >= \"opening_float_min_cop\"",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_cash_diff",
+      "value": "\"cash_warn_diff_cop\" >= 0 and \"cash_approval_diff_cop\" >= \"cash_warn_diff_cop\"",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_tip",
+      "value": "\"tip_suggested_bp\" between 0 and 1000",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_inc",
+      "value": "\"inc_rate_bp\" between 0 and 10000",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_kds_times",
+      "value": "\"kds_delayed_min\" between 1 and 120 and \"kds_late_min\" > \"kds_delayed_min\" and \"kds_late_min\" <= 240",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_kds_undo",
+      "value": "\"kds_undo_sec\" between 0 and 60 and \"kds_recall_min\" between 1 and 240",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_kds_density",
+      "value": "\"kds_density\" in ('SMALL','MEDIUM','LARGE','XL')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_deplete_on",
+      "value": "\"deplete_on\" in ('SEND_TO_KITCHEN','PAYMENT')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_recipe_depth",
+      "value": "\"max_recipe_depth\" between 1 and 10",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_delivery_fee",
+      "value": "\"delivery_fee_default_cop\" between 0 and 200000",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenant_settings",
+      "name": "settings_qr",
+      "value": "\"qr_ttl_min\" between 5 and 120 and \"qr_max_pending\" between 1 and 40",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "tenants_name_len",
+      "value": "char_length(btrim(\"name\")) between 2 and 120",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "tenants",
+      "name": "tenants_currency",
+      "value": "\"currency\" = 'COP'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "users_username_format",
+      "value": "\"username\" ~ '^[a-z0-9._-]{3,30}$'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "users",
+      "name": "users_full_name_len",
+      "value": "char_length(btrim(\"full_name\")) between 2 and 80",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "dining_tables_label_len",
+      "value": "char_length(btrim(\"label\")) between 1 and 20",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "dining_tables",
+      "name": "dining_tables_seats",
+      "value": "\"seats\" between 1 and 50",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "kitchen_stations",
+      "name": "kitchen_stations_name_len",
+      "value": "char_length(btrim(\"name\")) between 1 and 40",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "menu_categories_name_len",
+      "value": "char_length(btrim(\"name\")) between 1 and 60",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "menu_categories",
+      "name": "menu_categories_color",
+      "value": "\"color\" ~ '^#[0-9a-fA-F]{6}$'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "modifier_groups_select",
+      "value": "\"min_select\" >= 0 and \"max_select\" >= 1 and \"max_select\" >= \"min_select\"",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "modifier_groups",
+      "name": "modifier_groups_name_len",
+      "value": "char_length(btrim(\"name\")) between 1 and 60",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "modifiers_price",
+      "value": "\"price_delta_cop\" between 0 and 1000000",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "modifiers",
+      "name": "modifiers_name_len",
+      "value": "char_length(btrim(\"name\")) between 1 and 60",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "payment_methods_fee",
+      "value": "\"fee_bp\" between 0 and 5000",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "payment_methods",
+      "name": "payment_methods_name_len",
+      "value": "char_length(btrim(\"name\")) between 1 and 40",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "product_variants_price",
+      "value": "\"price_cop\" between 0 and 10000000",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "product_variants",
+      "name": "product_variants_name_len",
+      "value": "char_length(btrim(\"name\")) between 1 and 40",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "products",
+      "name": "products_name_len",
+      "value": "char_length(btrim(\"name\")) between 1 and 80",
+      "entityType": "checks"
+    },
+    {
+      "schema": "pos",
+      "table": "zones",
+      "name": "zones_name_len",
+      "value": "char_length(btrim(\"name\")) between 1 and 40",
+      "entityType": "checks"
+    }
+  ]
+}

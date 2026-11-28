@@ -1,0 +1,1910 @@
+{
+  "generatedFrom": {
+    "file": "carta-original.xlsx",
+    "sha256": "fc7791cec2aee55bad28895e84c07fc29f147c8b8b28758d0a3a7860975de049"
+  },
+  "categories": [
+    {
+      "name": "PERROS",
+      "color": "#ef4444",
+      "sort": 0,
+      "products": [
+        {
+          "name": "SENCILLO",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 3700,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "AMERICANO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "SUIZO",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 8500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ITALO SUIZO",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "TOCINETA",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "RANCHERO",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ITALO RANCHERO",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 9000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CHORIPERRO",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "BUTIPERRO",
+          "sort": 8,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 5000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO",
+          "sort": 9,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO",
+          "sort": 10,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CERDO",
+          "sort": 11,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "HAWAIANO",
+          "sort": 12,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "GEMELO",
+          "sort": 13,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ITALIANO",
+          "sort": 14,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 5000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "MIXTO",
+          "sort": 15,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 8000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "TRIFASICO",
+          "sort": 16,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESCOCÉS",
+          "sort": 17,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "COMBO PERRO",
+          "sort": 18,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESPECIAL FAST FOOD",
+          "sort": 19,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 14000,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BEBIDAS",
+      "color": "#0ea5e9",
+      "sort": 1,
+      "products": [
+        {
+          "name": "GASEOSA 350",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 1700,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "GASEOSA 250",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 1000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "GASEOSA PET 600",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 2500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "GASEOSA PET 400",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 1500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "GASEOSA 1.5",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 4000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "GASEOSA 2.5",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 5000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "JUGO HIT 350",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 2000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "JUGO HIT 250",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 1300,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "JUGO HIT N. R",
+          "sort": 8,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 1500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "JUGO HIT PET 600",
+          "sort": 9,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 2500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "MR TEA",
+          "sort": 10,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 1500,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MAICITOS",
+      "color": "#eab308",
+      "sort": 2,
+      "products": [
+        {
+          "name": "SENCILLO",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "SUIZO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 9500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 9500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CERDO",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "MIXTO",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 12500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "TRIFASICO",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 15000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "RANCHERO",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "HAWAIANO",
+          "sort": 8,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON TODO",
+          "sort": 9,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 17000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESPECIAL FAST FOOD",
+          "sort": 10,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 17000,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CARNES",
+      "color": "#b91c1c",
+      "sort": 3,
+      "products": [
+        {
+          "name": "LOMITO DE RES",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 14000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO DE RES ENCEBOLLADO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 14000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO DE RES ENCEBOLLADO Y AL GRATIN",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 15500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO DE RES JUNIOR",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO SUIZO AL GRATIN",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 15500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO AMERICANO",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 14000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO ESPECIAL FAST FOOD",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 17000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO DE CERDO",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 14000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO DE CERDO ENCEBOLLADO",
+          "sort": 8,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 14000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO DE CERDO ENCEBOLLADO Y AL GRATIN",
+          "sort": 9,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 15500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO DE CERDO JUNIOR",
+          "sort": 10,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO MIXTO",
+          "sort": 11,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 14000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO TRIFASICO",
+          "sort": 12,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 19000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "PECHUGA A LA PLANCHA",
+          "sort": 13,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 12000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "PECHUGA ENCEBOLLADA",
+          "sort": 14,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 12000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "PECHUGA GRATINADA",
+          "sort": 15,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 13500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "PECHUGA JUNIOR",
+          "sort": 16,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6000,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HAMBURGUESAS",
+      "color": "#f97316",
+      "sort": 4,
+      "products": [
+        {
+          "name": "CARNE",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 5500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 5500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CERDO",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 5500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "MIXTA",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "HAWAIANA",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 8000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESPECIAL",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "COMBO",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 9000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESPECIAL FAST FOOD",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 14000,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SUIZOS",
+      "color": "#a855f7",
+      "sort": 5,
+      "products": [
+        {
+          "name": "SUPER SUIZO",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "MINI SUIZO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 5000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON POLLO",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 12000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON LOMITO",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 13000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON CERDO",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 13000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "AL GRATIN",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "BUTIFARRA Y CHORIZO",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON TODO",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 15500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESPECIAL FAST FOOD",
+          "sort": 8,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 18000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "MIXTO",
+          "sort": 9,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 15000,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SALCHIPAPAS",
+      "color": "#f59e0b",
+      "sort": 6,
+      "products": [
+        {
+          "name": "SENCILLA",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON POLLO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 9000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CHORIZO Y BUTIFARRA",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 9500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON LOMITO",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON CERDO",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON SUIZA",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "MIXTA",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 13000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESPECIAL FAST FOOD",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 20000,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PATACONES",
+      "color": "#16a34a",
+      "sort": 7,
+      "products": [
+        {
+          "name": "POLLO",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 9000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CERDO",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "MIXTO",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y RANCHERA",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y CERDO",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CERDO Y RANCHERA",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "SUIZO AL GRATIN",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 9000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "TRIFASICO",
+          "sort": 8,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 14000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "SUIZA,CHORIZO Y BUTIFARA",
+          "sort": 9,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y SUIZA",
+          "sort": 10,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO Y SUIZA",
+          "sort": 11,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO Y RANCHERA",
+          "sort": 12,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CERDO Y SUIZA",
+          "sort": 13,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "RANCHERO",
+          "sort": 14,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 8500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON CHORIZO",
+          "sort": 15,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 8500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "HAWAIANO",
+          "sort": 16,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESCOSES",
+          "sort": 17,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON TODO",
+          "sort": 18,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 15500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESPECIAL FAST FOOD",
+          "sort": 19,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 18000,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CHUZOS",
+      "color": "#78350f",
+      "sort": 8,
+      "products": [
+        {
+          "name": "DE RES",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "DE POLLO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "DE CERDO",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "DE SUIZA",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 5000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CHORIZO Y BUTIFARRA",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 6000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y CARNE",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y CERDO",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 7000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESPECIAL FAST FOOD",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PICADAS",
+      "color": "#db2777",
+      "sort": 9,
+      "products": [
+        {
+          "name": "POLLO",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 9500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CERDO",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "MIXTO",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y RANCHERA",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y CERDO",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CERDO Y RANCHERA",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "TRIFASICO",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 13500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "SUIZA,CHORIZO Y BUTIFARA",
+          "sort": 8,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y SUIZA",
+          "sort": 9,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 10000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO Y SUIZA",
+          "sort": 10,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LOMITO Y RANCHERA",
+          "sort": 11,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CERDO Y SUIZA",
+          "sort": 12,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CHORIZO",
+          "sort": 13,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 8000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "RANCHERA",
+          "sort": 14,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 8500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y CHORIZO",
+          "sort": 15,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 8500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESCOSES",
+          "sort": 16,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 12000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "CON TODO",
+          "sort": 17,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 15500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO A LA AMERICANA",
+          "sort": 18,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "POLLO Y MAIZ",
+          "sort": 19,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 11500,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ESPECIAL FAST FOOD",
+          "sort": 20,
+          "variants": [
+            {
+              "name": "Único",
+              "priceCop": 18000,
+              "sort": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "JUGOS NATURALES",
+      "color": "#22c55e",
+      "sort": 10,
+      "products": [
+        {
+          "name": "LULO",
+          "sort": 0,
+          "variants": [
+            {
+              "name": "EN AGUA",
+              "priceCop": 3000,
+              "sort": 0
+            },
+            {
+              "name": "EN LECHE",
+              "priceCop": 4000,
+              "sort": 1
+            }
+          ]
+        },
+        {
+          "name": "NISPERO",
+          "sort": 1,
+          "variants": [
+            {
+              "name": "EN LECHE",
+              "priceCop": 4000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "ZAPOTE",
+          "sort": 2,
+          "variants": [
+            {
+              "name": "EN LECHE",
+              "priceCop": 4000,
+              "sort": 0
+            }
+          ]
+        },
+        {
+          "name": "LIMONADA",
+          "sort": 3,
+          "variants": [
+            {
+              "name": "EN AGUA",
+              "priceCop": 3000,
+              "sort": 0
+            },
+            {
+              "name": "EN LECHE",
+              "priceCop": 4000,
+              "sort": 1
+            }
+          ]
+        },
+        {
+          "name": "NARANJA",
+          "sort": 4,
+          "variants": [
+            {
+              "name": "EN AGUA",
+              "priceCop": 3000,
+              "sort": 0
+            },
+            {
+              "name": "EN LECHE",
+              "priceCop": 4000,
+              "sort": 1
+            }
+          ]
+        },
+        {
+          "name": "MARACUYA",
+          "sort": 5,
+          "variants": [
+            {
+              "name": "EN AGUA",
+              "priceCop": 3000,
+              "sort": 0
+            },
+            {
+              "name": "EN LECHE",
+              "priceCop": 4000,
+              "sort": 1
+            }
+          ]
+        },
+        {
+          "name": "MANDARINA",
+          "sort": 6,
+          "variants": [
+            {
+              "name": "EN AGUA",
+              "priceCop": 3000,
+              "sort": 0
+            },
+            {
+              "name": "EN LECHE",
+              "priceCop": 4000,
+              "sort": 1
+            }
+          ]
+        },
+        {
+          "name": "MORA",
+          "sort": 7,
+          "variants": [
+            {
+              "name": "EN AGUA",
+              "priceCop": 3000,
+              "sort": 0
+            },
+            {
+              "name": "EN LECHE",
+              "priceCop": 4000,
+              "sort": 1
+            }
+          ]
+        },
+        {
+          "name": "FRESA",
+          "sort": 8,
+          "variants": [
+            {
+              "name": "EN AGUA",
+              "priceCop": 3000,
+              "sort": 0
+            },
+            {
+              "name": "EN LECHE",
+              "priceCop": 4000,
+              "sort": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "addons": [
+    {
+      "name": "Pan hamburguesa",
+      "priceCop": 1000,
+      "sort": 0,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Pan perro",
+      "priceCop": 1000,
+      "sort": 1,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Salchicha super",
+      "priceCop": 1300,
+      "sort": 2,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Salchicha americana",
+      "priceCop": 2500,
+      "sort": 3,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Super ranchera",
+      "priceCop": 2600,
+      "sort": 4,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Salchicha manguera",
+      "priceCop": 2300,
+      "sort": 5,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Salchicha suiza",
+      "priceCop": 4200,
+      "sort": 6,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Chorizo de ternera",
+      "priceCop": 2600,
+      "sort": 7,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Butifarra",
+      "priceCop": 1300,
+      "sort": 8,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Tocineta",
+      "priceCop": 1300,
+      "sort": 9,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Jamon",
+      "priceCop": 800,
+      "sort": 10,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Queso mozarela",
+      "priceCop": 700,
+      "sort": 11,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Porción de pollo",
+      "priceCop": 4000,
+      "sort": 12,
+      "inventoryIngredient": "Pollo cocido"
+    },
+    {
+      "name": "Porción de lomito",
+      "priceCop": 4700,
+      "sort": 13,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Porción de cerdo",
+      "priceCop": 4700,
+      "sort": 14,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Porción de papa",
+      "priceCop": 2600,
+      "sort": 15,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Porción de queso criollo 30 gr",
+      "priceCop": 1300,
+      "sort": 16,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Hamburguesa de carne",
+      "priceCop": 3500,
+      "sort": 17,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Hamburguesa de pollo",
+      "priceCop": 3500,
+      "sort": 18,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Hamburguesa de cerdo",
+      "priceCop": 3500,
+      "sort": 19,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Patacon solo",
+      "priceCop": 2500,
+      "sort": 20,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Chuzo de pollo",
+      "priceCop": 5800,
+      "sort": 21,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Chuzo de lomito",
+      "priceCop": 6700,
+      "sort": 22,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Chuzo de cerdo",
+      "priceCop": 6700,
+      "sort": 23,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Maiz americano",
+      "priceCop": 5600,
+      "sort": 24,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Lomito de res",
+      "priceCop": 9300,
+      "sort": 25,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Lomito de cerdo",
+      "priceCop": 9300,
+      "sort": 26,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Pechuga a la plancha",
+      "priceCop": 8200,
+      "sort": 27,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Pollo asado",
+      "priceCop": 7600,
+      "sort": 28,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Papa al vapor",
+      "priceCop": 1000,
+      "sort": 29,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Papa frizada",
+      "priceCop": 1100,
+      "sort": 30,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Chuleta asada",
+      "priceCop": 2000,
+      "sort": 31,
+      "inventoryIngredient": null
+    },
+    {
+      "name": "Punta de anca",
+      "priceCop": 3500,
+      "sort": 32,
+      "inventoryIngredient": null
+    }
+  ],
+  "noAddonCategories": [
+    "BEBIDAS",
+    "JUGOS NATURALES"
+  ],
+  "skippedAddonDrinks": [
+    "gaseosa pequena",
+    "gaseosa 350 mm",
+    "gaseosa n. r 600 (p 600)",
+    "gaseosa litro 1/4",
+    "gaseosa 2.5",
+    "jugo hit",
+    "cerveza",
+    "agua p 600",
+    "agua bolsa",
+    "jugo hit pequeño",
+    "jugos tuti"
+  ]
+}

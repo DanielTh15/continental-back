@@ -1,0 +1,47 @@
+import { Controller, Get, Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import {
+  HealthCheck,
+  HealthCheckService,
+  HealthIndicatorService,
+} from '@nestjs/terminus';
+import { sql } from 'drizzle-orm';
+import type { Database } from '../core/db/database';
+
+@Injectable()
+export class DatabaseHealthIndicator {
+  constructor(
+    private readonly indicators: HealthIndicatorService,
+    @InjectDrizzle() private readonly db: Database,
+  ) {}
+
+  isHealthy(key: string) {
+    return this.indicators
+      .check(key)
+      .attempt(async () => {
+        await this.db.execute(sql`select 1`);
+      })
+      .withTimeout('2s');
+  }
+}
+
+@Controller()
+export class HealthController {
+  constructor(
+    private readonly health: HealthCheckService,
+    private readonly database: DatabaseHealthIndicator,
+  ) {}
+
+  /** Vida: el proceso responde. No toca la base. */
+  @Get('health')
+  live() {
+    return { status: 'ok' };
+  }
+
+  /** Listo para atender: la base responde (503 si no). */
+  @Get('ready')
+  @HealthCheck()
+  ready() {
+    return this.health.check([() => this.database.isHealthy('database')]);
+  }
+}
