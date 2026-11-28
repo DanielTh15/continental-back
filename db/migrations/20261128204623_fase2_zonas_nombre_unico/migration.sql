@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "zones_name_uq" ON "pos"."zones" ("branch_id",lower("name"));

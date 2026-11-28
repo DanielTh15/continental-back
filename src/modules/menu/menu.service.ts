@@ -12,10 +12,15 @@ import {
   sql,
 } from 'drizzle-orm';
 import { AuditService } from '../../core/audit/audit.service';
+import {
+  explainDuplicate,
+  mainBranch,
+  reorderRows,
+  type SortableTable,
+} from '../../core/db/catalog-helpers';
 import { tenantScopeOf } from '../../core/auth/principal';
 import type { Database } from '../../core/db/database';
 import {
-  branches,
   kitchenStations,
   menuCategories,
   modifierGroups,
@@ -25,13 +30,7 @@ import {
   productVariants,
   tenantSettings,
 } from '../../core/db/schema';
-import {
-  inTenant,
-  pgConstraint,
-  pgErrorCode,
-  type TenantScope,
-  type Tx,
-} from '../../core/db/tx';
+import { inTenant, type TenantScope, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
 import { newId } from '../../core/ids';
 import type {
@@ -119,7 +118,7 @@ const DUPLICATE: Record<string, string> = {
   modifiers_name_uq: 'Ese grupo ya tiene un adicional con ese nombre.',
 };
 
-const REORDER_TABLE: Record<ReorderKind, string> = {
+const REORDER_TABLE: Record<ReorderKind, SortableTable> = {
   stations: 'kitchen_stations',
   categories: 'menu_categories',
   products: 'products',
@@ -154,10 +153,7 @@ export class MenuService {
     try {
       return await inTenant(this.db, scope, (tx) => fn(tx, scope));
     } catch (error) {
-      const constraint = pgConstraint(error);
-      if (pgErrorCode(error) === '23505' && constraint && DUPLICATE[constraint])
-        throw new BusinessError('YA_EXISTE', DUPLICATE[constraint], 409);
-      throw error;
+      throw explainDuplicate(error, DUPLICATE);
     }
   }
 
@@ -836,18 +832,9 @@ export class MenuService {
 
   /** Pone el orden de una lista tal como llega (0, 1, 2…). Todos deben existir en el restaurante. */
   async reorder(input: Reorder): Promise<{ updated: number }> {
-    return this.run(async (tx) => {
-      const table = sql.identifier(REORDER_TABLE[input.kind]);
-      const { rows } = await tx.execute<{ id: string }>(sql`
-        update pos.${table} as x
-           set sort = v.ord - 1
-          from unnest(${`{${input.ids.join(',')}}`}::uuid[]) with ordinality as v(id, ord)
-         where x.id = v.id
-        returning x.id`);
-      if (rows.length !== input.ids.length)
-        throw notFound('uno de los elementos de la lista');
-      return { updated: rows.length };
-    });
+    return this.run((tx) =>
+      reorderRows(tx, REORDER_TABLE[input.kind], input.ids),
+    );
   }
 }
 
@@ -889,18 +876,6 @@ async function nextSort(
     .from(table)
     .where(and(eq(table.tenantId, tenantId), scope));
   return row?.top === null || row?.top === undefined ? 0 : row.top + 1;
-}
-
-/** Una sede por restaurante en la interfaz: la principal (la primera activa). */
-async function mainBranch(tx: Tx, tenantId: string): Promise<string> {
-  const [b] = await tx
-    .select({ id: branches.id })
-    .from(branches)
-    .where(and(eq(branches.tenantId, tenantId), eq(branches.isActive, true)))
-    .orderBy(asc(branches.createdAt))
-    .limit(1);
-  if (!b) throw notFound('la sede del restaurante');
-  return b.id;
 }
 
 async function activeStation(tx: Tx, tenantId: string, id: string) {

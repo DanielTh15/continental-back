@@ -18,7 +18,10 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
+import { BootstrapModule } from './modules/bootstrap/bootstrap';
+import { FloorModule } from './modules/floor/floor.module';
 import { MenuModule } from './modules/menu/menu.module';
+import { PaymentMethodsModule } from './modules/payment-methods/payment-methods';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -51,6 +54,9 @@ import { UsersModule } from './modules/users/users.module';
     UsersModule,
     TenantsModule,
     MenuModule,
+    FloorModule,
+    PaymentMethodsModule,
+    BootstrapModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

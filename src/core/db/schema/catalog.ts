@@ -253,6 +253,7 @@ export const zones = pos.table(
   },
   (t) => [
     unique('zones_id_tenant').on(t.id, t.tenantId),
+    uniqueIndex('zones_name_uq').on(t.branchId, sql`lower(${t.name})`),
     foreignKey({
       name: 'zones_branch_id_fk',
       columns: [t.branchId, t.tenantId],

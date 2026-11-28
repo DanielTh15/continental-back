@@ -3,8 +3,11 @@ import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { buildOpenApi } from '../src/app.setup';
 import {
+  diningTables,
   menuCategories,
   memberships,
+  paymentMethods,
+  zones,
   modifiers,
   productModifierGroups,
   products,
@@ -100,6 +103,15 @@ describe('aislamiento: un restaurante nunca ve ni toca los datos de otro (todas 
       maxSelect: 1,
       kind: 'products',
       ids: [menuA.productId],
+      // Salón y medios de pago de A.
+      zoneId: menuA.zoneId,
+      label: 'Mesa Intrusa',
+      seats: 2,
+      prefix: 'X',
+      from: 1,
+      count: 1,
+      isCash: true,
+      feeBp: 4900,
       admin: {
         username: `intruso.adm.${Date.now()}`,
         fullName: 'Intruso Admin',
@@ -205,6 +217,34 @@ describe('aislamiento: un restaurante nunca ve ni toca los datos de otro (todas 
         .from(productModifierGroups)
         .where(eq(productModifierGroups.tenantId, a.tenantId));
       expect(links).toEqual([expect.objectContaining({ isActive: true })]);
+      const [tableA] = await db
+        .select()
+        .from(diningTables)
+        .where(eq(diningTables.id, menuA.tableId));
+      expect(tableA).toMatchObject({
+        label: 'Mesa 1',
+        isActive: true,
+        zoneId: menuA.zoneId,
+      });
+      const [zoneA] = await db
+        .select()
+        .from(zones)
+        .where(eq(zones.id, menuA.zoneId));
+      expect(zoneA).toMatchObject({ name: 'Salón', isActive: true });
+      const tablesA = await db
+        .select()
+        .from(diningTables)
+        .where(eq(diningTables.tenantId, a.tenantId));
+      expect(tablesA).toHaveLength(1);
+      const [cashA] = await db
+        .select()
+        .from(paymentMethods)
+        .where(eq(paymentMethods.id, menuA.cashId));
+      expect(cashA).toMatchObject({
+        feeBp: 0,
+        isActive: true,
+        name: 'Efectivo',
+      });
     } finally {
       await pool.end();
     }

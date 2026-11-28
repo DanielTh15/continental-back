@@ -7,10 +7,12 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import {
   branches,
+  diningTables,
   kitchenStations,
   memberships,
   menuCategories,
   modifierGroups,
+  paymentMethods,
   modifiers,
   productModifierGroups,
   products,
@@ -20,6 +22,7 @@ import {
   tenantSettings,
   tenantThemes,
   users,
+  zones,
 } from '../src/core/db/schema';
 import { newId } from '../src/core/ids';
 import { ownerDb } from './helpers';
@@ -171,9 +174,15 @@ export interface TestMenu {
   variantId: string;
   groupId: string;
   modifierId: string;
+  zoneId: string;
+  tableId: string;
+  cashId: string;
 }
 
-/** Carta mínima: 1 estación, 1 categoría, 1 producto con 1 precio y 1 grupo con 1 adicional. */
+/**
+ * Carta mínima: 1 estación, 1 categoría, 1 producto con 1 precio y 1 grupo con 1 adicional; además
+ * 1 zona con 1 mesa y el medio de pago Efectivo.
+ */
 export async function createMenu(t: TestTenant): Promise<TestMenu> {
   const { db, pool } = ownerDb();
   try {
@@ -184,6 +193,9 @@ export async function createMenu(t: TestTenant): Promise<TestMenu> {
       variantId: newId(),
       groupId: newId(),
       modifierId: newId(),
+      zoneId: newId(),
+      tableId: newId(),
+      cashId: newId(),
     };
     const tenantId = t.tenantId;
     await db.insert(kitchenStations).values({
@@ -225,6 +237,19 @@ export async function createMenu(t: TestTenant): Promise<TestMenu> {
     await db
       .insert(productModifierGroups)
       .values({ tenantId, productId: m.productId, groupId: m.groupId });
+    await db
+      .insert(zones)
+      .values({ id: m.zoneId, tenantId, branchId: t.branchId, name: 'Salón' });
+    await db.insert(diningTables).values({
+      id: m.tableId,
+      tenantId,
+      branchId: t.branchId,
+      zoneId: m.zoneId,
+      label: 'Mesa 1',
+    });
+    await db
+      .insert(paymentMethods)
+      .values({ id: m.cashId, tenantId, name: 'Efectivo', isCash: true });
     return m;
   } finally {
     await pool.end();

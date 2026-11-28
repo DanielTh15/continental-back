@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "69b3c8b4-2240-40e4-a9b8-03e5922570bb",
+  "prevIds": [
+    "7fdc23f9-8b01-4239-bd43-a7f033956793"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "zones",
+        "zones_name_uq"
+      ],
+      "writes": [
+        "s|idx|pos.zones_name_uq",
+        "n|idx|pos.zones_name_uq",
+        "e|idx|pos.zones_name_uq",
+        "n|rel|pos.zones_name_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.zones",
+        "n|sch|pos",
+        "n|col|pos.zones.branch_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "zones",
+        "name": "zones_name_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lower(\"name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

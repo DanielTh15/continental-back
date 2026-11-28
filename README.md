@@ -64,6 +64,9 @@ Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
 | `POST/PATCH /api/menu/stations`, `/categories`, `/products`, `/products/:id/variants`, `/variants/:id`, `/modifier-groups`, `/modifier-groups/:id/modifiers`, `/modifiers/:id` | administrador | Estaciones de cocina, categorías, productos con sus precios y adicionales. Nada se borra: `isActive: false`. |
 | `POST /api/menu/reorder` | administrador | Orden de una lista (`kind` + `ids` en el orden nuevo). |
 | `PUT /api/menu/products/:id/sold-out` | cocina, caja, administrador | Agotado por hoy ("86"), auditado. |
+| `GET /api/floor`, `POST/PATCH /api/floor/zones`, `/tables`, `POST /api/floor/tables/bulk`, `POST /api/floor/reorder` | administrador | Salón: zonas y mesas ("Mesa 13" … "Mesa 16" de una vez). |
+| `GET/POST /api/payment-methods`, `PATCH /:id`, `POST /reorder` | administrador | Medios de pago con comisión en puntos básicos (auditada). |
+| `GET /api/bootstrap/mesero` | mesero, caja, administrador | Carta + mesas + tema, solo lo activo. `ETag` débil (`W/"c<catálogo>-t<tema>"`): con `If-None-Match` igual responde `304` sin cuerpo. |
 | `/api/platform/...` | super administrador | Restaurantes, sus administradores, activar/desactivar y modo soporte. |
 | `GET /api/health` · `GET /api/ready` | público | Vida del proceso y base de datos. |
 
@@ -79,6 +82,7 @@ Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
 - **Logs sin datos sensibles**: se ocultan campos por cualquier palabra de su nombre (`customerPhone`, `passwordHash`, `accessToken`, `set-cookie`...) y teléfonos, correos y tokens dentro del texto (`src/core/logging`).
 - **Validación** con zod (`@Body({ schema })`) y mensajes en español; errores `{ code, message, details?, requestId }`.
 - **Carta**: nombres únicos sin importar mayúsculas (choque → `409` con el mensaje exacto); un producto activo siempre tiene un precio activo; una estación con categorías activas no se desactiva; quitar un grupo de adicionales de un producto lo desactiva en el vínculo; cada cambio de precio queda en la auditoría (`PRECIO_CAMBIADO`, `PRECIO_ADICIONAL_CAMBIADO`, `PRECIO_NUEVO`). Cualquier cambio de carta, salón, estaciones o medios de pago sube `tenant_settings.catalog_version` (trigger): será el ETag del bootstrap del mesero.
+- **Salón**: nombres de zona y de mesa únicos por sede; una zona con mesas activas no se desactiva; crear varias mesas no crea ninguna si alguna ya existe (y dice cuáles). **Medios de pago**: siempre queda un efectivo activo (la caja lo cuenta al cerrar).
 - **Dinero** en pesos enteros y porcentajes en puntos básicos (`src/core/money`); **fechas** en UTC con el día de negocio de Bogotá (`src/core/time`).
 
 ## Estructura
@@ -87,11 +91,13 @@ Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
 src/
   core/        auth (principal, políticas, guard de acceso) · audit · config · db (esquema, RLS,
                transacciones) · errors · logging · money · rate-limit · time · ids
-  modules/     auth · platform (super administrador) · users (personal) · tenants (tema) · menu (carta)
+  modules/     auth · platform (super administrador) · users (personal) · tenants (tema) · menu (carta) ·
+               floor (salón) · payment-methods · bootstrap (datos del mesero con ETag)
   health/      /api/health y /api/ready
 db/
   migrations/  SQL generado por drizzle-kit + SQL escrito a mano (RLS, permisos, funciones de login)
   seeds/       semilla del DEMO y carta del Excel (carta-original.xlsx → carta.json)
   tools/       migrar y reiniciar
-test/          integración contra pos_test (sesión, roles, plataforma, personal, tema, carta, aislamiento, RLS)
+test/          integración contra pos_test (sesión, roles, plataforma, personal, tema, carta, salón,
+               medios de pago, bootstrap, aislamiento, RLS)
 ```
