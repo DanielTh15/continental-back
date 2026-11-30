@@ -29,6 +29,8 @@ import {
 import { inTenant, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
 import { type ImageUrls, imageUrls } from '../media/media';
+import { Responde } from '../../core/api/responde';
+import { publicCartaSchema } from '../../core/api/contract';
 
 /**
  * Carta pública: lo que ve el cliente sin iniciar sesión. SOLO lectura y SOLO lo que se le puede
@@ -37,42 +39,8 @@ import { type ImageUrls, imageUrls } from '../media/media';
  * Cada campo está escrito a mano (nunca `select *` hacia la respuesta): un campo nuevo de la base
  * no llega aquí por accidente.
  */
-export interface PublicCarta {
-  /** Cambia con la carta o el tema de la carta. Es el ETag. */
-  version: string;
-  restaurant: {
-    code: string;
-    name: string;
-    logo: ImageUrls | null;
-    /** Foto grande de la portada; sin ella, la carta usa la de un producto. */
-    cover: ImageUrls | null;
-  };
-  /** Apariencia elegida en Administración → Apariencia: fondo y color (id o #rrggbb propio). */
-  theme: { fondo: CartaFondo; color: string };
-  /** Platos destacados para el carrusel de la portada, en su orden (hasta 5; solo los disponibles). */
-  featured: string[];
-  categories: {
-    id: string;
-    name: string;
-    color: string;
-    products: {
-      id: string;
-      name: string;
-      description: string | null;
-      photo: ImageUrls | null;
-      isSoldOut: boolean;
-      variants: { id: string; name: string; priceCop: number }[];
-      modifierGroupIds: string[];
-    }[];
-  }[];
-  modifierGroups: {
-    id: string;
-    name: string;
-    minSelect: number;
-    maxSelect: number;
-    modifiers: { id: string; name: string; priceDeltaCop: number }[];
-  }[];
-}
+/** Contrato: src/core/api/contract.ts. */
+export type PublicCarta = z.infer<typeof publicCartaSchema>;
 
 const bySort = <T extends { sort: number }>(a: T, b: T) => a.sort - b.sort;
 
@@ -327,6 +295,7 @@ export class PublicMenuController {
   constructor(private readonly menu: PublicMenuService) {}
 
   @Get('carta/:code')
+  @Responde(publicCartaSchema)
   @Throttle({ default: { limit: 120, ttl: 60_000 } })
   async carta(
     @Param('code') code: string,

@@ -21,22 +21,13 @@ import type {
   UpdateTable,
   UpdateZone,
 } from './floor.schemas';
+import { floorTableSchema, floorZoneSchema } from '../../core/api/contract';
+import type { z } from 'zod';
 
-export interface TableView {
-  id: string;
-  zoneId: string;
-  label: string;
-  seats: number;
-  sort: number;
-  isActive: boolean;
-}
-export interface ZoneView {
-  id: string;
-  name: string;
-  sort: number;
-  isActive: boolean;
-  tables: TableView[];
-}
+/** Contrato: src/core/api/contract.ts. */
+export type TableView = z.infer<typeof floorTableSchema>;
+/** Contrato: src/core/api/contract.ts. */
+export type ZoneView = z.infer<typeof floorZoneSchema>;
 
 const DUPLICATE = {
   zones_name_uq: 'Ya hay una zona con ese nombre.',

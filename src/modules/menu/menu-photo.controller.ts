@@ -25,6 +25,8 @@ import { saveImage } from '../media/media';
 import { AlmacenamientoArchivos } from '../media/storage';
 import { uuidParam } from '../platform/platform.schemas';
 import { MenuService } from './menu.service';
+import { Responde } from '../../core/api/responde';
+import { menuProductSchema } from '../../core/api/contract';
 
 /** Campo del formulario (multipart/form-data) con la foto. */
 export const PHOTO_FIELD = 'foto';
@@ -93,6 +95,7 @@ export class MenuPhotoController {
   ) {}
 
   @Put()
+  @Responde(menuProductSchema)
   @UseInterceptors(PhotoUploadInterceptor)
   async put(
     @Param('id', { schema: uuidParam }) id: string,
@@ -117,6 +120,7 @@ export class MenuPhotoController {
   }
 
   @Delete()
+  @Responde(menuProductSchema)
   remove(@Param('id', { schema: uuidParam }) id: string) {
     return this.menu.setPhoto(id, null);
   }

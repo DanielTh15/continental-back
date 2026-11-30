@@ -15,17 +15,11 @@ import { inTenant, pgErrorCode, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
 import { newId } from '../../core/ids';
 import type { CreateStaff, UpdateStaff } from './staff.schemas';
+import { staffMemberSchema } from '../../core/api/contract';
+import type { z } from 'zod';
 
-export interface StaffMember {
-  id: string;
-  username: string;
-  fullName: string;
-  role: Role;
-  isActive: boolean;
-  mustChangePassword: boolean;
-  lastLoginAt: string | null;
-  createdAt: string;
-}
+/** Contrato: src/core/api/contract.ts. */
+export type StaffMember = z.infer<typeof staffMemberSchema>;
 
 /** Personal del restaurante del contexto. RLS hace que una persona de otro restaurante simplemente no exista. */
 @Injectable()

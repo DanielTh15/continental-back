@@ -9,6 +9,8 @@ import {
 } from '@nestjs/terminus';
 import { sql } from 'drizzle-orm';
 import type { Database } from '../core/db/database';
+import { Responde } from '../core/api/responde';
+import { liveSchema, readySchema } from '../core/api/contract';
 
 @Injectable()
 export class DatabaseHealthIndicator {
@@ -39,12 +41,14 @@ export class HealthController {
 
   /** Vida: el proceso responde. No toca la base. */
   @Get('health')
+  @Responde(liveSchema)
   live() {
     return { status: 'ok' };
   }
 
   /** Listo para atender: la base responde (503 si no). */
   @Get('ready')
+  @Responde(readySchema)
   @HealthCheck()
   ready() {
     return this.health.check([() => this.database.isHealthy('database')]);

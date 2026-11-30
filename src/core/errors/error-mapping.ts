@@ -2,6 +2,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { AuthenticationError } from '@nestjs/authentication';
 import { AuthorizationError } from '@nestjs/authorization';
 import { pgErrorCode } from '../db/tx';
+import { ContractError } from '../api/responde';
 import { BusinessError, type ErrorBody } from './business-error';
 
 export interface MappedError {
@@ -99,6 +100,14 @@ const INTERNAL: MappedError['body'] = {
 };
 
 export function mapError(error: unknown): MappedError {
+  // Solo fuera de producción (el interceptor no corre allá): dice qué no coincide con el contrato.
+  if (error instanceof ContractError) {
+    return {
+      status: 500,
+      body: { code: error.code, message: error.message },
+      unexpected: true,
+    };
+  }
   if (error instanceof BusinessError) {
     return {
       status: error.status,

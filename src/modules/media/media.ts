@@ -5,10 +5,13 @@ import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import type { Env } from '../../core/config/env';
+import { RespondeArchivo } from '../../core/api/responde';
 import { BusinessError } from '../../core/errors/business-error';
 import { newId } from '../../core/ids';
 import type { ImageSize, ProcessedImage } from './images';
 import { AlmacenamientoArchivos, crearAlmacenamiento } from './storage';
+import { imageUrlsSchema } from '../../core/api/contract';
+import type { z } from 'zod';
 
 /** Clave de una imagen guardada: un uuid nuevo por cada subida (la URL nunca cambia de contenido). */
 const KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -19,12 +22,8 @@ const SIZES: ImageSize[] = ['s', 'l'];
 export const isMediaKey = (key: string) => KEY.test(key);
 const fileOf = (key: string, size: ImageSize) => `${key}-${size}.webp`;
 
-export interface ImageUrls {
-  /** Para tarjetas y celulares (≈ 480 px de ancho en fotos de producto). */
-  small: string;
-  /** Para el detalle y pantallas grandes (≈ 1200 px). */
-  large: string;
-}
+/** Contrato: src/core/api/contract.ts. */
+export type ImageUrls = z.infer<typeof imageUrlsSchema>;
 
 /**
  * Quién da la URL pública de un archivo. Lo fija MediaModule al arrancar con el almacenamiento
@@ -88,6 +87,7 @@ export class MediaController {
   constructor(private readonly almacenamiento: AlmacenamientoArchivos) {}
 
   @Get(':file')
+  @RespondeArchivo('image/webp', 'La foto en WebP')
   // Una carta abre decenas de fotos al bajar: límite holgado pero con tope.
   @Throttle({ default: { limit: 1500, ttl: 60_000 } })
   async file(@Param('file') file: string, @Res() res: Response) {

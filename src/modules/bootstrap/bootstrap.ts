@@ -28,43 +28,13 @@ import {
 } from '../../core/db/schema';
 import { inTenant, type Tx } from '../../core/db/tx';
 import { readTheme, type ThemeView } from '../tenants/theme.repository';
+import { Responde } from '../../core/api/responde';
+import { waiterBootstrapSchema } from '../../core/api/contract';
+import type { z } from 'zod';
 
 /** Lo que el celular del mesero necesita para trabajar (y guardar en caché): solo lo activo. */
-export interface WaiterBootstrap {
-  /** Cambia con cualquier cambio de carta, salón o tema. Es el ETag. */
-  version: string;
-  tenant: { name: string };
-  theme: ThemeView;
-  menu: {
-    categories: {
-      id: string;
-      name: string;
-      color: string;
-      products: {
-        id: string;
-        name: string;
-        description: string | null;
-        isSoldOut: boolean;
-        variants: { id: string; name: string; priceCop: number }[];
-        modifierGroupIds: string[];
-      }[];
-    }[];
-    modifierGroups: {
-      id: string;
-      name: string;
-      minSelect: number;
-      maxSelect: number;
-      modifiers: { id: string; name: string; priceDeltaCop: number }[];
-    }[];
-  };
-  zones: {
-    id: string;
-    name: string;
-    tables: { id: string; label: string; seats: number }[];
-  }[];
-  /** Los más vendidos de la semana, para la primera pestaña. Se llena desde la Fase 3 (pedidos). */
-  frequentProductIds: string[];
-}
+/** Contrato: src/core/api/contract.ts. */
+export type WaiterBootstrap = z.infer<typeof waiterBootstrapSchema>;
 
 const bySort = <T extends { sort: number }>(a: T, b: T) => a.sort - b.sort;
 const natural = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
@@ -240,6 +210,7 @@ export class BootstrapController {
   constructor(private readonly bootstrap: BootstrapService) {}
 
   @Get('mesero')
+  @Responde(waiterBootstrapSchema)
   async waiter(
     @Headers('if-none-match') ifNoneMatch: string | undefined,
     @Res({ passthrough: true }) res: Response,

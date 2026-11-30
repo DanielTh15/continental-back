@@ -62,6 +62,22 @@ Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
 | `mesero` | Mesero |
 | `cocina` | Cocina |
 
+## Contrato (OpenAPI) y tipos de la web
+
+Cada ruta declara lo que devuelve con  (); los esquemas zod están en  y de ellos salen también los tipos de los servicios (). Con eso:
+
+-  escribe **** (versionado). Unknown command: "test"
+
+
+Did you mean this?
+  npm test # Test a package
+To see a list of supported npm commands, run:
+  npm help falla si la API cambió y no se regeneró, o si una ruta no declara su respuesta.
+- Fuera de producción, cada respuesta se valida contra su esquema: una clave de más o un tipo distinto es un  que dice qué no coincide (las pruebas de integración lo recorren todo).
+- En ,  genera los tipos desde este , y su build falla si están desactualizados.
+
+Al cambiar una respuesta: ajusta su esquema en  →  aquí →  en .
+
 ## Rutas (Fases 1 y 2, y la carta pública)
 
 | Ruta | Quién | Qué hace |

@@ -25,19 +25,11 @@ import {
 } from '../tenants/theme.repository';
 import { LoginAttempts } from './login-attempts.service';
 import { PrincipalRepository } from './principal.repository';
+import { sessionViewSchema } from '../../core/api/contract';
+import type { z } from 'zod';
 
-export interface SessionView {
-  user: {
-    id: string;
-    username: string;
-    fullName: string;
-    role: DisplayRole;
-    mustChangePassword: boolean;
-  };
-  tenant: { id: string; name: string; active: boolean } | null;
-  support: { tenantId: string; tenantName: string; expiresAt: string } | null;
-  theme: ThemeView;
-}
+/** Contrato: src/core/api/contract.ts. */
+export type SessionView = z.infer<typeof sessionViewSchema>;
 
 export interface SignedIn {
   tokens: TokenPair;

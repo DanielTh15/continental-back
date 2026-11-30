@@ -11,6 +11,8 @@ import type { Database } from '../../core/db/database';
 import { THEME_MODES, THEME_PRESETS, tenantThemes } from '../../core/db/schema';
 import { inTenant } from '../../core/db/tx';
 import { readTheme, type ThemeView } from './theme.repository';
+import { Responde } from '../../core/api/responde';
+import { themeViewSchema } from '../../core/api/contract';
 
 export const updateThemeSchema = z.object({
   preset: z.enum(THEME_PRESETS, {
@@ -76,12 +78,14 @@ export class ThemeController {
   constructor(private readonly themes: ThemeService) {}
 
   @Get()
+  @Responde(themeViewSchema)
   @Can(AccessPolicy, 'tenantMember')
   get() {
     return this.themes.get();
   }
 
   @Put()
+  @Responde(themeViewSchema)
   @Can(AccessPolicy, 'tenantAdmin')
   update(@Body({ schema: updateThemeSchema }) body: UpdateTheme) {
     return this.themes.update(body);

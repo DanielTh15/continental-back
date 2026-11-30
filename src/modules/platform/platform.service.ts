@@ -23,31 +23,19 @@ import type {
   NewAdmin,
   SetTenantActive,
 } from './platform.schemas';
+import {
+  createdAdminSchema,
+  tenantSummarySchema,
+} from '../../core/api/contract';
+import type { z } from 'zod';
 
 export const SUPPORT_MINUTES = 60;
 
-export interface TenantSummary {
-  id: string;
-  name: string;
-  legalName: string | null;
-  nit: string | null;
-  isActive: boolean;
-  createdAt: string;
-  activeUsers: number;
-  admins: {
-    id: string;
-    username: string;
-    fullName: string;
-    mustChangePassword: boolean;
-  }[];
-}
+/** Contrato: src/core/api/contract.ts. */
+export type TenantSummary = z.infer<typeof tenantSummarySchema>;
 
-export interface CreatedAdmin {
-  userId: string;
-  username: string;
-  /** Se muestra UNA vez: el administrador la cambia al entrar. */
-  temporaryPassword: string;
-}
+/** Contrato: src/core/api/contract.ts. */
+export type CreatedAdmin = z.infer<typeof createdAdminSchema>;
 
 /** Todo lo de aquí corre en contexto de plataforma y SOLO detrás de @Can(AccessPolicy, 'platform'). */
 @Injectable()

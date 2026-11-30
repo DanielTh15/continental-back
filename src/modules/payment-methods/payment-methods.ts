@@ -25,6 +25,8 @@ import { inTenant, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
 import { newId } from '../../core/ids';
 import { uuidParam } from '../platform/platform.schemas';
+import { Responde } from '../../core/api/responde';
+import { paymentMethodSchema, updatedSchema } from '../../core/api/contract';
 
 // ---- Entradas -----------------------------------------------------------------------------------
 
@@ -67,14 +69,8 @@ export const reorderMethodsSchema = z.object({
     .max(100, 'La lista es demasiado larga'),
 });
 
-export interface PaymentMethodView {
-  id: string;
-  name: string;
-  isCash: boolean;
-  feeBp: number;
-  sort: number;
-  isActive: boolean;
-}
+/** Contrato: src/core/api/contract.ts. */
+export type PaymentMethodView = z.infer<typeof paymentMethodSchema>;
 
 // ---- Servicio --------------------------------------------------------------------------------
 
@@ -218,16 +214,19 @@ export class PaymentMethodsController {
   constructor(private readonly methods: PaymentMethodsService) {}
 
   @Get()
+  @Responde(z.array(paymentMethodSchema))
   list() {
     return this.methods.list();
   }
 
   @Post()
+  @Responde(paymentMethodSchema, { status: 201 })
   create(@Body({ schema: createMethodSchema }) body: CreateMethod) {
     return this.methods.create(body);
   }
 
   @Patch(':id')
+  @Responde(paymentMethodSchema)
   update(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: updateMethodSchema }) body: UpdateMethod,
@@ -236,6 +235,7 @@ export class PaymentMethodsController {
   }
 
   @Post('reorder')
+  @Responde(updatedSchema)
   @HttpCode(200)
   reorder(
     @Body({ schema: reorderMethodsSchema })

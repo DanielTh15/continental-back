@@ -22,6 +22,14 @@ import {
   uuidParam,
 } from './platform.schemas';
 import { PlatformService } from './platform.service';
+import { Responde } from '../../core/api/responde';
+import {
+  createdAdminSchema,
+  createdTenantSchema,
+  supportSessionSchema,
+  tenantSummarySchema,
+} from '../../core/api/contract';
+import { z } from 'zod';
 
 /** Solo el super administrador. No ve cocina, inventario ni ventas: para eso, modo soporte. */
 @Controller('platform')
@@ -30,16 +38,19 @@ export class PlatformController {
   constructor(private readonly platform: PlatformService) {}
 
   @Get('tenants')
+  @Responde(z.array(tenantSummarySchema))
   list() {
     return this.platform.listTenants();
   }
 
   @Post('tenants')
+  @Responde(createdTenantSchema, { status: 201 })
   create(@Body({ schema: createTenantSchema }) body: CreateTenant) {
     return this.platform.createTenant(body);
   }
 
   @Patch('tenants/:id')
+  @Responde(null, { status: 204 })
   @HttpCode(204)
   setActive(
     @Param('id', { schema: uuidParam }) id: string,
@@ -49,6 +60,7 @@ export class PlatformController {
   }
 
   @Post('tenants/:id/admins')
+  @Responde(createdAdminSchema, { status: 201 })
   addAdmin(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: newAdminSchema }) body: NewAdmin,
@@ -57,6 +69,7 @@ export class PlatformController {
   }
 
   @Post('support')
+  @Responde(supportSessionSchema)
   @HttpCode(200)
   enterSupport(@Body({ schema: enterSupportSchema }) body: EnterSupport) {
     return this.platform.enterSupport(body);
@@ -64,6 +77,7 @@ export class PlatformController {
 
   /** La única escritura permitida en modo soporte: salir de él. */
   @Post('support/leave')
+  @Responde(null, { status: 204 })
   @HttpCode(204)
   @AllowWriteInSupport()
   leaveSupport() {

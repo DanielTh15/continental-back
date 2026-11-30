@@ -5,12 +5,11 @@ import {
   type ThemePreset,
 } from '../../core/db/schema';
 import type { Tx } from '../../core/db/tx';
+import { themeViewSchema } from '../../core/api/contract';
+import type { z } from 'zod';
 
-export interface ThemeView {
-  preset: ThemePreset;
-  defaultMode: ThemeMode;
-  version: number;
-}
+/** Contrato: src/core/api/contract.ts. */
+export type ThemeView = z.infer<typeof themeViewSchema>;
 
 export const DEFAULT_THEME: ThemeView = {
   preset: 'indigo',

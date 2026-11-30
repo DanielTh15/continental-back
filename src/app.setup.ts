@@ -7,6 +7,8 @@ import {
 } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { Reflector } from '@nestjs/core';
+import { ResponseContractInterceptor } from './core/api/responde';
 import type { Env } from './core/config/env';
 
 /** Todas las rutas cuelgan de /api (la web y la API comparten origen: /api/...). */
@@ -34,6 +36,11 @@ export function configureApp(
   app.enableCors({ origin: env.CORS_ORIGINS, credentials: true });
   app.enableShutdownHooks();
   if (env.NODE_ENV !== 'production') {
+    // Cada respuesta se valida contra su contrato (@Responde): el OpenAPI y los tipos de la web
+    // nunca se quedan atrás. En producción no se paga ese costo.
+    app.useGlobalInterceptors(
+      new ResponseContractInterceptor(app.get(Reflector)),
+    );
     SwaggerModule.setup(`${API_PREFIX}/docs`, app, () => buildOpenApi(app), {
       jsonDocumentUrl: `${API_PREFIX}/docs-json`,
     });

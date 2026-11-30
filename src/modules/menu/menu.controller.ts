@@ -44,6 +44,16 @@ import {
   updateVariantSchema,
 } from './menu.schemas';
 import { MenuService } from './menu.service';
+import { Responde } from '../../core/api/responde';
+import {
+  featuredListSchema,
+  menuAdminSchema,
+  menuCategorySummarySchema,
+  menuGroupSchema,
+  menuProductSchema,
+  menuStationSchema,
+  updatedSchema,
+} from '../../core/api/contract';
 
 /** Carta del restaurante: la administra su administrador (en modo soporte, solo lectura). */
 @Controller('menu')
@@ -52,16 +62,19 @@ export class MenuController {
   constructor(private readonly menu: MenuService) {}
 
   @Get()
+  @Responde(menuAdminSchema)
   get() {
     return this.menu.get();
   }
 
   @Post('stations')
+  @Responde(menuStationSchema, { status: 201 })
   createStation(@Body({ schema: createStationSchema }) body: CreateStation) {
     return this.menu.createStation(body);
   }
 
   @Patch('stations/:id')
+  @Responde(menuStationSchema)
   updateStation(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: updateStationSchema }) body: UpdateStation,
@@ -70,11 +83,13 @@ export class MenuController {
   }
 
   @Post('categories')
+  @Responde(menuCategorySummarySchema, { status: 201 })
   createCategory(@Body({ schema: createCategorySchema }) body: CreateCategory) {
     return this.menu.createCategory(body);
   }
 
   @Patch('categories/:id')
+  @Responde(menuCategorySummarySchema)
   updateCategory(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: updateCategorySchema }) body: UpdateCategory,
@@ -83,11 +98,13 @@ export class MenuController {
   }
 
   @Post('products')
+  @Responde(menuProductSchema, { status: 201 })
   createProduct(@Body({ schema: createProductSchema }) body: CreateProduct) {
     return this.menu.createProduct(body);
   }
 
   @Patch('products/:id')
+  @Responde(menuProductSchema)
   updateProduct(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: updateProductSchema }) body: UpdateProduct,
@@ -96,6 +113,7 @@ export class MenuController {
   }
 
   @Post('products/:id/variants')
+  @Responde(menuProductSchema, { status: 201 })
   createVariant(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: createVariantSchema }) body: CreateVariant,
@@ -104,6 +122,7 @@ export class MenuController {
   }
 
   @Patch('variants/:id')
+  @Responde(menuProductSchema)
   updateVariant(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: updateVariantSchema }) body: UpdateVariant,
@@ -112,11 +131,13 @@ export class MenuController {
   }
 
   @Post('modifier-groups')
+  @Responde(menuGroupSchema, { status: 201 })
   createGroup(@Body({ schema: createGroupSchema }) body: CreateGroup) {
     return this.menu.createGroup(body);
   }
 
   @Patch('modifier-groups/:id')
+  @Responde(menuGroupSchema)
   updateGroup(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: updateGroupSchema }) body: UpdateGroup,
@@ -125,6 +146,7 @@ export class MenuController {
   }
 
   @Post('modifier-groups/:id/modifiers')
+  @Responde(menuGroupSchema, { status: 201 })
   createModifier(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: createModifierSchema }) body: CreateModifier,
@@ -133,6 +155,7 @@ export class MenuController {
   }
 
   @Patch('modifiers/:id')
+  @Responde(menuGroupSchema)
   updateModifier(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: updateModifierSchema }) body: UpdateModifier,
@@ -141,6 +164,7 @@ export class MenuController {
   }
 
   @Post('reorder')
+  @Responde(updatedSchema)
   @HttpCode(200)
   reorder(@Body({ schema: reorderSchema }) body: Reorder) {
     return this.menu.reorder(body);
@@ -148,6 +172,7 @@ export class MenuController {
 
   /** Platos destacados en la carta pública, en orden (hasta 5). Devuelve la lista guardada. */
   @Put('featured')
+  @Responde(featuredListSchema)
   async setFeatured(@Body({ schema: featuredSchema }) body: Featured) {
     return { productIds: await this.menu.setFeatured(body) };
   }
@@ -163,6 +188,7 @@ export class MenuStockController {
   constructor(private readonly menu: MenuService) {}
 
   @Put('products/:id/sold-out')
+  @Responde(menuProductSchema)
   setSoldOut(
     @Param('id', { schema: uuidParam }) id: string,
     @Body({ schema: soldOutSchema }) body: SoldOut,

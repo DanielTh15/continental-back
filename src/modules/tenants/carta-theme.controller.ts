@@ -18,6 +18,8 @@ import {
 } from '../../core/db/schema';
 import { inTenant, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
+import { Responde } from '../../core/api/responde';
+import { cartaThemeViewSchema } from '../../core/api/contract';
 
 /**
  * Fondo y superficie de los fondos claros de la carta (copiados de
@@ -77,14 +79,8 @@ export const updateCartaThemeSchema = z.object({
 });
 export type UpdateCartaTheme = z.infer<typeof updateCartaThemeSchema>;
 
-export interface CartaThemeView {
-  fondo: CartaFondo;
-  /** Id de la lista (tomate, naranja, verde, azul) o un color propio #rrggbb. */
-  color: string;
-  version: number;
-  /** Código de la carta pública (/c/<código>), para "Ver la carta". null si aún no tiene. */
-  publicCode: string | null;
-}
+/** Contrato: src/core/api/contract.ts. */
+export type CartaThemeView = z.infer<typeof cartaThemeViewSchema>;
 
 export const DEFAULT_CARTA_THEME = { fondo: 'clara', color: 'tomate' } as const;
 
@@ -174,11 +170,13 @@ export class CartaThemeController {
   constructor(private readonly themes: CartaThemeService) {}
 
   @Get()
+  @Responde(cartaThemeViewSchema)
   get() {
     return this.themes.get();
   }
 
   @Put()
+  @Responde(cartaThemeViewSchema)
   update(@Body({ schema: updateCartaThemeSchema }) body: UpdateCartaTheme) {
     return this.themes.update(body);
   }

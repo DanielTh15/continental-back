@@ -51,68 +51,32 @@ import type {
   UpdateStation,
   UpdateVariant,
 } from './menu.schemas';
+import {
+  menuAdminSchema,
+  menuCategorySchema,
+  menuGroupSchema,
+  menuModifierSchema,
+  menuProductSchema,
+  menuStationSchema,
+  menuVariantSchema,
+} from '../../core/api/contract';
+import type { z } from 'zod';
 
-export interface StationView {
-  id: string;
-  name: string;
-  sort: number;
-  isActive: boolean;
-}
-export interface VariantView {
-  id: string;
-  name: string;
-  priceCop: number;
-  sort: number;
-  isActive: boolean;
-}
-export interface ProductView {
-  id: string;
-  categoryId: string;
-  name: string;
-  description: string | null;
-  /** Foto opcional, en dos tamaños (null = sin foto: la carta muestra el respaldo de su categoría). */
-  photo: ImageUrls | null;
-  sort: number;
-  isActive: boolean;
-  isSoldOut: boolean;
-  /** Puesto en el carrusel de la carta pública (1 a 5), o null si no está destacado. */
-  featuredRank: number | null;
-  variants: VariantView[];
-  /** Grupos de adicionales activos para este producto, en su orden. */
-  modifierGroupIds: string[];
-}
-export interface CategoryView {
-  id: string;
-  name: string;
-  color: string;
-  stationId: string | null;
-  sort: number;
-  isActive: boolean;
-  products: ProductView[];
-}
-export interface ModifierView {
-  id: string;
-  name: string;
-  priceDeltaCop: number;
-  sort: number;
-  isActive: boolean;
-}
-export interface GroupView {
-  id: string;
-  name: string;
-  minSelect: number;
-  maxSelect: number;
-  sort: number;
-  isActive: boolean;
-  modifiers: ModifierView[];
-}
+/** Contrato: src/core/api/contract.ts. */
+export type StationView = z.infer<typeof menuStationSchema>;
+/** Contrato: src/core/api/contract.ts. */
+export type VariantView = z.infer<typeof menuVariantSchema>;
+/** Contrato: src/core/api/contract.ts. */
+export type ProductView = z.infer<typeof menuProductSchema>;
+/** Contrato: src/core/api/contract.ts. */
+export type CategoryView = z.infer<typeof menuCategorySchema>;
+/** Contrato: src/core/api/contract.ts. */
+export type ModifierView = z.infer<typeof menuModifierSchema>;
+/** Contrato: src/core/api/contract.ts. */
+export type GroupView = z.infer<typeof menuGroupSchema>;
 /** La carta completa para administrarla (incluye lo desactivado). */
-export interface MenuAdminView {
-  version: number;
-  stations: StationView[];
-  categories: CategoryView[];
-  modifierGroups: GroupView[];
-}
+/** Contrato: src/core/api/contract.ts. */
+export type MenuAdminView = z.infer<typeof menuAdminSchema>;
 
 const DUPLICATE: Record<string, string> = {
   kitchen_stations_name_uq: 'Ya hay una estación de cocina con ese nombre.',

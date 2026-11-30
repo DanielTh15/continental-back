@@ -26,7 +26,8 @@
     "db:fresh": "npm run db:reset && npm run db:seed",
     "db:generate": "drizzle-kit generate",
     "carta:importar": "tsx scripts/importar-carta-excel.ts",
-    "fotos:importar": "tsx scripts/importar-fotos.ts"
+    "fotos:importar": "tsx scripts/importar-fotos.ts",
+    "openapi": "node scripts/openapi.mjs"
   },
   "dependencies": {
     "@nestjs/authentication": "^0.1.8",

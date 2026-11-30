@@ -24,6 +24,12 @@ import {
   loginSchema,
 } from './auth.schemas';
 import { AuthService, type SessionView, type SignedIn } from './auth.service';
+import { Responde } from '../../core/api/responde';
+import {
+  sessionResponseSchema,
+  sessionViewSchema,
+} from '../../core/api/contract';
+import type { z } from 'zod';
 
 /** El refresh token viaja solo en esta cookie httpOnly: el JavaScript de la página nunca lo ve. */
 export const REFRESH_COOKIE = 'pos_rt';
@@ -43,11 +49,8 @@ function cookieOptions(): CookieOptions {
   };
 }
 
-export interface SessionResponse {
-  accessToken: string;
-  expiresIn: number;
-  session: SessionView;
-}
+/** Contrato: src/core/api/contract.ts. */
+export type SessionResponse = z.infer<typeof sessionResponseSchema>;
 
 @Controller('auth')
 export class AuthController {
@@ -65,6 +68,7 @@ export class AuthController {
   /** Iniciar sesión con usuario y clave. Límite por IP (aquí) y por usuario (LoginAttempts). */
   @Public()
   @Post('login')
+  @Responde(sessionResponseSchema)
   @HttpCode(200)
   @Throttle({ default: { limit: loginIpLimit, ttl: 15 * 60_000 } })
   async login(
@@ -84,6 +88,7 @@ export class AuthController {
    */
   @Public()
   @Post('refresh')
+  @Responde(sessionResponseSchema)
   @HttpCode(200)
   @Throttle({ default: { limit: 120, ttl: 15 * 60_000 } })
   async refresh(
@@ -107,6 +112,7 @@ export class AuthController {
 
   @Public()
   @Post('logout')
+  @Responde(null, { status: 204 })
   @HttpCode(204)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.auth.logout(
@@ -117,6 +123,7 @@ export class AuthController {
 
   /** Quién soy, mi restaurante, mi modo soporte y el tema. */
   @Get('me')
+  @Responde(sessionViewSchema)
   @Can.Anyone()
   @AllowPendingPassword()
   @AllowInactiveTenant()
@@ -125,6 +132,7 @@ export class AuthController {
   }
 
   @Post('change-password')
+  @Responde(sessionResponseSchema)
   @HttpCode(200)
   @Can.Anyone()
   @AllowPendingPassword()

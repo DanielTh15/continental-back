@@ -1,0 +1,367 @@
+import { z } from 'zod';
+
+/*
+ * Contrato de las respuestas de la API: cada ruta declara aquí lo que devuelve (decorador
+ * @Responde). De estos esquemas salen el OpenAPI (openapi.json) y, de él, los tipos de la web
+ * (pos-web: npm run api:tipos). En desarrollo y en las pruebas, cada respuesta se valida contra su
+ * esquema: una clave de más o un tipo distinto es un error, así el contrato no se queda atrás.
+ *
+ * Los objetos son estrictos (z.strictObject) y cada esquema con nombre lleva .meta({ id }): ese
+ * nombre es el del tipo en la web.
+ */
+
+const obj = z.strictObject;
+const id = z.string();
+const isoDate = z.string();
+
+// ---- Comunes ----------------------------------------------------------------------------------
+
+export const imageUrlsSchema = obj({
+  small: z.string(),
+  large: z.string(),
+}).meta({
+  id: 'ImageUrls',
+  description:
+    'Una imagen en dos tamaños: small (≈ 480 px) y large (≈ 1200 px).',
+});
+
+export const updatedSchema = obj({ updated: z.number().int() }).meta({
+  id: 'Updated',
+});
+
+export const errorBodySchema = obj({
+  code: z.string(),
+  message: z.string(),
+  details: z.unknown().optional(),
+  requestId: z.string().optional(),
+}).meta({ id: 'ApiErrorBody', description: 'Cuerpo de todos los errores.' });
+
+// ---- Sesión y tema ----------------------------------------------------------------------------
+
+export const displayRoleSchema = z
+  .enum(['SUPER_ADMIN', 'ADMIN', 'CAJERO', 'MESERO', 'COCINA'])
+  .meta({ id: 'DisplayRole' });
+export const themeModeSchema = z
+  .enum(['light', 'dark', 'system'])
+  .meta({ id: 'ThemeModeApi' });
+
+export const themeViewSchema = obj({
+  preset: z.string(),
+  defaultMode: themeModeSchema,
+  version: z.number().int(),
+}).meta({ id: 'ThemeView' });
+
+export const sessionViewSchema = obj({
+  user: obj({
+    id,
+    username: z.string(),
+    fullName: z.string(),
+    role: displayRoleSchema,
+    mustChangePassword: z.boolean(),
+  }),
+  tenant: obj({ id, name: z.string(), active: z.boolean() }).nullable(),
+  support: obj({
+    tenantId: id,
+    tenantName: z.string(),
+    expiresAt: isoDate,
+  }).nullable(),
+  theme: themeViewSchema,
+}).meta({ id: 'SessionView' });
+
+export const sessionResponseSchema = obj({
+  accessToken: z.string(),
+  expiresIn: z.number().int(),
+  session: sessionViewSchema,
+}).meta({ id: 'SessionResponse' });
+
+export const cartaThemeViewSchema = obj({
+  fondo: z.enum(['clara', 'gris', 'vainilla', 'oscura']),
+  /** tomate, naranja, verde, azul o un color propio #rrggbb. */
+  color: z.string(),
+  version: z.number().int(),
+  /** Código de la carta pública (/c/<código>); null si el restaurante aún no tiene. */
+  publicCode: z.string().nullable(),
+}).meta({ id: 'CartaThemeView' });
+
+// ---- Personal y plataforma --------------------------------------------------------------------
+
+export const staffMemberSchema = obj({
+  id,
+  username: z.string(),
+  fullName: z.string(),
+  role: displayRoleSchema,
+  isActive: z.boolean(),
+  mustChangePassword: z.boolean(),
+  lastLoginAt: isoDate.nullable(),
+  createdAt: isoDate,
+}).meta({ id: 'StaffMember' });
+
+export const createdStaffSchema = obj({
+  member: staffMemberSchema,
+  temporaryPassword: z.string(),
+}).meta({ id: 'CreatedStaff' });
+
+export const temporaryPasswordSchema = obj({
+  temporaryPassword: z.string(),
+}).meta({
+  id: 'TemporaryPassword',
+});
+
+export const tenantSummarySchema = obj({
+  id,
+  name: z.string(),
+  legalName: z.string().nullable(),
+  nit: z.string().nullable(),
+  isActive: z.boolean(),
+  createdAt: isoDate,
+  activeUsers: z.number().int(),
+  admins: z.array(
+    obj({
+      id,
+      username: z.string(),
+      fullName: z.string(),
+      mustChangePassword: z.boolean(),
+    }),
+  ),
+}).meta({ id: 'TenantSummary' });
+
+export const createdAdminSchema = obj({
+  userId: id,
+  username: z.string(),
+  temporaryPassword: z.string(),
+}).meta({ id: 'CreatedAdmin' });
+
+export const createdTenantSchema = obj({
+  tenantId: id,
+  admin: createdAdminSchema,
+}).meta({
+  id: 'CreatedTenant',
+});
+
+export const supportSessionSchema = obj({
+  tenantId: id,
+  tenantName: z.string(),
+  expiresAt: isoDate,
+}).meta({ id: 'SupportSession' });
+
+// ---- Carta del administrador ------------------------------------------------------------------
+
+export const menuStationSchema = obj({
+  id,
+  name: z.string(),
+  sort: z.number().int(),
+  isActive: z.boolean(),
+}).meta({ id: 'MenuStation' });
+
+export const menuVariantSchema = obj({
+  id,
+  name: z.string(),
+  priceCop: z.number().int(),
+  sort: z.number().int(),
+  isActive: z.boolean(),
+}).meta({ id: 'MenuVariant' });
+
+export const menuProductSchema = obj({
+  id,
+  categoryId: id,
+  name: z.string(),
+  description: z.string().nullable(),
+  /** Foto opcional; sin ella, la carta pública muestra un recuadro con una cámara. */
+  photo: imageUrlsSchema.nullable(),
+  sort: z.number().int(),
+  isActive: z.boolean(),
+  isSoldOut: z.boolean(),
+  /** Puesto en el carrusel de la carta pública (1 a 5), o null si no está destacado. */
+  featuredRank: z.number().int().nullable(),
+  variants: z.array(menuVariantSchema),
+  /** Grupos de adicionales activos para este producto, en su orden. */
+  modifierGroupIds: z.array(id),
+}).meta({ id: 'MenuProduct' });
+
+const categoryFields = {
+  id,
+  name: z.string(),
+  color: z.string(),
+  stationId: id.nullable(),
+  sort: z.number().int(),
+  isActive: z.boolean(),
+};
+export const menuCategorySummarySchema = obj(categoryFields).meta({
+  id: 'MenuCategorySummary',
+});
+export const menuCategorySchema = obj({
+  ...categoryFields,
+  products: z.array(menuProductSchema),
+}).meta({ id: 'MenuCategory' });
+
+export const menuModifierSchema = obj({
+  id,
+  name: z.string(),
+  priceDeltaCop: z.number().int(),
+  sort: z.number().int(),
+  isActive: z.boolean(),
+}).meta({ id: 'MenuModifier' });
+
+export const menuGroupSchema = obj({
+  id,
+  name: z.string(),
+  minSelect: z.number().int(),
+  maxSelect: z.number().int(),
+  sort: z.number().int(),
+  isActive: z.boolean(),
+  modifiers: z.array(menuModifierSchema),
+}).meta({ id: 'MenuGroup' });
+
+export const menuAdminSchema = obj({
+  version: z.number().int(),
+  stations: z.array(menuStationSchema),
+  categories: z.array(menuCategorySchema),
+  modifierGroups: z.array(menuGroupSchema),
+}).meta({ id: 'MenuAdmin' });
+
+export const featuredListSchema = obj({ productIds: z.array(id) }).meta({
+  id: 'FeaturedList',
+});
+
+// ---- Salón y medios de pago -------------------------------------------------------------------
+
+export const floorTableSchema = obj({
+  id,
+  zoneId: id,
+  label: z.string(),
+  seats: z.number().int(),
+  sort: z.number().int(),
+  isActive: z.boolean(),
+}).meta({ id: 'FloorTable' });
+
+const zoneFields = {
+  id,
+  name: z.string(),
+  sort: z.number().int(),
+  isActive: z.boolean(),
+};
+export const floorZoneSummarySchema = obj(zoneFields).meta({
+  id: 'FloorZoneSummary',
+});
+export const floorZoneSchema = obj({
+  ...zoneFields,
+  tables: z.array(floorTableSchema),
+}).meta({
+  id: 'FloorZone',
+});
+export const floorSchema = obj({ zones: z.array(floorZoneSchema) }).meta({
+  id: 'Floor',
+});
+
+export const paymentMethodSchema = obj({
+  id,
+  name: z.string(),
+  isCash: z.boolean(),
+  /** Comisión en puntos básicos: 299 = 2,99 %. */
+  feeBp: z.number().int(),
+  sort: z.number().int(),
+  isActive: z.boolean(),
+}).meta({ id: 'PaymentMethod' });
+
+// ---- Mesero ------------------------------------------------------------------------------------
+
+const sellVariant = obj({ id, name: z.string(), priceCop: z.number().int() });
+const sellModifierGroup = obj({
+  id,
+  name: z.string(),
+  minSelect: z.number().int(),
+  maxSelect: z.number().int(),
+  modifiers: z.array(
+    obj({ id, name: z.string(), priceDeltaCop: z.number().int() }),
+  ),
+});
+
+export const waiterProductSchema = obj({
+  id,
+  name: z.string(),
+  description: z.string().nullable(),
+  isSoldOut: z.boolean(),
+  variants: z.array(sellVariant),
+  modifierGroupIds: z.array(id),
+}).meta({ id: 'WaiterProduct' });
+
+export const waiterBootstrapSchema = obj({
+  /** Cambia con cualquier cambio de carta, salón o tema. Es el ETag. */
+  version: z.string(),
+  tenant: obj({ name: z.string() }),
+  theme: themeViewSchema,
+  menu: obj({
+    categories: z.array(
+      obj({
+        id,
+        name: z.string(),
+        color: z.string(),
+        products: z.array(waiterProductSchema),
+      }),
+    ),
+    modifierGroups: z.array(sellModifierGroup),
+  }),
+  zones: z.array(
+    obj({
+      id,
+      name: z.string(),
+      tables: z.array(obj({ id, label: z.string(), seats: z.number().int() })),
+    }),
+  ),
+  /** Los más vendidos de la semana, para la primera pestaña. Se llena desde la Fase 3. */
+  frequentProductIds: z.array(id),
+}).meta({ id: 'WaiterBootstrap' });
+
+// ---- Carta pública (sin sesión) ----------------------------------------------------------------
+
+export const publicCartaProductSchema = obj({
+  id,
+  name: z.string(),
+  description: z.string().nullable(),
+  photo: imageUrlsSchema.nullable(),
+  isSoldOut: z.boolean(),
+  variants: z.array(sellVariant),
+  modifierGroupIds: z.array(id),
+}).meta({ id: 'CartaProduct' });
+
+export const publicCartaSchema = obj({
+  /** Cambia con la carta o la apariencia. Es el ETag. */
+  version: z.string(),
+  restaurant: obj({
+    code: z.string(),
+    name: z.string(),
+    logo: imageUrlsSchema.nullable(),
+    /** Foto grande de la portada; sin ella, la carta usa la de un producto. */
+    cover: imageUrlsSchema.nullable(),
+  }),
+  /** Apariencia elegida en Administración → Apariencia: fondo y color (id o #rrggbb). */
+  theme: obj({
+    fondo: z.enum(['clara', 'gris', 'vainilla', 'oscura']),
+    color: z.string(),
+  }),
+  /** Destacados para el carrusel de la portada, en su orden (solo los disponibles). */
+  featured: z.array(id),
+  categories: z.array(
+    obj({
+      id,
+      name: z.string(),
+      color: z.string(),
+      products: z.array(publicCartaProductSchema),
+    }).meta({ id: 'CartaCategory' }),
+  ),
+  modifierGroups: z.array(sellModifierGroup.meta({ id: 'CartaModifierGroup' })),
+}).meta({ id: 'PublicCarta' });
+
+// ---- Salud -------------------------------------------------------------------------------------
+
+export const liveSchema = obj({ status: z.literal('ok') }).meta({ id: 'Live' });
+
+/** Formato de @nestjs/terminus (GET /api/ready). */
+export const readySchema = obj({
+  status: z.string(),
+  info: z.record(z.string(), z.unknown()).optional(),
+  error: z.record(z.string(), z.unknown()).optional(),
+  details: z.record(z.string(), z.unknown()),
+}).meta({ id: 'Ready' });
+
+export type ImageUrls = z.infer<typeof imageUrlsSchema>;
