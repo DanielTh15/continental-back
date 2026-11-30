@@ -27,6 +27,11 @@ import {
 } from '../src/modules/media/images';
 import { saveImage } from '../src/modules/media/media';
 import {
+  crearAlmacenamiento,
+  MEDIA_DRIVERS,
+  type MediaDriver,
+} from '../src/modules/media/storage';
+import {
   fileKey,
   matchPhotos,
   type MatchProduct,
@@ -58,8 +63,15 @@ async function main() {
   loadDotEnv();
   const url = requireEnv('MIGRATIONS_URL');
   const { database } = assertLocalDatabase(url, ['pos_dev', 'pos_test']);
+  // El mismo almacenamiento que usa la API (local o, más adelante, un bucket).
   const mediaDir = process.env.MEDIA_DIR ?? 'storage/media';
-  const dir = isAbsolute(mediaDir) ? mediaDir : resolve(API_ROOT, mediaDir);
+  const driver = (process.env.MEDIA_DRIVER ?? 'local') as MediaDriver;
+  if (!MEDIA_DRIVERS.includes(driver))
+    throw new Error(`MEDIA_DRIVER desconocido: ${driver}`);
+  const almacenamiento = crearAlmacenamiento({
+    MEDIA_DRIVER: driver,
+    MEDIA_DIR: isAbsolute(mediaDir) ? mediaDir : resolve(API_ROOT, mediaDir),
+  });
   const folder = resolve(values.carpeta);
   if (!existsSync(folder))
     throw new Error(
@@ -85,7 +97,7 @@ async function main() {
     const convert = async (path: string, kind: ImageClass) => {
       try {
         return await saveImage(
-          dir,
+          almacenamiento,
           await processImage(readFileSync(path), kind, {
             allowSvg: kind === 'logo',
           }),

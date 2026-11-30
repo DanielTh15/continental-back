@@ -46,7 +46,9 @@ npm run fotos:importar                      # carpeta ../marca, restaurante "dem
 npm run fotos:importar -- --carpeta D:/marca --reemplazar
 ```
 
-En la carpeta van `logo.svg` (o .png/.webp/.jpg), `portada.jpg` (foto grande de la portada) y `fotos/<producto>.jpg`. El nombre del archivo es el del producto, sin importar tildes ni mayúsculas. Si el nombre se repite en dos categorías ("Sencillo" está en Perros y en Maicitos), se le agrega la categoría: `perro-sencillo.jpg`. Al final el script lista los archivos que no encontraron su producto y explica por qué. No pisa una foto que ya exista, salvo con `--reemplazar`. Los archivos quedan en `MEDIA_DIR` (`storage/media`).
+En la carpeta van `logo.svg` (o .png/.webp/.jpg), `portada.jpg` (foto grande de la portada) y `fotos/<producto>.jpg`. El nombre del archivo es el del producto, sin importar tildes ni mayúsculas. Si el nombre se repite en dos categorías ("Sencillo" está en Perros y en Maicitos), se le agrega la categoría: `perro-sencillo.jpg`. Al final el script lista los archivos que no encontraron su producto y explica por qué. No pisa una foto que ya exista, salvo con `--reemplazar`.
+
+**Dónde quedan**: toda la API guarda y lee las fotos a través de `AlmacenamientoArchivos` (`src/modules/media/storage.ts`: guardar, leer, URL pública y borrar). Hoy la implementación es local (`MEDIA_DRIVER=local`): `MEDIA_DIR`, por defecto `storage/media`, **fuera de git** (`/storage` en `.gitignore`; una prueba lo verifica). Para pasar a un bucket compatible con S3 (Cloudflare R2, por ejemplo) se agrega su clase y un valor de `MEDIA_DRIVER` con sus variables; con URL pública, la carta pide las fotos directo al bucket. Pendiente: migrar las fotos existentes al bucket.
 
 ## Usuarios del DEMO (solo local)
 

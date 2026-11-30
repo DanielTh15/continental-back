@@ -21,7 +21,8 @@ import {
   MAX_UPLOAD_BYTES,
   processImage,
 } from '../media/images';
-import { MediaStorage } from '../media/media';
+import { saveImage } from '../media/media';
+import { AlmacenamientoArchivos } from '../media/storage';
 import { uuidParam } from '../platform/platform.schemas';
 import { MenuService } from './menu.service';
 
@@ -88,7 +89,7 @@ const IMAGE_ERRORS: Record<InvalidImageError['reason'], [string, string]> = {
 export class MenuPhotoController {
   constructor(
     private readonly menu: MenuService,
-    private readonly storage: MediaStorage,
+    private readonly almacenamiento: AlmacenamientoArchivos,
   ) {}
 
   @Put()
@@ -111,7 +112,7 @@ export class MenuPhotoController {
       }
       throw error;
     }
-    const key = await this.storage.save(image);
+    const key = await saveImage(this.almacenamiento, image);
     return this.menu.setPhoto(id, key);
   }
 
