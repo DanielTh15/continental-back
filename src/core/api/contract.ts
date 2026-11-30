@@ -354,6 +354,111 @@ export const publicCartaSchema = obj({
 
 // ---- Salud -------------------------------------------------------------------------------------
 
+// ---- Pedidos (Fase 3) ---------------------------------------------------------------------------
+
+const orderTypeSchema = z.enum(['MESA', 'LLEVAR']);
+const orderStatusSchema = z.enum(['OPEN', 'CLOSED', 'VOIDED']);
+const lineStatusSchema = z.enum([
+  'PENDIENTE',
+  'PREPARANDO',
+  'LISTO',
+  'ENTREGADO',
+  'ANULADO',
+]);
+const orderTableRefSchema = obj({ id, label: z.string() }).meta({
+  id: 'OrderTableRef',
+});
+
+export const orderLineModifierSchema = obj({
+  id,
+  name: z.string(),
+  priceDeltaCop: z.number().int(),
+}).meta({ id: 'OrderLineModifier' });
+
+export const orderLineSchema = obj({
+  id,
+  batch: z.number().int(),
+  productName: z.string(),
+  variantName: z.string(),
+  qty: z.number().int(),
+  unitPriceCop: z.number().int(),
+  modifiersCop: z.number().int(),
+  lineTotalCop: z.number().int(),
+  notes: z.string().nullable(),
+  status: lineStatusSchema,
+  modifiers: z.array(orderLineModifierSchema),
+  firedAt: isoDate,
+  voidReason: z.string().nullable(),
+}).meta({ id: 'OrderLine' });
+
+export const orderSchema = obj({
+  id,
+  number: z.number().int(),
+  type: orderTypeSchema,
+  status: orderStatusSchema,
+  tables: z.array(orderTableRefSchema),
+  waiter: obj({ id, name: z.string() }),
+  customerName: z.string().nullable(),
+  notes: z.string().nullable(),
+  totalCop: z.number().int(),
+  billRequestedAt: isoDate.nullable(),
+  openedAt: isoDate,
+  lines: z.array(orderLineSchema),
+}).meta({ id: 'Order', description: 'Un pedido con sus platos.' });
+
+export const openOrderSchema = obj({
+  id,
+  number: z.number().int(),
+  type: orderTypeSchema,
+  tables: z.array(orderTableRefSchema),
+  waiter: obj({ id, name: z.string() }),
+  customerName: z.string().nullable(),
+  totalCop: z.number().int(),
+  billRequestedAt: isoDate.nullable(),
+  openedAt: isoDate,
+  /** Platos sin anular. */
+  lineCount: z.number().int(),
+  /** Platos listos en cocina que falta llevar a la mesa. */
+  readyCount: z.number().int(),
+}).meta({ id: 'OpenOrder' });
+
+export const openOrdersSchema = obj({ orders: z.array(openOrderSchema) }).meta({
+  id: 'OpenOrders',
+  description:
+    'Pedidos abiertos del restaurante (mesas ocupadas y para llevar).',
+});
+
+export const kitchenLineSchema = obj({
+  id,
+  productName: z.string(),
+  variantName: z.string(),
+  qty: z.number().int(),
+  notes: z.string().nullable(),
+  modifiers: z.array(z.string()),
+  status: z.enum(['PENDIENTE', 'PREPARANDO', 'LISTO']),
+}).meta({ id: 'KitchenLine' });
+
+export const kitchenTicketSchema = obj({
+  orderId: id,
+  number: z.number().int(),
+  type: orderTypeSchema,
+  tables: z.array(z.string()),
+  customerName: z.string().nullable(),
+  station: obj({ id, name: z.string() }).nullable(),
+  batch: z.number().int(),
+  firedAt: isoDate,
+  lines: z.array(kitchenLineSchema),
+}).meta({
+  id: 'KitchenTicket',
+  description:
+    'Una comanda: los platos de un envío para una estación. Sin precios.',
+});
+
+export const kitchenBoardSchema = obj({
+  tickets: z.array(kitchenTicketSchema),
+  stations: z.array(obj({ id, name: z.string() })),
+}).meta({ id: 'KitchenBoard' });
+
 export const liveSchema = obj({ status: z.literal('ok') }).meta({ id: 'Live' });
 
 /** Formato de @nestjs/terminus (GET /api/ready). */

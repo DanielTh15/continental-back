@@ -1,0 +1,2645 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f0829fb3-2fd4-4a35-8794-a62c914d2ef2",
+  "prevIds": [
+    "60790763-aadf-411d-aea5-dd34970529f7"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_events"
+      ],
+      "writes": [
+        "s|tbl|pos.order_events",
+        "n|tbl|pos.order_events",
+        "e|tbl|pos.order_events",
+        "n|rel|pos.order_events",
+        "n|type|pos.order_events",
+        "n|rel|pos.order_events_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_line_modifiers"
+      ],
+      "writes": [
+        "s|tbl|pos.order_line_modifiers",
+        "n|tbl|pos.order_line_modifiers",
+        "e|tbl|pos.order_line_modifiers",
+        "n|rel|pos.order_line_modifiers",
+        "n|type|pos.order_line_modifiers",
+        "n|rel|pos.order_line_modifiers_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_lines"
+      ],
+      "writes": [
+        "s|tbl|pos.order_lines",
+        "n|tbl|pos.order_lines",
+        "e|tbl|pos.order_lines",
+        "n|rel|pos.order_lines",
+        "n|type|pos.order_lines",
+        "n|rel|pos.order_lines_pkey",
+        "n|rel|pos.order_lines_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_requests"
+      ],
+      "writes": [
+        "s|tbl|pos.order_requests",
+        "n|tbl|pos.order_requests",
+        "e|tbl|pos.order_requests",
+        "n|rel|pos.order_requests",
+        "n|type|pos.order_requests",
+        "n|rel|pos.order_requests_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_tables"
+      ],
+      "writes": [
+        "s|tbl|pos.order_tables",
+        "n|tbl|pos.order_tables",
+        "e|tbl|pos.order_tables",
+        "n|rel|pos.order_tables",
+        "n|type|pos.order_tables",
+        "n|rel|pos.order_tables_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|tbl|pos.orders",
+        "n|tbl|pos.orders",
+        "e|tbl|pos.orders",
+        "n|rel|pos.orders",
+        "n|type|pos.orders",
+        "n|rel|pos.orders_pkey",
+        "n|rel|pos.orders_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "order_events",
+        "order_events_order_idx"
+      ],
+      "writes": [
+        "s|idx|pos.order_events_order_idx",
+        "n|idx|pos.order_events_order_idx",
+        "e|idx|pos.order_events_order_idx",
+        "n|rel|pos.order_events_order_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.order_events",
+        "n|sch|pos",
+        "n|col|pos.order_events.order_id",
+        "n|col|pos.order_events.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "order_lines",
+        "order_lines_order_idx"
+      ],
+      "writes": [
+        "s|idx|pos.order_lines_order_idx",
+        "n|idx|pos.order_lines_order_idx",
+        "e|idx|pos.order_lines_order_idx",
+        "n|rel|pos.order_lines_order_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.order_lines",
+        "n|sch|pos",
+        "n|col|pos.order_lines.order_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "order_lines",
+        "order_lines_kitchen_idx"
+      ],
+      "writes": [
+        "s|idx|pos.order_lines_kitchen_idx",
+        "n|idx|pos.order_lines_kitchen_idx",
+        "e|idx|pos.order_lines_kitchen_idx",
+        "n|rel|pos.order_lines_kitchen_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.order_lines",
+        "n|sch|pos",
+        "n|col|pos.order_lines.tenant_id",
+        "n|col|pos.order_lines.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "order_tables",
+        "order_tables_open_uq"
+      ],
+      "writes": [
+        "s|idx|pos.order_tables_open_uq",
+        "n|idx|pos.order_tables_open_uq",
+        "e|idx|pos.order_tables_open_uq",
+        "n|rel|pos.order_tables_open_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.order_tables",
+        "n|sch|pos",
+        "n|col|pos.order_tables.table_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "orders",
+        "orders_number_uq"
+      ],
+      "writes": [
+        "s|idx|pos.orders_number_uq",
+        "n|idx|pos.orders_number_uq",
+        "e|idx|pos.orders_number_uq",
+        "n|rel|pos.orders_number_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.orders.tenant_id",
+        "n|col|pos.orders.number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "orders",
+        "orders_open_idx"
+      ],
+      "writes": [
+        "s|idx|pos.orders_open_idx",
+        "n|idx|pos.orders_open_idx",
+        "e|idx|pos.orders_open_idx",
+        "n|rel|pos.orders_open_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.orders.tenant_id",
+        "n|col|pos.orders.status"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_events"
+      ],
+      "writes": [
+        "s|fk|pos.order_events.order_events_tenant_id_tenants_id_fkey",
+        "n|fk|pos.order_events.order_events_tenant_id_tenants_id_fkey",
+        "e|fk|pos.order_events.order_events_tenant_id_tenants_id_fkey",
+        "n|con|pos.order_events.order_events_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.order_events",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.order_events.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_events"
+      ],
+      "writes": [
+        "s|fk|pos.order_events.order_events_actor_id_users_id_fkey",
+        "n|fk|pos.order_events.order_events_actor_id_users_id_fkey",
+        "e|fk|pos.order_events.order_events_actor_id_users_id_fkey",
+        "n|con|pos.order_events.order_events_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.order_events",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.order_events.actor_id",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_events"
+      ],
+      "writes": [
+        "s|fk|pos.order_events.order_events_order_id_fk",
+        "n|fk|pos.order_events.order_events_order_id_fk",
+        "e|fk|pos.order_events.order_events_order_id_fk",
+        "n|con|pos.order_events.order_events_order_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.order_events",
+        "n|sch|pos",
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.order_events.order_id",
+        "n|col|pos.order_events.tenant_id",
+        "n|col|pos.orders.id",
+        "n|col|pos.orders.tenant_id",
+        "e|uniqueness|pos.orders.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_line_modifiers"
+      ],
+      "writes": [
+        "s|fk|pos.order_line_modifiers.order_line_modifiers_tenant_id_tenants_id_fkey",
+        "n|fk|pos.order_line_modifiers.order_line_modifiers_tenant_id_tenants_id_fkey",
+        "e|fk|pos.order_line_modifiers.order_line_modifiers_tenant_id_tenants_id_fkey",
+        "n|con|pos.order_line_modifiers.order_line_modifiers_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.order_line_modifiers",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.order_line_modifiers.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_line_modifiers"
+      ],
+      "writes": [
+        "s|fk|pos.order_line_modifiers.order_line_modifiers_line_id_fk",
+        "n|fk|pos.order_line_modifiers.order_line_modifiers_line_id_fk",
+        "e|fk|pos.order_line_modifiers.order_line_modifiers_line_id_fk",
+        "n|con|pos.order_line_modifiers.order_line_modifiers_line_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.order_line_modifiers",
+        "n|sch|pos",
+        "n|tbl|pos.order_lines",
+        "n|sch|pos",
+        "n|col|pos.order_line_modifiers.line_id",
+        "n|col|pos.order_line_modifiers.tenant_id",
+        "n|col|pos.order_lines.id",
+        "n|col|pos.order_lines.tenant_id",
+        "e|uniqueness|pos.order_lines.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_line_modifiers"
+      ],
+      "writes": [
+        "s|fk|pos.order_line_modifiers.order_line_modifiers_modifier_id_fk",
+        "n|fk|pos.order_line_modifiers.order_line_modifiers_modifier_id_fk",
+        "e|fk|pos.order_line_modifiers.order_line_modifiers_modifier_id_fk",
+        "n|con|pos.order_line_modifiers.order_line_modifiers_modifier_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.order_line_modifiers",
+        "n|sch|pos",
+        "n|tbl|pos.modifiers",
+        "n|sch|pos",
+        "n|col|pos.order_line_modifiers.modifier_id",
+        "n|col|pos.order_line_modifiers.tenant_id",
+        "n|col|pos.modifiers.id",
+        "n|col|pos.modifiers.tenant_id",
+        "e|uniqueness|pos.modifiers.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_lines"
+      ],
+      "writes": [
+        "s|fk|pos.order_lines.order_lines_tenant_id_tenants_id_fkey",
+        "n|fk|pos.order_lines.order_lines_tenant_id_tenants_id_fkey",
+        "e|fk|pos.order_lines.order_lines_tenant_id_tenants_id_fkey",
+        "n|con|pos.order_lines.order_lines_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.order_lines",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.order_lines.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_lines"
+      ],
+      "writes": [
+        "s|fk|pos.order_lines.order_lines_delivered_by_users_id_fkey",
+        "n|fk|pos.order_lines.order_lines_delivered_by_users_id_fkey",
+        "e|fk|pos.order_lines.order_lines_delivered_by_users_id_fkey",
+        "n|con|pos.order_lines.order_lines_delivered_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.order_lines",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.order_lines.delivered_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_lines"
+      ],
+      "writes": [
+        "s|fk|pos.order_lines.order_lines_voided_by_users_id_fkey",
+        "n|fk|pos.order_lines.order_lines_voided_by_users_id_fkey",
+        "e|fk|pos.order_lines.order_lines_voided_by_users_id_fkey",
+        "n|con|pos.order_lines.order_lines_voided_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.order_lines",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.order_lines.voided_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_lines"
+      ],
+      "writes": [
+        "s|fk|pos.order_lines.order_lines_order_id_fk",
+        "n|fk|pos.order_lines.order_lines_order_id_fk",
+        "e|fk|pos.order_lines.order_lines_order_id_fk",
+        "n|con|pos.order_lines.order_lines_order_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.order_lines",
+        "n|sch|pos",
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.order_lines.order_id",
+        "n|col|pos.order_lines.tenant_id",
+        "n|col|pos.orders.id",
+        "n|col|pos.orders.tenant_id",
+        "e|uniqueness|pos.orders.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_lines"
+      ],
+      "writes": [
+        "s|fk|pos.order_lines.order_lines_variant_id_fk",
+        "n|fk|pos.order_lines.order_lines_variant_id_fk",
+        "e|fk|pos.order_lines.order_lines_variant_id_fk",
+        "n|con|pos.order_lines.order_lines_variant_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.order_lines",
+        "n|sch|pos",
+        "n|tbl|pos.product_variants",
+        "n|sch|pos",
+        "n|col|pos.order_lines.variant_id",
+        "n|col|pos.order_lines.tenant_id",
+        "n|col|pos.product_variants.id",
+        "n|col|pos.product_variants.tenant_id",
+        "e|uniqueness|pos.product_variants.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_lines"
+      ],
+      "writes": [
+        "s|fk|pos.order_lines.order_lines_station_id_fk",
+        "n|fk|pos.order_lines.order_lines_station_id_fk",
+        "e|fk|pos.order_lines.order_lines_station_id_fk",
+        "n|con|pos.order_lines.order_lines_station_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.order_lines",
+        "n|sch|pos",
+        "n|tbl|pos.kitchen_stations",
+        "n|sch|pos",
+        "n|col|pos.order_lines.station_id",
+        "n|col|pos.order_lines.tenant_id",
+        "n|col|pos.kitchen_stations.id",
+        "n|col|pos.kitchen_stations.tenant_id",
+        "e|uniqueness|pos.kitchen_stations.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_requests"
+      ],
+      "writes": [
+        "s|fk|pos.order_requests.order_requests_tenant_id_tenants_id_fkey",
+        "n|fk|pos.order_requests.order_requests_tenant_id_tenants_id_fkey",
+        "e|fk|pos.order_requests.order_requests_tenant_id_tenants_id_fkey",
+        "n|con|pos.order_requests.order_requests_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.order_requests",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.order_requests.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_requests"
+      ],
+      "writes": [
+        "s|fk|pos.order_requests.order_requests_order_id_fk",
+        "n|fk|pos.order_requests.order_requests_order_id_fk",
+        "e|fk|pos.order_requests.order_requests_order_id_fk",
+        "n|con|pos.order_requests.order_requests_order_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.order_requests",
+        "n|sch|pos",
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.order_requests.order_id",
+        "n|col|pos.order_requests.tenant_id",
+        "n|col|pos.orders.id",
+        "n|col|pos.orders.tenant_id",
+        "e|uniqueness|pos.orders.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_tables"
+      ],
+      "writes": [
+        "s|fk|pos.order_tables.order_tables_tenant_id_tenants_id_fkey",
+        "n|fk|pos.order_tables.order_tables_tenant_id_tenants_id_fkey",
+        "e|fk|pos.order_tables.order_tables_tenant_id_tenants_id_fkey",
+        "n|con|pos.order_tables.order_tables_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.order_tables",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.order_tables.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_tables"
+      ],
+      "writes": [
+        "s|fk|pos.order_tables.order_tables_order_id_fk",
+        "n|fk|pos.order_tables.order_tables_order_id_fk",
+        "e|fk|pos.order_tables.order_tables_order_id_fk",
+        "n|con|pos.order_tables.order_tables_order_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.order_tables",
+        "n|sch|pos",
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.order_tables.order_id",
+        "n|col|pos.order_tables.tenant_id",
+        "n|col|pos.orders.id",
+        "n|col|pos.orders.tenant_id",
+        "e|uniqueness|pos.orders.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_tables"
+      ],
+      "writes": [
+        "s|fk|pos.order_tables.order_tables_table_id_fk",
+        "n|fk|pos.order_tables.order_tables_table_id_fk",
+        "e|fk|pos.order_tables.order_tables_table_id_fk",
+        "n|con|pos.order_tables.order_tables_table_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.order_tables",
+        "n|sch|pos",
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos",
+        "n|col|pos.order_tables.table_id",
+        "n|col|pos.order_tables.tenant_id",
+        "n|col|pos.dining_tables.id",
+        "n|col|pos.dining_tables.tenant_id",
+        "e|uniqueness|pos.dining_tables.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|fk|pos.orders.orders_tenant_id_tenants_id_fkey",
+        "n|fk|pos.orders.orders_tenant_id_tenants_id_fkey",
+        "e|fk|pos.orders.orders_tenant_id_tenants_id_fkey",
+        "n|con|pos.orders.orders_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.orders.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|fk|pos.orders.orders_waiter_id_users_id_fkey",
+        "n|fk|pos.orders.orders_waiter_id_users_id_fkey",
+        "e|fk|pos.orders.orders_waiter_id_users_id_fkey",
+        "n|con|pos.orders.orders_waiter_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.orders.waiter_id",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|fk|pos.orders.orders_voided_by_users_id_fkey",
+        "n|fk|pos.orders.orders_voided_by_users_id_fkey",
+        "e|fk|pos.orders.orders_voided_by_users_id_fkey",
+        "n|con|pos.orders.orders_voided_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.orders.voided_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|fk|pos.orders.orders_branch_id_fk",
+        "n|fk|pos.orders.orders_branch_id_fk",
+        "e|fk|pos.orders.orders_branch_id_fk",
+        "n|con|pos.orders.orders_branch_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|tbl|pos.branches",
+        "n|sch|pos",
+        "n|col|pos.orders.branch_id",
+        "n|col|pos.orders.tenant_id",
+        "n|col|pos.branches.id",
+        "n|col|pos.branches.tenant_id",
+        "e|uniqueness|pos.branches.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "order_events",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "order_line_modifiers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "order_lines",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "order_requests",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "order_tables",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "orders",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "order_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "payload",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "modifier_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "price_delta_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "batch",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "station_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "variant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "product_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "variant_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "category_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "qty",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "unit_price_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "modifiers_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "line_total_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'PENDIENTE'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "fired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "ready_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "delivered_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "delivered_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "voided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "voided_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "void_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "voided_after_start",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_requests",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_requests",
+        "name": "key",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_requests",
+        "name": "order_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_requests",
+        "name": "batch",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_requests",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "order_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "table_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "is_open",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'OPEN'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "waiter_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "customer_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "total_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "batches",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "bill_requested_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "opened_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "closed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "voided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "voided_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "void_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "order_events_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_kitchen_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" in ('PENDIENTE', 'PREPARANDO', 'LISTO')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "order_tables_open_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "table_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"is_open\"",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_number_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_open_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'OPEN'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "order_events_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "order_events_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "order_events_order_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "order_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "orders",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "order_line_modifiers_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "order_line_modifiers_line_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "line_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "order_lines",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "order_line_modifiers_modifier_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "modifier_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "modifiers",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_delivered_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "delivered_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_voided_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "voided_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_order_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "order_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "orders",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_variant_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "variant_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "product_variants",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_station_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "station_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "kitchen_stations",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_requests",
+        "name": "order_requests_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_requests",
+        "name": "order_requests_order_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "order_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "orders",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "order_tables_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "order_tables_order_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "order_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "orders",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "order_tables_table_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "table_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "dining_tables",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_waiter_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "waiter_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_voided_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "voided_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_branch_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "branch_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "branches",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "order_line_modifiers_pkey",
+        "columns": [
+          "line_id",
+          "modifier_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_requests",
+        "name": "order_requests_pkey",
+        "columns": [
+          "tenant_id",
+          "key"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "order_tables_pkey",
+        "columns": [
+          "order_id",
+          "table_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_events",
+        "name": "order_events_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_id_tenant",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "tenant_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_id_tenant",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "tenant_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_status",
+        "value": "status in ('PENDIENTE', 'PREPARANDO', 'LISTO', 'ENTREGADO', 'ANULADO')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_qty",
+        "value": "\"qty\" between 1 and 99",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_total",
+        "value": "\"line_total_cop\" = \"qty\" * (\"unit_price_cop\" + \"modifiers_cop\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_notes_len",
+        "value": "char_length(\"notes\") <= 140",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_lines",
+        "name": "order_lines_void_reason",
+        "value": "(\"status\" = 'ANULADO') = (\"void_reason\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_type",
+        "value": "type in ('MESA', 'LLEVAR')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_status",
+        "value": "status in ('OPEN', 'CLOSED', 'VOIDED')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_total",
+        "value": "\"total_cop\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_customer_len",
+        "value": "char_length(\"customer_name\") between 1 and 60",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_notes_len",
+        "value": "char_length(\"notes\") <= 200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_void_reason",
+        "value": "(\"status\" = 'VOIDED') = (\"void_reason\" is not null)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

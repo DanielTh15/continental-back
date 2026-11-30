@@ -24,6 +24,7 @@ import { MenuModule } from './modules/menu/menu.module';
 import { PaymentMethodsModule } from './modules/payment-methods/payment-methods';
 import { PublicMenuModule } from './modules/public-menu/public-menu';
 import { UsersModule } from './modules/users/users.module';
+import { OrdersModule } from './modules/orders/orders.controller';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { UsersModule } from './modules/users/users.module';
     PaymentMethodsModule,
     BootstrapModule,
     PublicMenuModule,
+    OrdersModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
