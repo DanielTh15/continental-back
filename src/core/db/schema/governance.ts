@@ -14,6 +14,7 @@ import { tenants, users } from './platform';
 
 /** Temas predefinidos (los colores de cada uno viven en la web: pos-web/src/app/core/theme/presets.ts). */
 export const THEME_PRESETS = [
+  'continental',
   'indigo',
   'brasa',
   'bosque',
@@ -27,9 +28,21 @@ export type ThemePreset = (typeof THEME_PRESETS)[number];
  * valores de cada uno viven en pos-web/src/shared/theme/carta-presets.ts). Va aparte del tema del
  * personal: cambiar uno no toca las pantallas del otro. El color puede ser uno propio (#rrggbb).
  */
-export const CARTA_FONDOS = ['clara', 'gris', 'vainilla', 'oscura'] as const;
+export const CARTA_FONDOS = [
+  'negra',
+  'clara',
+  'gris',
+  'vainilla',
+  'oscura',
+] as const;
 export type CartaFondo = (typeof CARTA_FONDOS)[number];
-export const CARTA_COLORES = ['tomate', 'naranja', 'verde', 'azul'] as const;
+export const CARTA_COLORES = [
+  'dorado',
+  'tomate',
+  'naranja',
+  'verde',
+  'azul',
+] as const;
 export type CartaColorId = (typeof CARTA_COLORES)[number];
 export const CARTA_HEX_RE = /^#[0-9a-f]{6}$/;
 export const THEME_MODES = ['light', 'dark', 'system'] as const;
@@ -42,13 +55,13 @@ export const tenantThemes = pos.table(
     tenantId: uuid()
       .primaryKey()
       .references(() => tenants.id),
-    preset: text().notNull().default('indigo'),
-    defaultMode: text().notNull().default('system'),
+    preset: text().notNull().default('continental'),
+    defaultMode: text().notNull().default('dark'),
     tokens: jsonb(),
     /** Apariencia de la carta pública (el cliente): fondo y color de botones y precios. */
-    cartaFondo: text().notNull().default('clara'),
+    cartaFondo: text().notNull().default('negra'),
     /** Uno de CARTA_COLORES o uno propio en hexadecimal (#rrggbb, minúsculas). */
-    cartaColor: text().notNull().default('tomate'),
+    cartaColor: text().notNull().default('dorado'),
     version: integer().notNull().default(1),
     updatedBy: uuid().references(() => users.id),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

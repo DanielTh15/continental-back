@@ -171,7 +171,7 @@ describe('aislamiento: un restaurante nunca ve ni toca los datos de otro (todas 
         .select()
         .from(tenantThemes)
         .where(eq(tenantThemes.tenantId, a.tenantId));
-      expect(themeA).toMatchObject({ preset: 'indigo', version: 1 });
+      expect(themeA).toMatchObject({ preset: 'continental', version: 1 });
       const [mesero] = await db
         .select({
           mustChange: users.mustChangePassword,

@@ -75,8 +75,8 @@ export const sessionResponseSchema = obj({
 }).meta({ id: 'SessionResponse' });
 
 export const cartaThemeViewSchema = obj({
-  fondo: z.enum(['clara', 'gris', 'vainilla', 'oscura']),
-  /** tomate, naranja, verde, azul o un color propio #rrggbb. */
+  fondo: z.enum(['negra', 'clara', 'gris', 'vainilla', 'oscura']),
+  /** dorado, tomate, naranja, verde, azul o un color propio #rrggbb. */
   color: z.string(),
   version: z.number().int(),
   /** Código de la carta pública (/c/<código>); null si el restaurante aún no tiene. */
@@ -336,7 +336,7 @@ export const publicCartaSchema = obj({
   }),
   /** Apariencia elegida en Administración → Apariencia: fondo y color (id o #rrggbb). */
   theme: obj({
-    fondo: z.enum(['clara', 'gris', 'vainilla', 'oscura']),
+    fondo: z.enum(['negra', 'clara', 'gris', 'vainilla', 'oscura']),
     color: z.string(),
   }),
   /** Destacados para el carrusel de la portada, en su orden (solo los disponibles). */

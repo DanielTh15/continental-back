@@ -157,6 +157,7 @@
           },
           "fondo": {
             "enum": [
+              "negra",
               "clara",
               "gris",
               "vainilla",
@@ -816,6 +817,7 @@
               },
               "fondo": {
                 "enum": [
+                  "negra",
                   "clara",
                   "gris",
                   "vainilla",
@@ -3772,6 +3774,7 @@
                   },
                   "preset": {
                     "enum": [
+                      "continental",
                       "indigo",
                       "brasa",
                       "bosque",
@@ -3842,6 +3845,7 @@
                   },
                   "fondo": {
                     "enum": [
+                      "negra",
                       "clara",
                       "gris",
                       "vainilla",

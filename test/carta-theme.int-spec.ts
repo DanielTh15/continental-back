@@ -108,14 +108,14 @@ describe('apariencia de la carta del cliente', () => {
   });
   afterAll(() => app.close());
 
-  it('empieza en clara + tomate y trae el código para "Ver la carta"', async () => {
+  it('empieza en negra + dorado y trae el código para "Ver la carta"', async () => {
     const res = await http()
       .get('/api/theme/carta')
       .set(bearer(admin))
       .expect(200);
     expect(res.body).toMatchObject({
-      fondo: 'clara',
-      color: 'tomate',
+      fondo: 'negra',
+      color: 'dorado',
       publicCode: code,
     });
   });
@@ -138,12 +138,12 @@ describe('apariencia de la carta del cliente', () => {
 
     const audit = await auditActions(t.tenantId, 'CARTA_APARIENCIA_CAMBIADA');
     expect(audit.at(-1)).toEqual({
-      before: { fondo: 'clara', color: 'tomate' },
+      before: { fondo: 'negra', color: 'dorado' },
       after: { fondo: 'oscura', color: 'verde' },
     });
     // El tema del personal no cambia.
     const staff = await http().get('/api/theme').set(bearer(admin)).expect(200);
-    expect(staff.body).toMatchObject({ preset: 'indigo' });
+    expect(staff.body).toMatchObject({ preset: 'continental' });
   });
 
   it('acepta un color propio con contraste AA (en minúsculas) y rechaza uno que no se lee', async () => {

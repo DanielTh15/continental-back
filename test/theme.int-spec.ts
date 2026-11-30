@@ -39,7 +39,7 @@ describe('apariencia del restaurante', () => {
     });
     const ajeno = await login(app, other.mesero);
     expect(ajeno.body.session).toMatchObject({
-      theme: { preset: 'indigo', defaultMode: 'system' },
+      theme: { preset: 'continental', defaultMode: 'dark' },
     });
   });
 
