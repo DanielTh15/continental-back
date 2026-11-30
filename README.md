@@ -64,19 +64,13 @@ Clave: la de `SEED_PASSWORD` en `.env` (por defecto `Demo1234!`).
 
 ## Contrato (OpenAPI) y tipos de la web
 
-Cada ruta declara lo que devuelve con  (); los esquemas zod están en  y de ellos salen también los tipos de los servicios (). Con eso:
+Cada ruta declara lo que devuelve con `@Responde(esquema)` (`src/core/api/responde.ts`); los esquemas zod están en `src/core/api/contract.ts` y de ellos salen también los tipos de los servicios (`z.infer`). Con eso:
 
--  escribe **** (versionado). Unknown command: "test"
+- `npm run openapi` escribe **`openapi.json`** (versionado). `npm test` falla si la API cambió y no se regeneró, o si una ruta no declara su respuesta.
+- Fuera de producción, cada respuesta se valida contra su esquema: una clave de más o un tipo distinto es un `500 RESPUESTA_FUERA_DE_CONTRATO` que dice qué no coincide (las pruebas de integración lo recorren todo).
+- En `pos-web`, `npm run api:tipos` genera los tipos desde este `openapi.json`, y su build falla si están desactualizados.
 
-
-Did you mean this?
-  npm test # Test a package
-To see a list of supported npm commands, run:
-  npm help falla si la API cambió y no se regeneró, o si una ruta no declara su respuesta.
-- Fuera de producción, cada respuesta se valida contra su esquema: una clave de más o un tipo distinto es un  que dice qué no coincide (las pruebas de integración lo recorren todo).
-- En ,  genera los tipos desde este , y su build falla si están desactualizados.
-
-Al cambiar una respuesta: ajusta su esquema en  →  aquí →  en .
+Al cambiar una respuesta: ajusta su esquema en `contract.ts` → `npm run openapi` aquí → `npm run api:tipos` en `pos-web`.
 
 ## Rutas (Fases 1 y 2, y la carta pública)
 
