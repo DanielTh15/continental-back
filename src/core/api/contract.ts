@@ -232,6 +232,8 @@ export const floorTableSchema = obj({
   seats: z.number().int(),
   sort: z.number().int(),
   isActive: z.boolean(),
+  /** Código del QR de la mesa: /c/<restaurante>?mesa=<qrToken>. */
+  qrToken: z.string(),
 }).meta({ id: 'FloorTable' });
 
 const zoneFields = {
@@ -351,6 +353,58 @@ export const publicCartaSchema = obj({
   ),
   modifierGroups: z.array(sellModifierGroup.meta({ id: 'CartaModifierGroup' })),
 }).meta({ id: 'PublicCarta' });
+
+// ---- Pedidos desde la carta (QR) ------------------------------------------------------------
+
+/** Lo que ve el cliente de su pedido: espera al mesero, aprobado (en cocina), rechazado o vencido. */
+export const qrRequestPublicSchema = obj({
+  id,
+  status: z.enum(['PENDIENTE', 'APROBADO', 'RECHAZADO', 'VENCIDO']),
+  table: z.string().nullable(),
+  totalCop: z.number().int(),
+  orderNumber: z.number().int().nullable(),
+  rejectReason: z.string().nullable(),
+  createdAt: z.string(),
+  expiresAt: z.string(),
+}).meta({ id: 'QrRequestPublic' });
+
+/** Mesa de un QR (la carta muestra «Mesa 4» y sabe si se puede pedir). */
+export const qrTableSchema = obj({
+  label: z.string(),
+  ordering: z.boolean(),
+}).meta({ id: 'QrTable' });
+
+const qrRequestLineSchema = obj({
+  productName: z.string(),
+  variantName: z.string(),
+  qty: z.number().int(),
+  modifiers: z.array(z.string()),
+  notes: z.string().nullable(),
+  lineTotalCop: z.number().int(),
+}).meta({ id: 'QrRequestLine' });
+
+/** Solicitudes por atender, para el mesero (las vencidas no salen). */
+export const qrRequestsSchema = obj({
+  requests: z.array(
+    obj({
+      id,
+      table: obj({ id, label: z.string() }).nullable(),
+      /** Pedido abierto de la mesa: al aprobar, los platos se agregan a ese pedido. */
+      openOrderNumber: z.number().int().nullable(),
+      customerName: z.string().nullable(),
+      totalCop: z.number().int(),
+      createdAt: z.string(),
+      expiresAt: z.string(),
+      lines: z.array(qrRequestLineSchema),
+    }).meta({ id: 'QrRequest' }),
+  ),
+}).meta({ id: 'QrRequests' });
+
+export const qrSettingsViewSchema = obj({
+  enabled: z.boolean(),
+  ttlMin: z.number().int(),
+  maxPending: z.number().int(),
+}).meta({ id: 'QrSettings' });
 
 // ---- Salud -------------------------------------------------------------------------------------
 

@@ -1,0 +1,414 @@
+import { Injectable } from '@nestjs/common';
+import { AuthenticationContext } from '@nestjs/authentication';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
+import type { z } from 'zod';
+import type {
+  qrRequestPublicSchema,
+  qrRequestsSchema,
+  qrSettingsViewSchema,
+  qrTableSchema,
+} from '../../core/api/contract';
+import { tenantScopeOf } from '../../core/auth/principal';
+import type { Database } from '../../core/db/database';
+import {
+  diningTables,
+  orders,
+  orderTables,
+  qrRequests,
+  tenantSettings,
+} from '../../core/db/schema';
+import { inTenant, type Tx } from '../../core/db/tx';
+import { BusinessError } from '../../core/errors/business-error';
+import { newId } from '../../core/ids';
+import type { LineInput } from '../orders/orders.schemas';
+import { type OrderView, OrdersService } from '../orders/orders.service';
+import { PublicMenuService } from '../public-menu/public-menu';
+import type {
+  QrOrderInput,
+  QrSettings,
+  RejectInput,
+} from './qr-orders.schemas';
+
+export type QrRequestPublic = z.infer<typeof qrRequestPublicSchema>;
+export type QrRequests = z.infer<typeof qrRequestsSchema>;
+export type QrSettingsView = z.infer<typeof qrSettingsViewSchema>;
+export type QrTable = z.infer<typeof qrTableSchema>;
+
+/** Lo que se guarda de cada plato: lo pedido (para cobrarlo al aprobar) y lo que se muestra. */
+interface StoredLine extends LineInput {
+  productName: string;
+  variantName: string;
+  modifierNames: string[];
+  lineTotalCop: number;
+}
+
+const notFound = () =>
+  new BusinessError(
+    'NO_ENCONTRADO',
+    'No encontramos ese pedido de la carta.',
+    404,
+  );
+
+/**
+ * Pedidos que hace el cliente desde la carta (QR), sin iniciar sesión. Quedan «por aprobar»: el
+ * mesero los revisa y, al aprobarlos, pasan a cocina como un pedido normal (con los precios de la
+ * carta en ese momento). Si nadie los atiende en `qrTtlMin` minutos, vencen.
+ */
+@Injectable()
+export class QrOrdersService {
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly auth: AuthenticationContext,
+    private readonly orders: OrdersService,
+    private readonly carta: PublicMenuService,
+  ) {}
+
+  // ---- Cliente (público) ----------------------------------------------------------------------
+
+  async table(code: string, token: string): Promise<QrTable> {
+    const tenantId = await this.carta.tenantOf(code);
+    return inTenant(this.db, { tenantId }, async (tx) => {
+      const t = await this.tableByToken(tx, token);
+      const s = await this.settings(tx, tenantId);
+      return { label: t.label, ordering: s.enabled };
+    });
+  }
+
+  async submit(code: string, body: QrOrderInput): Promise<QrRequestPublic> {
+    const tenantId = await this.carta.tenantOf(code);
+    return inTenant(this.db, { tenantId }, async (tx) => {
+      const s = await this.settings(tx, tenantId);
+      if (!s.enabled)
+        throw new BusinessError(
+          'PEDIDOS_QR_APAGADOS',
+          'Este restaurante aún no recibe pedidos desde la carta. Pídele al mesero.',
+          403,
+        );
+      // En fila con los envíos del restaurante: la clave y el límite de pendientes sin carreras.
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${tenantId}, 42))`,
+      );
+      const [seen] = await tx
+        .select({ id: qrRequests.id })
+        .from(qrRequests)
+        .where(eq(qrRequests.clientKey, body.key));
+      if (seen) return this.publicView(tx, seen.id);
+
+      const table = body.mesa ? await this.tableByToken(tx, body.mesa) : null;
+      if (!table && !body.customerName)
+        throw new BusinessError(
+          'NOMBRE_REQUERIDO',
+          'Escribe tu nombre para llamarte cuando el pedido esté listo.',
+          422,
+        );
+      const [{ pending }] = (await tx
+        .select({ pending: sql<number>`count(*)`.mapWith(Number) })
+        .from(qrRequests)
+        .where(
+          and(
+            eq(qrRequests.status, 'PENDIENTE'),
+            gt(qrRequests.expiresAt, sql`now()`),
+          ),
+        )) as [{ pending: number }];
+      if (pending >= s.maxPending)
+        throw new BusinessError(
+          'DEMASIADOS_PEDIDOS',
+          'El restaurante tiene muchos pedidos por atender en este momento. Espera un momento o pídele al mesero.',
+          429,
+        );
+
+      const priced = await this.orders.price(tx, body.lines);
+      const lines: StoredLine[] = priced.map((p) => ({
+        variantId: p.input.variantId,
+        qty: p.input.qty,
+        modifierIds: p.input.modifierIds,
+        notes: p.input.notes ?? null,
+        productName: p.productName,
+        variantName: p.variantName,
+        modifierNames: p.mods.map((m) =>
+          m.qty > 1 ? `${m.qty}× ${m.name}` : m.name,
+        ),
+        lineTotalCop: p.lineTotalCop,
+      }));
+      const id = newId();
+      await tx.insert(qrRequests).values({
+        id,
+        tenantId,
+        tableId: table?.id ?? null,
+        customerName: body.customerName ?? null,
+        lines,
+        totalCop: lines.reduce((sum, l) => sum + l.lineTotalCop, 0),
+        clientKey: body.key,
+        expiresAt: sql`now() + make_interval(mins => ${s.ttlMin})`,
+      });
+      return this.publicView(tx, id);
+    });
+  }
+
+  /** El cliente consulta su pedido con el id que recibió (un uuid: no se adivina). */
+  async status(code: string, id: string): Promise<QrRequestPublic> {
+    const tenantId = await this.carta.tenantOf(code);
+    return inTenant(this.db, { tenantId }, (tx) => this.publicView(tx, id));
+  }
+
+  // ---- Mesero ---------------------------------------------------------------------------------
+
+  async pending(): Promise<QrRequests> {
+    return this.run(async (tx) => {
+      const rows = await tx
+        .select({
+          id: qrRequests.id,
+          tableId: qrRequests.tableId,
+          tableLabel: diningTables.label,
+          customerName: qrRequests.customerName,
+          totalCop: qrRequests.totalCop,
+          lines: qrRequests.lines,
+          createdAt: qrRequests.createdAt,
+          expiresAt: qrRequests.expiresAt,
+        })
+        .from(qrRequests)
+        .leftJoin(diningTables, eq(diningTables.id, qrRequests.tableId))
+        .where(
+          and(
+            eq(qrRequests.status, 'PENDIENTE'),
+            gt(qrRequests.expiresAt, sql`now()`),
+          ),
+        )
+        .orderBy(asc(qrRequests.createdAt));
+      const tableIds = rows.flatMap((r) => (r.tableId ? [r.tableId] : []));
+      const open = tableIds.length
+        ? await tx
+            .select({ tableId: orderTables.tableId, number: orders.number })
+            .from(orderTables)
+            .innerJoin(orders, eq(orders.id, orderTables.orderId))
+            .where(
+              and(
+                inArray(orderTables.tableId, tableIds),
+                eq(orderTables.isOpen, true),
+              ),
+            )
+        : [];
+      const openBy = new Map(open.map((o) => [o.tableId, o.number]));
+      return {
+        requests: rows.map((r) => ({
+          id: r.id,
+          table: r.tableId
+            ? { id: r.tableId, label: r.tableLabel ?? '' }
+            : null,
+          openOrderNumber: r.tableId ? (openBy.get(r.tableId) ?? null) : null,
+          customerName: r.customerName,
+          totalCop: r.totalCop,
+          createdAt: r.createdAt.toISOString(),
+          expiresAt: r.expiresAt.toISOString(),
+          lines: (r.lines as StoredLine[]).map((l) => ({
+            productName: l.productName,
+            variantName: l.variantName,
+            qty: l.qty,
+            modifiers: l.modifierNames,
+            notes: l.notes ?? null,
+            lineTotalCop: l.lineTotalCop,
+          })),
+        })),
+      };
+    });
+  }
+
+  /**
+   * Aprobar: la solicitud se vuelve un pedido (o un envío más del pedido abierto de la mesa). El id
+   * de la solicitud es la clave de idempotencia: aprobar dos veces, o dos meseros a la vez, da el
+   * mismo pedido.
+   */
+  async approve(id: string): Promise<OrderView> {
+    const req = await this.run(async (tx) => {
+      const [r] = await tx
+        .select({
+          status: qrRequests.status,
+          expired: sql<boolean>`${qrRequests.expiresAt} <= now()`,
+          tableId: qrRequests.tableId,
+          customerName: qrRequests.customerName,
+          lines: qrRequests.lines,
+          orderId: qrRequests.orderId,
+        })
+        .from(qrRequests)
+        .where(eq(qrRequests.id, id));
+      if (!r) throw notFound();
+      if (r.status === 'RECHAZADO')
+        throw new BusinessError(
+          'SOLICITUD_CERRADA',
+          'Ese pedido ya fue rechazado.',
+          409,
+        );
+      if (r.status === 'PENDIENTE' && r.expired)
+        throw new BusinessError(
+          'SOLICITUD_VENCIDA',
+          'Ese pedido venció. Pregúntale al cliente si aún lo quiere y tómalo tú.',
+          409,
+        );
+      return r;
+    });
+    const lines = (req.lines as StoredLine[]).map(
+      ({ variantId, qty, modifierIds, notes }) => ({
+        variantId,
+        qty,
+        modifierIds,
+        notes,
+      }),
+    );
+    let order: OrderView;
+    if (req.tableId) {
+      try {
+        order = await this.orders.create(id, {
+          type: 'MESA',
+          tableId: req.tableId,
+          lines,
+        });
+      } catch (e) {
+        const openId =
+          e instanceof BusinessError && e.code === 'MESA_OCUPADA'
+            ? (e.details?.orderId as string | undefined)
+            : undefined;
+        if (!openId) throw e;
+        order = await this.orders.addLines(openId, id, { lines });
+      }
+    } else {
+      order = await this.orders.create(id, {
+        type: 'LLEVAR',
+        customerName: req.customerName ?? undefined,
+        lines,
+      });
+    }
+    await this.run((tx, userId) =>
+      tx
+        .update(qrRequests)
+        .set({
+          status: 'APROBADO',
+          orderId: order.id,
+          decidedBy: userId,
+          decidedAt: sql`now()`,
+        })
+        .where(and(eq(qrRequests.id, id), eq(qrRequests.status, 'PENDIENTE'))),
+    );
+    return order;
+  }
+
+  async reject(id: string, body: RejectInput): Promise<{ updated: number }> {
+    return this.run(async (tx, userId) => {
+      const [r] = await tx
+        .update(qrRequests)
+        .set({
+          status: 'RECHAZADO',
+          rejectReason: body.reason,
+          decidedBy: userId,
+          decidedAt: sql`now()`,
+        })
+        .where(and(eq(qrRequests.id, id), eq(qrRequests.status, 'PENDIENTE')))
+        .returning({ id: qrRequests.id });
+      if (!r) {
+        const [exists] = await tx
+          .select({ status: qrRequests.status })
+          .from(qrRequests)
+          .where(eq(qrRequests.id, id));
+        if (!exists) throw notFound();
+        throw new BusinessError(
+          'SOLICITUD_CERRADA',
+          'Ese pedido ya fue atendido.',
+          409,
+        );
+      }
+      return { updated: 1 };
+    });
+  }
+
+  // ---- Administración -------------------------------------------------------------------------
+
+  getSettings(): Promise<QrSettingsView> {
+    return this.run((tx, _u, tenantId) => this.settings(tx, tenantId));
+  }
+
+  saveSettings(body: QrSettings): Promise<QrSettingsView> {
+    return this.run(async (tx, _u, tenantId) => {
+      await tx
+        .update(tenantSettings)
+        .set({
+          qrEnabled: body.enabled,
+          qrTtlMin: body.ttlMin,
+          qrMaxPending: body.maxPending,
+        })
+        .where(eq(tenantSettings.tenantId, tenantId));
+      return this.settings(tx, tenantId);
+    });
+  }
+
+  // ---- Interno ----------------------------------------------------------------------------------
+
+  private run<T>(
+    fn: (tx: Tx, userId: string, tenantId: string) => Promise<T>,
+  ): Promise<T> {
+    const user = this.auth.requireUser();
+    const scope = tenantScopeOf(user);
+    return inTenant(this.db, scope, (tx) => fn(tx, user.id, scope.tenantId));
+  }
+
+  private async settings(tx: Tx, tenantId: string): Promise<QrSettingsView> {
+    const [s] = await tx
+      .select({
+        enabled: tenantSettings.qrEnabled,
+        ttlMin: tenantSettings.qrTtlMin,
+        maxPending: tenantSettings.qrMaxPending,
+      })
+      .from(tenantSettings)
+      .where(eq(tenantSettings.tenantId, tenantId));
+    return s ?? { enabled: false, ttlMin: 20, maxPending: 15 };
+  }
+
+  private async tableByToken(tx: Tx, token: string) {
+    const [t] = await tx
+      .select({ id: diningTables.id, label: diningTables.label })
+      .from(diningTables)
+      .where(
+        and(eq(diningTables.qrToken, token), eq(diningTables.isActive, true)),
+      );
+    if (!t)
+      throw new BusinessError(
+        'MESA_NO_ENCONTRADA',
+        'No reconocemos el código de esta mesa. Pídele al mesero un código nuevo.',
+        404,
+      );
+    return t;
+  }
+
+  private async publicView(tx: Tx, id: string): Promise<QrRequestPublic> {
+    const [r] = await tx
+      .select({
+        id: qrRequests.id,
+        status: qrRequests.status,
+        expired: sql<boolean>`${qrRequests.expiresAt} <= now()`,
+        table: diningTables.label,
+        totalCop: qrRequests.totalCop,
+        orderNumber: orders.number,
+        rejectReason: qrRequests.rejectReason,
+        createdAt: qrRequests.createdAt,
+        expiresAt: qrRequests.expiresAt,
+      })
+      .from(qrRequests)
+      .leftJoin(diningTables, eq(diningTables.id, qrRequests.tableId))
+      .leftJoin(orders, eq(orders.id, qrRequests.orderId))
+      .where(eq(qrRequests.id, id));
+    if (!r) throw notFound();
+    const status =
+      r.status === 'PENDIENTE' && r.expired
+        ? 'VENCIDO'
+        : (r.status as QrRequestPublic['status']);
+    return {
+      id: r.id,
+      status,
+      table: r.table,
+      totalCop: r.totalCop,
+      orderNumber: r.orderNumber,
+      rejectReason: r.rejectReason,
+      createdAt: r.createdAt.toISOString(),
+      expiresAt: r.expiresAt.toISOString(),
+    };
+  }
+}

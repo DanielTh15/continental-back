@@ -1,0 +1,656 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "965c4a0f-8a0a-4fa0-9f6d-c2228d35adfd",
+  "prevIds": [
+    "1d4704a5-0e1a-498a-83af-f8df75d48960"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "qr_requests"
+      ],
+      "writes": [
+        "s|tbl|pos.qr_requests",
+        "n|tbl|pos.qr_requests",
+        "e|tbl|pos.qr_requests",
+        "n|rel|pos.qr_requests",
+        "n|type|pos.qr_requests",
+        "n|rel|pos.qr_requests_pkey",
+        "n|rel|pos.qr_requests_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "dining_tables",
+        "qr_token"
+      ],
+      "writes": [
+        "s|col|pos.dining_tables.qr_token",
+        "n|col|pos.dining_tables.qr_token",
+        "e|col|pos.dining_tables.qr_token"
+      ],
+      "reads": [
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "dining_tables",
+        "dining_tables_qr_token_uq"
+      ],
+      "writes": [
+        "s|idx|pos.dining_tables_qr_token_uq",
+        "n|idx|pos.dining_tables_qr_token_uq",
+        "e|idx|pos.dining_tables_qr_token_uq",
+        "n|rel|pos.dining_tables_qr_token_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos",
+        "n|col|pos.dining_tables.tenant_id",
+        "n|col|pos.dining_tables.qr_token"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "qr_requests",
+        "qr_requests_client_key_uq"
+      ],
+      "writes": [
+        "s|idx|pos.qr_requests_client_key_uq",
+        "n|idx|pos.qr_requests_client_key_uq",
+        "e|idx|pos.qr_requests_client_key_uq",
+        "n|rel|pos.qr_requests_client_key_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos",
+        "n|col|pos.qr_requests.tenant_id",
+        "n|col|pos.qr_requests.client_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "qr_requests",
+        "qr_requests_pending_idx"
+      ],
+      "writes": [
+        "s|idx|pos.qr_requests_pending_idx",
+        "n|idx|pos.qr_requests_pending_idx",
+        "e|idx|pos.qr_requests_pending_idx",
+        "n|rel|pos.qr_requests_pending_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos",
+        "n|col|pos.qr_requests.tenant_id",
+        "n|col|pos.qr_requests.status",
+        "n|col|pos.qr_requests.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "qr_requests"
+      ],
+      "writes": [
+        "s|fk|pos.qr_requests.qr_requests_tenant_id_tenants_id_fkey",
+        "n|fk|pos.qr_requests.qr_requests_tenant_id_tenants_id_fkey",
+        "e|fk|pos.qr_requests.qr_requests_tenant_id_tenants_id_fkey",
+        "n|con|pos.qr_requests.qr_requests_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.qr_requests.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "qr_requests"
+      ],
+      "writes": [
+        "s|fk|pos.qr_requests.qr_requests_table_id_fk",
+        "n|fk|pos.qr_requests.qr_requests_table_id_fk",
+        "e|fk|pos.qr_requests.qr_requests_table_id_fk",
+        "n|con|pos.qr_requests.qr_requests_table_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos",
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos",
+        "n|col|pos.qr_requests.table_id",
+        "n|col|pos.qr_requests.tenant_id",
+        "n|col|pos.dining_tables.id",
+        "n|col|pos.dining_tables.tenant_id",
+        "e|uniqueness|pos.dining_tables.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "qr_requests"
+      ],
+      "writes": [
+        "s|fk|pos.qr_requests.qr_requests_order_id_fk",
+        "n|fk|pos.qr_requests.qr_requests_order_id_fk",
+        "e|fk|pos.qr_requests.qr_requests_order_id_fk",
+        "n|con|pos.qr_requests.qr_requests_order_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos",
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.qr_requests.order_id",
+        "n|col|pos.qr_requests.tenant_id",
+        "n|col|pos.orders.id",
+        "n|col|pos.orders.tenant_id",
+        "e|uniqueness|pos.orders.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "qr_requests",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "dining_tables",
+        "name": "qr_token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "substr(md5(random()::text || clock_timestamp()::text), 1, 12)",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "table_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "customer_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "lines",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "total_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'PENDIENTE'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "client_key",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "decided_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "decided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "order_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "reject_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "dining_tables",
+        "name": "dining_tables_qr_token_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "qr_token",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_client_key_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "client_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_pending_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_table_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "table_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "dining_tables",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_order_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "order_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "orders",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_id_tenant",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "tenant_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_status",
+        "value": "status in ('PENDIENTE', 'APROBADO', 'RECHAZADO')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_total",
+        "value": "\"total_cop\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_customer_len",
+        "value": "char_length(\"customer_name\") <= 80",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

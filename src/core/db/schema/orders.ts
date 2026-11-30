@@ -243,6 +243,62 @@ export const orderRequests = pos.table(
   ],
 );
 
+export const QR_REQUEST_STATUSES = [
+  'PENDIENTE',
+  'APROBADO',
+  'RECHAZADO',
+] as const;
+
+/**
+ * Pedido que hace el cliente desde la carta (QR), sin sesión. No va a cocina hasta que un mesero lo
+ * aprueba: entonces se vuelve un pedido (o un envío más del pedido abierto de la mesa). Vence a los
+ * `qrTtlMin` minutos si nadie lo atiende.
+ */
+export const qrRequests = pos.table(
+  'qr_requests',
+  {
+    id: id(),
+    tenantId: tenantRef().references(() => tenants.id),
+    /** Mesa del QR; sin mesa es para llevar (carta general). */
+    tableId: uuid(),
+    customerName: text(),
+    /** Los platos tal como los pidió (sin precios); al aprobar se cobran con la carta vigente. */
+    lines: jsonb().notNull(),
+    /** Total estimado al pedir, para que el mesero lo vea. */
+    totalCop: cop().notNull(),
+    status: text().notNull().default('PENDIENTE'),
+    /** Clave que manda el celular: reintentar el envío no duplica la solicitud. */
+    clientKey: uuid().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    decidedBy: uuid(),
+    decidedAt: timestamp({ withTimezone: true }),
+    orderId: uuid(),
+    rejectReason: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique('qr_requests_id_tenant').on(t.id, t.tenantId),
+    uniqueIndex('qr_requests_client_key_uq').on(t.tenantId, t.clientKey),
+    index('qr_requests_pending_idx').on(t.tenantId, t.status, t.expiresAt),
+    foreignKey({
+      name: 'qr_requests_table_id_fk',
+      columns: [t.tableId, t.tenantId],
+      foreignColumns: [diningTables.id, diningTables.tenantId],
+    }),
+    foreignKey({
+      name: 'qr_requests_order_id_fk',
+      columns: [t.orderId, t.tenantId],
+      foreignColumns: [orders.id, orders.tenantId],
+    }),
+    check('qr_requests_status', inList('status', QR_REQUEST_STATUSES)),
+    check('qr_requests_total', sql`${t.totalCop} >= 0`),
+    check(
+      'qr_requests_customer_len',
+      sql`char_length(${t.customerName}) <= 80`,
+    ),
+  ],
+);
+
 /** Historia del pedido (inmutable): creado, agregado, anulado, cuenta pedida, salió... */
 export const orderEvents = pos.table(
   'order_events',

@@ -50,7 +50,7 @@ const notFound = () =>
 
 const natural = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
 
-interface PricedLine {
+export interface PricedLine {
   id: string;
   input: LineInput;
   stationId: string | null;
@@ -561,7 +561,7 @@ export class OrdersService {
   }
 
   /** Precios desde la carta vigente; valida agotados y adicionales (mínimo y máximo por grupo). */
-  private async price(tx: Tx, input: LineInput[]): Promise<PricedLine[]> {
+  async price(tx: Tx, input: LineInput[]): Promise<PricedLine[]> {
     const variantIds = [...new Set(input.map((l) => l.variantId))];
     const variants = await tx
       .select({

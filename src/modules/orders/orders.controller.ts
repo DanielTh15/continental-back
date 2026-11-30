@@ -153,5 +153,6 @@ export class KitchenController {
 @Module({
   controllers: [OrdersController, KitchenController],
   providers: [OrdersService],
+  exports: [OrdersService],
 })
 export class OrdersModule {}

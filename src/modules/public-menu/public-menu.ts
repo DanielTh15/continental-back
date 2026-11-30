@@ -65,7 +65,7 @@ export class PublicMenuService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   /** Restaurante activo con ese código, o 404 (también si está desactivado: no se distingue). */
-  private async tenantOf(code: string): Promise<string> {
+  async tenantOf(code: string): Promise<string> {
     const parsed = publicCodeSchema.safeParse(code);
     if (!parsed.success) throw notFound();
     const rows = await this.db.execute<{ id: string | null }>(
@@ -322,5 +322,6 @@ export class PublicMenuController {
 @Module({
   controllers: [PublicMenuController],
   providers: [PublicMenuService],
+  exports: [PublicMenuService],
 })
 export class PublicMenuModule {}

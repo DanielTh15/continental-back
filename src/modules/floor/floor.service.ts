@@ -87,6 +87,7 @@ export class FloorService {
           seats: diningTables.seats,
           sort: diningTables.sort,
           isActive: diningTables.isActive,
+          qrToken: diningTables.qrToken,
         })
         .from(diningTables)
         .where(eq(diningTables.tenantId, tenantId));
@@ -298,4 +299,5 @@ const pickTable = (r: typeof diningTables.$inferSelect): TableView => ({
   seats: r.seats,
   sort: r.sort,
   isActive: r.isActive,
+  qrToken: r.qrToken,
 });
