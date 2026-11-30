@@ -1,0 +1,1409 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f59486ae-afa1-43ae-bb7c-0e09bbc77c07",
+  "prevIds": [
+    "965c4a0f-8a0a-4fa0-9f6d-c2228d35adfd"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "customer_sessions"
+      ],
+      "writes": [
+        "s|tbl|pos.customer_sessions",
+        "n|tbl|pos.customer_sessions",
+        "e|tbl|pos.customer_sessions",
+        "n|rel|pos.customer_sessions",
+        "n|type|pos.customer_sessions",
+        "n|rel|pos.customer_sessions_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "customers"
+      ],
+      "writes": [
+        "s|tbl|pos.customers",
+        "n|tbl|pos.customers",
+        "e|tbl|pos.customers",
+        "n|rel|pos.customers",
+        "n|type|pos.customers",
+        "n|rel|pos.customers_pkey",
+        "n|rel|pos.customers_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "loyalty_codes"
+      ],
+      "writes": [
+        "s|tbl|pos.loyalty_codes",
+        "n|tbl|pos.loyalty_codes",
+        "e|tbl|pos.loyalty_codes",
+        "n|rel|pos.loyalty_codes",
+        "n|type|pos.loyalty_codes",
+        "n|rel|pos.loyalty_codes_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "loyalty_entries"
+      ],
+      "writes": [
+        "s|tbl|pos.loyalty_entries",
+        "n|tbl|pos.loyalty_entries",
+        "e|tbl|pos.loyalty_entries",
+        "n|rel|pos.loyalty_entries",
+        "n|type|pos.loyalty_entries",
+        "n|rel|pos.loyalty_entries_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "loyalty_settings"
+      ],
+      "writes": [
+        "s|tbl|pos.loyalty_settings",
+        "n|tbl|pos.loyalty_settings",
+        "e|tbl|pos.loyalty_settings",
+        "n|rel|pos.loyalty_settings",
+        "n|type|pos.loyalty_settings",
+        "n|rel|pos.loyalty_settings_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "customers",
+        "customers_phone_uq"
+      ],
+      "writes": [
+        "s|idx|pos.customers_phone_uq",
+        "n|idx|pos.customers_phone_uq",
+        "e|idx|pos.customers_phone_uq",
+        "n|rel|pos.customers_phone_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.customers",
+        "n|sch|pos",
+        "n|col|pos.customers.tenant_id",
+        "n|col|pos.customers.phone"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "loyalty_entries",
+        "loyalty_entries_customer_idx"
+      ],
+      "writes": [
+        "s|idx|pos.loyalty_entries_customer_idx",
+        "n|idx|pos.loyalty_entries_customer_idx",
+        "e|idx|pos.loyalty_entries_customer_idx",
+        "n|rel|pos.loyalty_entries_customer_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.loyalty_entries",
+        "n|sch|pos",
+        "n|col|pos.loyalty_entries.customer_id",
+        "n|col|pos.loyalty_entries.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "customer_sessions"
+      ],
+      "writes": [
+        "s|fk|pos.customer_sessions.customer_sessions_tenant_id_tenants_id_fkey",
+        "n|fk|pos.customer_sessions.customer_sessions_tenant_id_tenants_id_fkey",
+        "e|fk|pos.customer_sessions.customer_sessions_tenant_id_tenants_id_fkey",
+        "n|con|pos.customer_sessions.customer_sessions_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.customer_sessions",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.customer_sessions.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "customer_sessions"
+      ],
+      "writes": [
+        "s|fk|pos.customer_sessions.customer_sessions_customer_id_fk",
+        "n|fk|pos.customer_sessions.customer_sessions_customer_id_fk",
+        "e|fk|pos.customer_sessions.customer_sessions_customer_id_fk",
+        "n|con|pos.customer_sessions.customer_sessions_customer_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.customer_sessions",
+        "n|sch|pos",
+        "n|tbl|pos.customers",
+        "n|sch|pos",
+        "n|col|pos.customer_sessions.customer_id",
+        "n|col|pos.customer_sessions.tenant_id",
+        "n|col|pos.customers.id",
+        "n|col|pos.customers.tenant_id",
+        "e|uniqueness|pos.customers.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "customers"
+      ],
+      "writes": [
+        "s|fk|pos.customers.customers_tenant_id_tenants_id_fkey",
+        "n|fk|pos.customers.customers_tenant_id_tenants_id_fkey",
+        "e|fk|pos.customers.customers_tenant_id_tenants_id_fkey",
+        "n|con|pos.customers.customers_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.customers",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.customers.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "loyalty_codes"
+      ],
+      "writes": [
+        "s|fk|pos.loyalty_codes.loyalty_codes_tenant_id_tenants_id_fkey",
+        "n|fk|pos.loyalty_codes.loyalty_codes_tenant_id_tenants_id_fkey",
+        "e|fk|pos.loyalty_codes.loyalty_codes_tenant_id_tenants_id_fkey",
+        "n|con|pos.loyalty_codes.loyalty_codes_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.loyalty_codes",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.loyalty_codes.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "loyalty_codes"
+      ],
+      "writes": [
+        "s|fk|pos.loyalty_codes.loyalty_codes_customer_id_fk",
+        "n|fk|pos.loyalty_codes.loyalty_codes_customer_id_fk",
+        "e|fk|pos.loyalty_codes.loyalty_codes_customer_id_fk",
+        "n|con|pos.loyalty_codes.loyalty_codes_customer_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.loyalty_codes",
+        "n|sch|pos",
+        "n|tbl|pos.customers",
+        "n|sch|pos",
+        "n|col|pos.loyalty_codes.customer_id",
+        "n|col|pos.loyalty_codes.tenant_id",
+        "n|col|pos.customers.id",
+        "n|col|pos.customers.tenant_id",
+        "e|uniqueness|pos.customers.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "loyalty_entries"
+      ],
+      "writes": [
+        "s|fk|pos.loyalty_entries.loyalty_entries_tenant_id_tenants_id_fkey",
+        "n|fk|pos.loyalty_entries.loyalty_entries_tenant_id_tenants_id_fkey",
+        "e|fk|pos.loyalty_entries.loyalty_entries_tenant_id_tenants_id_fkey",
+        "n|con|pos.loyalty_entries.loyalty_entries_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.loyalty_entries",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.loyalty_entries.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "loyalty_entries"
+      ],
+      "writes": [
+        "s|fk|pos.loyalty_entries.loyalty_entries_customer_id_fk",
+        "n|fk|pos.loyalty_entries.loyalty_entries_customer_id_fk",
+        "e|fk|pos.loyalty_entries.loyalty_entries_customer_id_fk",
+        "n|con|pos.loyalty_entries.loyalty_entries_customer_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.loyalty_entries",
+        "n|sch|pos",
+        "n|tbl|pos.customers",
+        "n|sch|pos",
+        "n|col|pos.loyalty_entries.customer_id",
+        "n|col|pos.loyalty_entries.tenant_id",
+        "n|col|pos.customers.id",
+        "n|col|pos.customers.tenant_id",
+        "e|uniqueness|pos.customers.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "loyalty_entries"
+      ],
+      "writes": [
+        "s|fk|pos.loyalty_entries.loyalty_entries_by_user_fk",
+        "n|fk|pos.loyalty_entries.loyalty_entries_by_user_fk",
+        "e|fk|pos.loyalty_entries.loyalty_entries_by_user_fk",
+        "n|con|pos.loyalty_entries.loyalty_entries_by_user_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.loyalty_entries",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.loyalty_entries.by_user_id",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "loyalty_settings"
+      ],
+      "writes": [
+        "s|fk|pos.loyalty_settings.loyalty_settings_tenant_id_tenants_id_fkey",
+        "n|fk|pos.loyalty_settings.loyalty_settings_tenant_id_tenants_id_fkey",
+        "e|fk|pos.loyalty_settings.loyalty_settings_tenant_id_tenants_id_fkey",
+        "n|con|pos.loyalty_settings.loyalty_settings_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.loyalty_settings",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.loyalty_settings.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "customer_sessions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "customers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "loyalty_codes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "loyalty_entries",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "loyalty_settings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customer_sessions",
+        "name": "token_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customer_sessions",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customer_sessions",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customer_sessions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customer_sessions",
+        "name": "last_seen_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "address",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "pin_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "points",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "amount_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "by_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "cop_per_point",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1000",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "point_value_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "10",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "expiry_months",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "12",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "min_redeem_points",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "100",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "customers_phone_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "phone",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "loyalty_entries_customer_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "customer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customer_sessions",
+        "name": "customer_sessions_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customer_sessions",
+        "name": "customer_sessions_customer_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "customer_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "customers",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "customers_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "loyalty_codes_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "loyalty_codes_customer_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "customer_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "customers",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "loyalty_entries_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "loyalty_entries_customer_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "customer_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "customers",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "loyalty_entries_by_user_fk",
+        "nameExplicit": true,
+        "columns": [
+          "by_user_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "loyalty_settings_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customer_sessions",
+        "name": "customer_sessions_pkey",
+        "columns": [
+          "tenant_id",
+          "token_hash"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "loyalty_codes_pkey",
+        "columns": [
+          "tenant_id",
+          "code"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "customers_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "loyalty_entries_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "loyalty_settings_pkey",
+        "columns": [
+          "tenant_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "customers_id_tenant",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "tenant_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "customers_phone",
+        "value": "\"phone\" ~ '^3[0-9]{9}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "customers_name_len",
+        "value": "char_length(btrim(\"name\")) between 2 and 80",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customers",
+        "name": "customers_address_len",
+        "value": "char_length(\"address\") <= 160",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_codes",
+        "name": "loyalty_codes_code",
+        "value": "\"code\" ~ '^[A-Z2-9]{8}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "loyalty_entries_kind",
+        "value": "\"kind\" in ('ACUMULA', 'CANJE', 'AJUSTE')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "loyalty_entries_sign",
+        "value": "(\"kind\" = 'ACUMULA' and \"points\" > 0) or (\"kind\" = 'CANJE' and \"points\" < 0) or (\"kind\" = 'AJUSTE' and \"points\" <> 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_entries",
+        "name": "loyalty_entries_note_len",
+        "value": "char_length(\"note\") <= 140",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "loyalty_settings",
+        "name": "loyalty_settings_ranges",
+        "value": "\"cop_per_point\" between 1 and 1000000 and \"point_value_cop\" between 1 and 100000\n        and \"expiry_months\" between 0 and 120 and \"min_redeem_points\" between 1 and 1000000",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

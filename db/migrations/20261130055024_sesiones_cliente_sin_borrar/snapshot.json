@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5a145a9a-d7c5-4e3c-9015-8aa0d5a5892e",
+  "prevIds": [
+    "f59486ae-afa1-43ae-bb7c-0e09bbc77c07"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "customer_sessions",
+        "revoked_at"
+      ],
+      "writes": [
+        "s|col|pos.customer_sessions.revoked_at",
+        "n|col|pos.customer_sessions.revoked_at",
+        "e|col|pos.customer_sessions.revoked_at"
+      ],
+      "reads": [
+        "n|tbl|pos.customer_sessions",
+        "n|sch|pos"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "customer_sessions",
+        "name": "revoked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

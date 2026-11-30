@@ -235,6 +235,130 @@
         ],
         "type": "object"
       },
+      "CustomerMe": {
+        "additionalProperties": false,
+        "properties": {
+          "balance": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "customer": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "phone",
+              "address"
+            ],
+            "type": "object"
+          },
+          "entries": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "amountCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "ACUMULA",
+                    "CANJE",
+                    "AJUSTE"
+                  ],
+                  "type": "string"
+                },
+                "note": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "points": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "points",
+                "amountCop",
+                "note",
+                "createdAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextExpiry": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "points": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "points",
+              "at"
+            ],
+            "type": "object"
+          },
+          "program": {
+            "$ref": "#/components/schemas/LoyaltySettings"
+          },
+          "valueCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "customer",
+          "balance",
+          "valueCop",
+          "nextExpiry",
+          "program",
+          "entries"
+        ],
+        "type": "object"
+      },
+      "CustomerSession": {
+        "additionalProperties": false,
+        "properties": {
+          "me": {
+            "$ref": "#/components/schemas/CustomerMe"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "me"
+        ],
+        "type": "object"
+      },
       "DisplayRole": {
         "enum": [
           "SUPER_ADMIN",
@@ -559,6 +683,181 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "LoyaltyCard": {
+        "additionalProperties": false,
+        "properties": {
+          "balance": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "customer": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "nullable": true,
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "phone",
+              "address"
+            ],
+            "type": "object"
+          },
+          "program": {
+            "$ref": "#/components/schemas/LoyaltySettings"
+          },
+          "valueCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "customer",
+          "balance",
+          "valueCop",
+          "program"
+        ],
+        "type": "object"
+      },
+      "LoyaltyCode": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "LoyaltyCustomers": {
+        "additionalProperties": false,
+        "properties": {
+          "customers": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "address": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "balance": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "phone",
+                "address",
+                "balance",
+                "createdAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "customers"
+        ],
+        "type": "object"
+      },
+      "LoyaltyMovement": {
+        "additionalProperties": false,
+        "properties": {
+          "amountCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "balance": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "points": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "points",
+          "amountCop",
+          "balance"
+        ],
+        "type": "object"
+      },
+      "LoyaltySettings": {
+        "additionalProperties": false,
+        "properties": {
+          "copPerPoint": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expiryMonths": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "minRedeemPoints": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "pointValueCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "copPerPoint",
+          "pointValueCop",
+          "expiryMonths",
+          "minRedeemPoints"
         ],
         "type": "object"
       },
@@ -2835,6 +3134,247 @@
         ]
       }
     },
+    "/api/loyalty/codes/{code}": {
+      "get": {
+        "operationId": "LoyaltyController_card",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyCard"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Loyalty"
+        ]
+      }
+    },
+    "/api/loyalty/customers": {
+      "get": {
+        "operationId": "LoyaltyController_customers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyCustomers"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Loyalty"
+        ]
+      }
+    },
+    "/api/loyalty/earn": {
+      "post": {
+        "operationId": "LoyaltyController_earn",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "amountCop": {
+                    "maximum": 100000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "maxLength": 140,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "amountCop"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyMovement"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Loyalty"
+        ]
+      }
+    },
+    "/api/loyalty/redeem": {
+      "post": {
+        "operationId": "LoyaltyController_redeem",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "code",
+                  "points"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyMovement"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Loyalty"
+        ]
+      }
+    },
+    "/api/loyalty/settings": {
+      "get": {
+        "operationId": "LoyaltySettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltySettings"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "LoyaltySettings"
+        ]
+      },
+      "put": {
+        "operationId": "LoyaltySettingsController_save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "copPerPoint": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "expiryMonths": {
+                    "maximum": 120,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "minRedeemPoints": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "pointValueCop": {
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "enabled",
+                  "copPerPoint",
+                  "pointValueCop",
+                  "expiryMonths",
+                  "minRedeemPoints"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltySettings"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "LoyaltySettings"
+        ]
+      }
+    },
     "/api/menu": {
       "get": {
         "operationId": "MenuController_get",
@@ -4673,6 +5213,245 @@
         },
         "tags": [
           "PublicMenu"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/clientes/ingreso": {
+      "post": {
+        "operationId": "CustomerController_login",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "phone": {
+                    "type": "string"
+                  },
+                  "pin": {
+                    "pattern": "^\\d{4}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "phone",
+                  "pin"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerSession"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Customer"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/clientes/programa": {
+      "get": {
+        "operationId": "CustomerController_program",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltySettings"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Customer"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/clientes/registro": {
+      "post": {
+        "operationId": "CustomerController_register",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "maxLength": 160,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 80,
+                    "minLength": 2,
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "pin": {
+                    "pattern": "^\\d{4}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "phone",
+                  "pin"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerSession"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Customer"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/clientes/salir": {
+      "post": {
+        "operationId": "CustomerController_logout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Updated"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Customer"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/clientes/yo": {
+      "get": {
+        "operationId": "CustomerController_me",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerMe"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Customer"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/clientes/yo/codigo": {
+      "post": {
+        "operationId": "CustomerController_newCode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyCode"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Customer"
         ]
       }
     },

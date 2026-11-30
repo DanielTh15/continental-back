@@ -26,6 +26,7 @@ import { PublicMenuModule } from './modules/public-menu/public-menu';
 import { UsersModule } from './modules/users/users.module';
 import { OrdersModule } from './modules/orders/orders.controller';
 import { QrOrdersModule } from './modules/qr-orders/qr-orders.controller';
+import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { QrOrdersModule } from './modules/qr-orders/qr-orders.controller';
     PublicMenuModule,
     OrdersModule,
     QrOrdersModule,
+    LoyaltyModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

@@ -406,6 +406,83 @@ export const qrSettingsViewSchema = obj({
   maxPending: z.number().int(),
 }).meta({ id: 'QrSettings' });
 
+// ---- Puntos Continental ---------------------------------------------------------------------
+
+export const loyaltySettingsViewSchema = obj({
+  enabled: z.boolean(),
+  copPerPoint: z.number().int(),
+  pointValueCop: z.number().int(),
+  expiryMonths: z.number().int(),
+  minRedeemPoints: z.number().int(),
+}).meta({ id: 'LoyaltySettings' });
+
+const nextExpirySchema = obj({ points: z.number().int(), at: z.string() }).nullable();
+
+/** Lo que ve el cliente en su panel. */
+export const customerMeSchema = obj({
+  customer: obj({
+    name: z.string(),
+    phone: z.string(),
+    address: z.string().nullable(),
+  }),
+  balance: z.number().int(),
+  valueCop: z.number().int(),
+  nextExpiry: nextExpirySchema,
+  program: loyaltySettingsViewSchema,
+  entries: z.array(
+    obj({
+      kind: z.enum(['ACUMULA', 'CANJE', 'AJUSTE']),
+      points: z.number().int(),
+      amountCop: z.number().int(),
+      note: z.string().nullable(),
+      createdAt: z.string(),
+    }),
+  ),
+}).meta({ id: 'CustomerMe' });
+
+export const customerSessionSchema = obj({
+  /** Va en la cabecera X-Cliente de las siguientes llamadas; se guarda en el teléfono. */
+  token: z.string(),
+  me: customerMeSchema,
+}).meta({ id: 'CustomerSession' });
+
+export const loyaltyCodeViewSchema = obj({
+  code: z.string(),
+  expiresAt: z.string(),
+}).meta({ id: 'LoyaltyCode' });
+
+/** Lo que ve la caja al leer el código del cliente. */
+export const loyaltyCardSchema = obj({
+  customer: obj({
+    id,
+    name: z.string(),
+    phone: z.string(),
+    address: z.string().nullable(),
+  }),
+  balance: z.number().int(),
+  valueCop: z.number().int(),
+  program: loyaltySettingsViewSchema,
+}).meta({ id: 'LoyaltyCard' });
+
+export const loyaltyMovementSchema = obj({
+  points: z.number().int(),
+  amountCop: z.number().int(),
+  balance: z.number().int(),
+}).meta({ id: 'LoyaltyMovement' });
+
+export const loyaltyCustomersSchema = obj({
+  customers: z.array(
+    obj({
+      id,
+      name: z.string(),
+      phone: z.string(),
+      address: z.string().nullable(),
+      balance: z.number().int(),
+      createdAt: z.string(),
+    }),
+  ),
+}).meta({ id: 'LoyaltyCustomers' });
+
 // ---- Salud -------------------------------------------------------------------------------------
 
 // ---- Pedidos (Fase 3) ---------------------------------------------------------------------------
