@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 const id = z.string().uuid('Identificador inválido');
 
-/** Un plato que pide el mesero. Sin precios: los pone el servidor con la carta vigente. */
+/**
+ * Un plato que pide el mesero. Sin precios: los pone el servidor con la carta vigente.
+ * `modifierIds` puede repetir una adición para pedir varias unidades.
+ */
 export const lineInputSchema = z.strictObject({
   variantId: id,
   qty: z
@@ -12,10 +15,14 @@ export const lineInputSchema = z.strictObject({
     .max(99, 'La cantidad máxima es 99'),
   modifierIds: z
     .array(id)
-    .max(20, 'Un plato admite hasta 20 adicionales')
-    .refine((ids) => new Set(ids).size === ids.length, {
-      message: 'Un adicional está repetido',
-    })
+    .max(20, 'Un plato admite hasta 20 adiciones')
+    // Repetir una adición pide más unidades (2× salchicha); hasta 10 de la misma.
+    .refine(
+      (ids) => ids.every((x) => ids.filter((y) => y === x).length <= 10),
+      {
+        message: 'Una adición admite hasta 10 unidades por plato',
+      },
+    )
     .default([]),
   notes: z
     .string()

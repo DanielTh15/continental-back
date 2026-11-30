@@ -191,6 +191,53 @@ describe('Fase 3 · pedidos del mesero y comandas de cocina', () => {
     expect(again.body.totalCop).toBe(11400 + 3700);
   });
 
+  it('adiciones con cantidad: repetir una adición suma unidades (2 × (3.700 + 2 × 2.000) = 15.400)', async () => {
+    const res = await http()
+      .post('/api/orders')
+      .set(bearer(mesero))
+      .set(key())
+      .send({
+        type: 'LLEVAR',
+        lines: [
+          {
+            variantId: m.variantId,
+            qty: 2,
+            modifierIds: [m.modifierId, m.modifierId],
+          },
+        ],
+      })
+      .expect(201);
+    expect(res.body.lines[0]).toMatchObject({
+      modifiersCop: 4000,
+      lineTotalCop: 15400,
+      modifiers: [{ id: m.modifierId, priceDeltaCop: 2000, qty: 2 }],
+    });
+    const board = await http()
+      .get('/api/kitchen')
+      .set(bearer(cocina))
+      .expect(200);
+    const ticket = board.body.tickets.find(
+      (x: { orderId: string }) => x.orderId === res.body.id,
+    );
+    expect(ticket.lines[0].modifiers).toEqual(['2× Queso']);
+    // Más de 10 unidades de la misma adición se rechaza.
+    await http()
+      .post('/api/orders')
+      .set(bearer(mesero))
+      .set(key())
+      .send({
+        type: 'LLEVAR',
+        lines: [
+          {
+            variantId: m.variantId,
+            qty: 1,
+            modifierIds: Array(11).fill(m.modifierId),
+          },
+        ],
+      })
+      .expect(400);
+  });
+
   it('agotado, adicional ajeno y adicionales fuera de rango se rechazan con su código', async () => {
     const { db, pool } = ownerDb();
     try {

@@ -1159,12 +1159,18 @@
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
             "type": "integer"
+          },
+          "qty": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
           }
         },
         "required": [
           "id",
           "name",
-          "priceDeltaCop"
+          "priceDeltaCop",
+          "qty"
         ],
         "type": "object"
       },

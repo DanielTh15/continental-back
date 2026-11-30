@@ -372,7 +372,9 @@ const orderTableRefSchema = obj({ id, label: z.string() }).meta({
 export const orderLineModifierSchema = obj({
   id,
   name: z.string(),
+  /** Precio por unidad. */
   priceDeltaCop: z.number().int(),
+  qty: z.number().int(),
 }).meta({ id: 'OrderLineModifier' });
 
 export const orderLineSchema = obj({

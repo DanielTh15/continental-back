@@ -204,9 +204,12 @@ export const orderLineModifiers = pos.table(
     modifierId: uuid().notNull(),
     name: text().notNull(),
     priceDeltaCop: cop().notNull(),
+    /** Unidades de la adición en cada plato (2× salchicha). El precio es por unidad. */
+    qty: integer().notNull().default(1),
   },
   (t) => [
     primaryKey({ columns: [t.lineId, t.modifierId] }),
+    check('order_line_modifiers_qty', sql`${t.qty} between 1 and 10`),
     foreignKey({
       name: 'order_line_modifiers_line_id_fk',
       columns: [t.lineId, t.tenantId],

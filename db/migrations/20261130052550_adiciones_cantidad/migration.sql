@@ -1,0 +1,2 @@
+ALTER TABLE "pos"."order_line_modifiers" ADD COLUMN "qty" integer DEFAULT 1 NOT NULL;--> statement-breakpoint
+ALTER TABLE "pos"."order_line_modifiers" ADD CONSTRAINT "order_line_modifiers_qty" CHECK ("qty" between 1 and 10);

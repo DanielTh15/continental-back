@@ -60,7 +60,7 @@ interface PricedLine {
   unitPriceCop: number;
   modifiersCop: number;
   lineTotalCop: number;
-  mods: { id: string; name: string; priceDeltaCop: number }[];
+  mods: { id: string; name: string; priceDeltaCop: number; qty: number }[];
 }
 
 /**
@@ -471,7 +471,9 @@ export class OrdersService {
           variantName: l.variantName,
           qty: l.qty,
           notes: l.notes,
-          modifiers: (mods.get(l.id) ?? []).map((m) => m.name),
+          modifiers: (mods.get(l.id) ?? []).map((m) =>
+            m.qty > 1 ? `${m.qty}× ${m.name}` : m.name,
+          ),
           status: l.status as 'PENDIENTE' | 'PREPARANDO' | 'LISTO',
         });
       }
@@ -661,10 +663,11 @@ export class OrdersService {
         unitPriceCop: v.priceCop,
         modifiersCop,
         lineTotalCop: line.qty * (v.priceCop + modifiersCop),
-        mods: mods.map((m) => ({
+        mods: [...new Set(mods)].map((m) => ({
           id: m.modifierId,
           name: m.modifierName,
           priceDeltaCop: m.priceDeltaCop,
+          qty: mods.filter((x) => x === m).length,
         })),
       };
     });
@@ -702,6 +705,7 @@ export class OrdersService {
         modifierId: m.id,
         name: m.name,
         priceDeltaCop: m.priceDeltaCop,
+        qty: m.qty,
       })),
     );
     if (mods.length) await tx.insert(orderLineModifiers).values(mods);
@@ -758,7 +762,7 @@ export class OrdersService {
   private async modsOf(tx: Tx, lineIds: string[]) {
     const out = new Map<
       string,
-      { id: string; name: string; priceDeltaCop: number }[]
+      { id: string; name: string; priceDeltaCop: number; qty: number }[]
     >();
     if (!lineIds.length) return out;
     const rows = await tx
@@ -767,12 +771,18 @@ export class OrdersService {
         id: orderLineModifiers.modifierId,
         name: orderLineModifiers.name,
         priceDeltaCop: orderLineModifiers.priceDeltaCop,
+        qty: orderLineModifiers.qty,
       })
       .from(orderLineModifiers)
       .where(inArray(orderLineModifiers.lineId, lineIds));
     for (const r of rows) {
       const list = out.get(r.lineId) ?? [];
-      list.push({ id: r.id, name: r.name, priceDeltaCop: r.priceDeltaCop });
+      list.push({
+        id: r.id,
+        name: r.name,
+        priceDeltaCop: r.priceDeltaCop,
+        qty: r.qty,
+      });
       out.set(r.lineId, list);
     }
     return out;
