@@ -24,11 +24,18 @@ import { ownerDb } from './helpers';
  * la respuesta (un costo, la estación, el tenantId...), esta prueba falla y obliga a decidirlo.
  */
 const ALLOWED_KEYS: Record<string, string[]> = {
-  '': ['version', 'restaurant', 'theme', 'categories', 'modifierGroups'],
+  '': [
+    'version',
+    'restaurant',
+    'theme',
+    'featured',
+    'categories',
+    'modifierGroups',
+  ],
   restaurant: ['code', 'name', 'logo', 'cover'],
   'restaurant.logo': ['small', 'large'],
   'restaurant.cover': ['small', 'large'],
-  theme: ['preset'],
+  theme: ['fondo', 'color'],
   'categories[]': ['id', 'name', 'color', 'products'],
   'categories[].products[]': [
     'id',
@@ -97,7 +104,8 @@ describe('carta pública (sin sesión, solo lectura)', () => {
     const res = await http().get(`/api/public/carta/${code}`).expect(200);
     expect(res.body).toMatchObject({
       restaurant: { code, name: t.name, logo: null, cover: null },
-      theme: { preset: 'aji' },
+      theme: { fondo: 'clara', color: 'tomate' },
+      featured: [],
       categories: [
         {
           id: m.categoryId,
@@ -124,7 +132,8 @@ describe('carta pública (sin sesión, solo lectura)', () => {
         },
       ],
     });
-    expect(res.headers['cache-control']).toContain('public');
+    // Se revalida siempre: un cambio de Apariencia se ve en cuanto el cliente vuelve a abrirla.
+    expect(res.headers['cache-control']).toBe('public, no-cache');
   });
 
   it('no trae ningún dato interno: solo las claves permitidas, sin estación, restaurante ni personal', async () => {

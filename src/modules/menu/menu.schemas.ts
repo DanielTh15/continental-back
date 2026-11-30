@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_FEATURED } from '../../core/db/schema';
 
 const name = (what: string, max: number) =>
   z
@@ -190,3 +191,12 @@ export const reorderSchema = z.object({
     ),
 });
 export type Reorder = z.infer<typeof reorderSchema>;
+
+// ---- Destacados en la carta pública ---------------------------------------------------------------
+export const featuredSchema = z.object({
+  productIds: z
+    .array(id)
+    .max(MAX_FEATURED, `Puedes destacar hasta ${MAX_FEATURED} platos`)
+    .refine((ids) => new Set(ids).size === ids.length, 'Hay platos repetidos'),
+});
+export type Featured = z.infer<typeof featuredSchema>;

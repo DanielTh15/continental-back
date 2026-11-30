@@ -15,7 +15,7 @@ import type { Response } from 'express';
 import { z } from 'zod';
 import type { Database } from '../../core/db/database';
 import {
-  type CartaPreset,
+  type CartaFondo,
   menuCategories,
   modifierGroups,
   modifiers,
@@ -47,7 +47,10 @@ export interface PublicCarta {
     /** Foto grande de la portada; sin ella, la carta usa la de un producto. */
     cover: ImageUrls | null;
   };
-  theme: { preset: CartaPreset };
+  /** Apariencia elegida en Administración → Apariencia: fondo y color (id o #rrggbb propio). */
+  theme: { fondo: CartaFondo; color: string };
+  /** Platos destacados para el carrusel de la portada, en su orden (hasta 5; solo los disponibles). */
+  featured: string[];
   categories: {
     id: string;
     name: string;
@@ -125,7 +128,10 @@ export class PublicMenuService {
         .from(tenants)
         .where(eq(tenants.id, t));
       const [theme] = await tx
-        .select({ preset: tenantThemes.cartaPreset })
+        .select({
+          fondo: tenantThemes.cartaFondo,
+          color: tenantThemes.cartaColor,
+        })
         .from(tenantThemes)
         .where(eq(tenantThemes.tenantId, t));
 
@@ -151,6 +157,7 @@ export class PublicMenuService {
           description: products.description,
           photoKey: products.photoKey,
           isSoldOut: products.isSoldOut,
+          featuredRank: products.featuredRank,
           sort: products.sort,
         })
         .from(products)
@@ -229,6 +236,52 @@ export class PublicMenuService {
         .filter((g) => g.modifiers.length > 0);
       const visibleGroups = new Set(groupList.map((g) => g.id));
 
+      const categories = cats
+        .sort(bySort)
+        .map((c) => ({
+          id: c.id,
+          name: c.name,
+          color: c.color,
+          products: prods
+            .filter((p) => p.categoryId === c.id)
+            .sort(bySort)
+            .map((p) => ({
+              id: p.id,
+              name: p.name,
+              description: p.description,
+              photo: imageUrls(p.photoKey),
+              isSoldOut: p.isSoldOut,
+              variants: vars
+                .filter((v) => v.productId === p.id)
+                .sort(bySort)
+                .map((v) => ({
+                  id: v.id,
+                  name: v.name,
+                  priceCop: v.priceCop,
+                })),
+              modifierGroupIds: links
+                .filter(
+                  (l) => l.productId === p.id && visibleGroups.has(l.groupId),
+                )
+                .sort(bySort)
+                .map((l) => l.groupId),
+            }))
+            // Sin un precio activo no se puede pedir: no se muestra.
+            .filter((p) => p.variants.length > 0),
+        }))
+        .filter((c) => c.products.length > 0);
+
+      // Destacados que el cliente puede pedir ahora: visibles en la carta y no agotados.
+      const available = new Set(
+        categories.flatMap((c) =>
+          c.products.filter((p) => !p.isSoldOut).map((p) => p.id),
+        ),
+      );
+      const featured = prods
+        .filter((p) => p.featuredRank !== null && available.has(p.id))
+        .sort((a, b) => (a.featuredRank ?? 0) - (b.featuredRank ?? 0))
+        .map((p) => p.id);
+
       return {
         version,
         restaurant: {
@@ -237,41 +290,12 @@ export class PublicMenuService {
           logo: imageUrls(tenant?.logoKey ?? null),
           cover: imageUrls(tenant?.coverKey ?? null),
         },
-        theme: { preset: (theme?.preset ?? 'aji') as CartaPreset },
-        categories: cats
-          .sort(bySort)
-          .map((c) => ({
-            id: c.id,
-            name: c.name,
-            color: c.color,
-            products: prods
-              .filter((p) => p.categoryId === c.id)
-              .sort(bySort)
-              .map((p) => ({
-                id: p.id,
-                name: p.name,
-                description: p.description,
-                photo: imageUrls(p.photoKey),
-                isSoldOut: p.isSoldOut,
-                variants: vars
-                  .filter((v) => v.productId === p.id)
-                  .sort(bySort)
-                  .map((v) => ({
-                    id: v.id,
-                    name: v.name,
-                    priceCop: v.priceCop,
-                  })),
-                modifierGroupIds: links
-                  .filter(
-                    (l) => l.productId === p.id && visibleGroups.has(l.groupId),
-                  )
-                  .sort(bySort)
-                  .map((l) => l.groupId),
-              }))
-              // Sin un precio activo no se puede pedir: no se muestra.
-              .filter((p) => p.variants.length > 0),
-          }))
-          .filter((c) => c.products.length > 0),
+        theme: {
+          fondo: (theme?.fondo ?? 'clara') as CartaFondo,
+          color: theme?.color ?? 'tomate',
+        },
+        featured,
+        categories,
         modifierGroups: groupList,
       };
     });
@@ -283,12 +307,11 @@ async function versionOf(tx: Tx, tenantId: string): Promise<string> {
     .select({
       catalog: tenantSettings.catalogVersion,
       theme: tenantThemes.version,
-      preset: tenantThemes.cartaPreset,
     })
     .from(tenantSettings)
     .leftJoin(tenantThemes, eq(tenantThemes.tenantId, tenantSettings.tenantId))
     .where(eq(tenantSettings.tenantId, tenantId));
-  return `c${row?.catalog ?? 0}-t${row?.theme ?? 0}-${row?.preset ?? 'aji'}`;
+  return `c${row?.catalog ?? 0}-t${row?.theme ?? 0}`;
 }
 
 const etagOf = (version: string) => `W/"${version}"`;
@@ -310,10 +333,9 @@ export class PublicMenuController {
     @Headers('if-none-match') ifNoneMatch: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ): Promise<PublicCarta | undefined> {
-    res.setHeader(
-      'Cache-Control',
-      'public, max-age=60, stale-while-revalidate=600',
-    );
+    // Se puede guardar, pero se revalida siempre (con el ETag: 304 sin cuerpo si no cambió). Así, un
+    // cambio de Apariencia o de la carta se ve en cuanto el cliente vuelve a abrirla.
+    res.setHeader('Cache-Control', 'public, no-cache');
     if (ifNoneMatch) {
       const etag = etagOf(await this.menu.version(code));
       if (ifNoneMatch === etag) {

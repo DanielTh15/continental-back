@@ -1890,10 +1890,7 @@
       "inventoryIngredient": null
     }
   ],
-  "noAddonCategories": [
-    "BEBIDAS",
-    "JUGOS NATURALES"
-  ],
+  "noAddonCategories": ["BEBIDAS", "JUGOS NATURALES"],
   "skippedAddonDrinks": [
     "gaseosa pequena",
     "gaseosa 350 mm",

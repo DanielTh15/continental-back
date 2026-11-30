@@ -23,11 +23,15 @@ export const THEME_PRESETS = [
 ] as const;
 export type ThemePreset = (typeof THEME_PRESETS)[number];
 /**
- * Temas de la carta pública que ve el cliente (colores en pos-web/src/shared/theme/carta-presets.ts).
- * Van aparte de los del personal: cambiar uno no toca las pantallas del otro.
+ * Apariencia de la carta pública que ve el cliente: un FONDO y un COLOR de botones y precios (los
+ * valores de cada uno viven en pos-web/src/shared/theme/carta-presets.ts). Va aparte del tema del
+ * personal: cambiar uno no toca las pantallas del otro. El color puede ser uno propio (#rrggbb).
  */
-export const CARTA_PRESETS = ['aji'] as const;
-export type CartaPreset = (typeof CARTA_PRESETS)[number];
+export const CARTA_FONDOS = ['clara', 'gris', 'vainilla', 'oscura'] as const;
+export type CartaFondo = (typeof CARTA_FONDOS)[number];
+export const CARTA_COLORES = ['tomate', 'naranja', 'verde', 'azul'] as const;
+export type CartaColorId = (typeof CARTA_COLORES)[number];
+export const CARTA_HEX_RE = /^#[0-9a-f]{6}$/;
 export const THEME_MODES = ['light', 'dark', 'system'] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
 
@@ -41,8 +45,10 @@ export const tenantThemes = pos.table(
     preset: text().notNull().default('indigo'),
     defaultMode: text().notNull().default('system'),
     tokens: jsonb(),
-    /** Tema de la carta pública (el cliente). El modo claro u oscuro lo decide su celular. */
-    cartaPreset: text().notNull().default('aji'),
+    /** Apariencia de la carta pública (el cliente): fondo y color de botones y precios. */
+    cartaFondo: text().notNull().default('clara'),
+    /** Uno de CARTA_COLORES o uno propio en hexadecimal (#rrggbb, minúsculas). */
+    cartaColor: text().notNull().default('tomate'),
     version: integer().notNull().default(1),
     updatedBy: uuid().references(() => users.id),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -53,9 +59,15 @@ export const tenantThemes = pos.table(
       sql.raw(`preset in (${THEME_PRESETS.map((p) => `'${p}'`).join(', ')})`),
     ),
     check(
-      'tenant_themes_carta_preset',
+      'tenant_themes_carta_fondo',
       sql.raw(
-        `carta_preset in (${CARTA_PRESETS.map((p) => `'${p}'`).join(', ')})`,
+        `carta_fondo in (${CARTA_FONDOS.map((p) => `'${p}'`).join(', ')})`,
+      ),
+    ),
+    check(
+      'tenant_themes_carta_color',
+      sql.raw(
+        `carta_color in (${CARTA_COLORES.map((p) => `'${p}'`).join(', ')}) or carta_color ~ '^#[0-9a-f]{6}$'`,
       ),
     ),
     check(

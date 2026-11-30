@@ -1,0 +1,298 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "89c868f8-1ddb-4abd-be38-c0ee457b6606",
+  "prevIds": [
+    "570973a4-e80d-493b-a62c-a936d11832f5"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_carta_preset",
+        "n|ck|pos.tenant_themes.tenant_themes_carta_preset",
+        "e|ck|pos.tenant_themes.tenant_themes_carta_preset",
+        "n|con|pos.tenant_themes.tenant_themes_carta_preset"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "e|col|pos.tenant_themes.carta_preset"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "products",
+        "featured_rank"
+      ],
+      "writes": [
+        "s|col|pos.products.featured_rank",
+        "n|col|pos.products.featured_rank",
+        "e|col|pos.products.featured_rank"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_fondo"
+      ],
+      "writes": [
+        "s|col|pos.tenant_themes.carta_fondo",
+        "n|col|pos.tenant_themes.carta_fondo",
+        "e|col|pos.tenant_themes.carta_fondo"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_color"
+      ],
+      "writes": [
+        "s|col|pos.tenant_themes.carta_color",
+        "n|col|pos.tenant_themes.carta_color",
+        "e|col|pos.tenant_themes.carta_color"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_preset"
+      ],
+      "writes": [
+        "s|col|pos.tenant_themes.carta_preset",
+        "n|col|pos.tenant_themes.carta_preset",
+        "e|col|pos.tenant_themes.carta_preset"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "products",
+        "products_featured_uq"
+      ],
+      "writes": [
+        "s|idx|pos.products_featured_uq",
+        "n|idx|pos.products_featured_uq",
+        "e|idx|pos.products_featured_uq",
+        "n|rel|pos.products_featured_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|col|pos.products.tenant_id",
+        "n|col|pos.products.featured_rank"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "products"
+      ],
+      "writes": [
+        "s|ck|pos.products.products_featured_rank",
+        "n|ck|pos.products.products_featured_rank",
+        "e|ck|pos.products.products_featured_rank",
+        "n|con|pos.products.products_featured_rank"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|col|pos.products.featured_rank"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_carta_fondo",
+        "n|ck|pos.tenant_themes.tenant_themes_carta_fondo",
+        "e|ck|pos.tenant_themes.tenant_themes_carta_fondo",
+        "n|con|pos.tenant_themes.tenant_themes_carta_fondo"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_fondo"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_carta_color",
+        "n|ck|pos.tenant_themes.tenant_themes_carta_color",
+        "e|ck|pos.tenant_themes.tenant_themes_carta_color",
+        "n|con|pos.tenant_themes.tenant_themes_carta_color"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_color"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "products",
+        "name": "featured_rank",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "carta_fondo",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'clara'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "carta_color",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'tomate'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "products",
+        "name": "products_featured_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "featured_rank",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"featured_rank\" is not null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "products",
+        "name": "products_featured_rank",
+        "value": "\"featured_rank\" between 1 and 5",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tenant_themes_carta_fondo",
+        "value": "carta_fondo in ('clara', 'gris', 'vainilla', 'oscura')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_themes",
+        "name": "tenant_themes_carta_color",
+        "value": "carta_color in ('tomate', 'naranja', 'verde', 'azul') or carta_color ~ '^#[0-9a-f]{6}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"carta_preset\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"pos\",\"tenant_themes\",\"tenant_themes_carta_preset\"]"
+    }
+  ]
+}

@@ -27,7 +27,7 @@ describe('semilla del restaurante DEMO', () => {
     expect(first.skipped).toBe(false);
   });
 
-  it('deja lista la carta pública: código "demo", tema Ají y todas las descripciones de ejemplo', async () => {
+  it('deja lista la carta pública: código "demo", apariencia por defecto (clara + tomate) y todas las descripciones de ejemplo', async () => {
     // Cada descripción encontró su producto (si el Excel cambia un nombre, esto avisa).
     expect(first.showcase).toEqual({
       codeSet: true,
@@ -38,12 +38,17 @@ describe('semilla del restaurante DEMO', () => {
       const [tenant] = await db
         .select({
           code: s.tenants.publicCode,
-          preset: s.tenantThemes.cartaPreset,
+          fondo: s.tenantThemes.cartaFondo,
+          color: s.tenantThemes.cartaColor,
         })
         .from(s.tenants)
         .innerJoin(s.tenantThemes, eq(s.tenantThemes.tenantId, s.tenants.id))
         .where(eq(s.tenants.id, DEMO_TENANT_ID));
-      expect(tenant).toEqual({ code: DEMO_PUBLIC_CODE, preset: 'aji' });
+      expect(tenant).toEqual({
+        code: DEMO_PUBLIC_CODE,
+        fondo: 'clara',
+        color: 'tomate',
+      });
     } finally {
       await pool.end();
     }

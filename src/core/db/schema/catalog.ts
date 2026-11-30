@@ -6,6 +6,7 @@ import {
   index,
   integer,
   primaryKey,
+  smallint,
   text,
   unique,
   uniqueIndex,
@@ -24,6 +25,9 @@ import {
   updatedAt,
 } from './common';
 import { branches, tenants } from './platform';
+
+/** Platos que se pueden destacar a la vez en la carta pública (el carrusel de la portada). */
+export const MAX_FEATURED = 5;
 
 /*
  * Catálogo del restaurante: estaciones de cocina, carta, salón y medios de pago.
@@ -107,11 +111,20 @@ export const products = pos.table(
     isActive: isActive(),
     /** Agotado por hoy ("86"): se ve en la carta pero avisa al tomar el pedido. */
     isSoldOut: boolean().notNull().default(false),
+    /** Destacado en la carta pública: su puesto en el carrusel (1 a 5), o null si no lo está. */
+    featuredRank: smallint(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     unique('products_id_tenant').on(t.id, t.tenantId),
+    check(
+      'products_featured_rank',
+      sql`${t.featuredRank} between 1 and ${sql.raw(String(MAX_FEATURED))}`,
+    ),
+    uniqueIndex('products_featured_uq')
+      .on(t.tenantId, t.featuredRank)
+      .where(sql`${t.featuredRank} is not null`),
     foreignKey({
       name: 'products_category_id_fk',
       columns: [t.categoryId, t.tenantId],

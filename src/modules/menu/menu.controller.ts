@@ -24,6 +24,8 @@ import {
   createStationSchema,
   type CreateVariant,
   createVariantSchema,
+  type Featured,
+  featuredSchema,
   type Reorder,
   reorderSchema,
   type SoldOut,
@@ -142,6 +144,12 @@ export class MenuController {
   @HttpCode(200)
   reorder(@Body({ schema: reorderSchema }) body: Reorder) {
     return this.menu.reorder(body);
+  }
+
+  /** Platos destacados en la carta pública, en orden (hasta 5). Devuelve la lista guardada. */
+  @Put('featured')
+  async setFeatured(@Body({ schema: featuredSchema }) body: Featured) {
+    return { productIds: await this.menu.setFeatured(body) };
   }
 }
 

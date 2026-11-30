@@ -135,7 +135,6 @@ export async function seedDemo(
         tenantId: t,
         preset: 'indigo',
         defaultMode: 'system',
-        cartaPreset: 'aji',
       });
 
       // Personas: el super administrador es de plataforma (sin restaurante); el resto, uno por rol.

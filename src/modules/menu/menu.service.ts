@@ -41,6 +41,7 @@ import type {
   CreateProduct,
   CreateStation,
   CreateVariant,
+  Featured,
   Reorder,
   ReorderKind,
   UpdateCategory,
@@ -74,6 +75,8 @@ export interface ProductView {
   sort: number;
   isActive: boolean;
   isSoldOut: boolean;
+  /** Puesto en el carrusel de la carta pública (1 a 5), o null si no está destacado. */
+  featuredRank: number | null;
   variants: VariantView[];
   /** Grupos de adicionales activos para este producto, en su orden. */
   modifierGroupIds: string[];
@@ -198,6 +201,7 @@ export class MenuService {
           sort: products.sort,
           isActive: products.isActive,
           isSoldOut: products.isSoldOut,
+          featuredRank: products.featuredRank,
         })
         .from(products)
         .where(eq(products.tenantId, tenantId));
@@ -499,6 +503,71 @@ export class MenuService {
     });
   }
 
+  /**
+   * Deja destacados en la carta pública exactamente estos platos, en este orden (hasta 5; lista
+   * vacía = ninguno, y la carta elige uno sola). Solo platos activos de este restaurante.
+   */
+  async setFeatured(input: Featured): Promise<string[]> {
+    return this.run(async (tx, { tenantId }) => {
+      const before = (
+        await tx
+          .select({ id: products.id, rank: products.featuredRank })
+          .from(products)
+          .where(
+            and(
+              eq(products.tenantId, tenantId),
+              sql`${products.featuredRank} is not null`,
+            ),
+          )
+      )
+        .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+        .map((p) => p.id);
+      if (input.productIds.length) {
+        const found = await tx
+          .select({ id: products.id })
+          .from(products)
+          .where(
+            and(
+              eq(products.tenantId, tenantId),
+              eq(products.isActive, true),
+              inArray(products.id, input.productIds),
+            ),
+          );
+        if (found.length !== input.productIds.length)
+          throw new BusinessError(
+            'DESTACADO_INVALIDO',
+            'Solo se pueden destacar platos activos de la carta.',
+            422,
+          );
+      }
+      if (before.join() === input.productIds.join()) return before;
+      // Primero se quitan todos (el índice único no admite dos platos en el mismo puesto).
+      await tx
+        .update(products)
+        .set({ featuredRank: null })
+        .where(
+          and(
+            eq(products.tenantId, tenantId),
+            sql`${products.featuredRank} is not null`,
+          ),
+        );
+      for (const [i, id] of input.productIds.entries())
+        await tx
+          .update(products)
+          .set({ featuredRank: i + 1 })
+          .where(and(eq(products.id, id), eq(products.tenantId, tenantId)));
+      await this.audit.record(tx, {
+        tenantId,
+        action: 'DESTACADOS_CAMBIADOS',
+        entity: 'products',
+        entityId: tenantId,
+        before: { productIds: before },
+        after: { productIds: input.productIds },
+      });
+      return input.productIds;
+    });
+  }
+
   /** Comprueba que el producto existe en este restaurante (antes de procesar una foto). */
   async assertProduct(id: string): Promise<void> {
     await this.run((tx, { tenantId }) => lockProduct(tx, tenantId, id));
@@ -587,6 +656,7 @@ export class MenuService {
         sort: products.sort,
         isActive: products.isActive,
         isSoldOut: products.isSoldOut,
+        featuredRank: products.featuredRank,
       })
       .from(products)
       .where(and(eq(products.id, id), eq(products.tenantId, tenantId)));
