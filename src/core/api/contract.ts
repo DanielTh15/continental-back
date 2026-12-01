@@ -354,6 +354,11 @@ export const publicCartaSchema = obj({
   modifierGroups: z.array(sellModifierGroup.meta({ id: 'CartaModifierGroup' })),
 }).meta({ id: 'PublicCarta' });
 
+/** La carta que abre la app al entrar sin sesión (null: el inicio es el inicio de sesión). */
+export const cartaPrincipalSchema = obj({ code: z.string().nullable() }).meta({
+  id: 'CartaPrincipal',
+});
+
 // ---- Pedidos desde la carta (QR) ------------------------------------------------------------
 
 /** Un plato pedido desde la carta, con sus adiciones («2× Queso»). */

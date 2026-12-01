@@ -28,6 +28,16 @@ export const envSchema = z.object({
   MEDIA_DRIVER: z.enum(MEDIA_DRIVERS).default('local'),
   /** Carpeta de las fotos con MEDIA_DRIVER=local (relativa a donde corre la API). Ignorada por git. */
   MEDIA_DIR: z.string().min(1).default('storage/media'),
+  /**
+   * Código de la carta del restaurante principal (ej. «continental»): es la pantalla de inicio de la
+   * app para quien no ha iniciado sesión. Sin él, el inicio es el inicio de sesión.
+   */
+  CARTA_PRINCIPAL: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Código de carta inválido')
+    .optional(),
   /** Orígenes permitidos para el navegador, separados por coma. */
   CORS_ORIGINS: z
     .string()

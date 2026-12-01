@@ -82,6 +82,19 @@
         ],
         "type": "object"
       },
+      "CartaPrincipal": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
       "CartaProduct": {
         "additionalProperties": false,
         "properties": {
@@ -5773,6 +5786,27 @@
         },
         "tags": [
           "Media"
+        ]
+      }
+    },
+    "/api/public/principal": {
+      "get": {
+        "operationId": "PublicMenuController_principal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartaPrincipal"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "PublicMenu"
         ]
       }
     },

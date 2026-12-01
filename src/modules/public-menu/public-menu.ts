@@ -8,11 +8,13 @@ import {
   Res,
 } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
+import { ConfigService } from '@nestjs/config';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Throttle } from '@nestjs/throttler';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Response } from 'express';
 import { z } from 'zod';
+import type { Env } from '../../core/config/env';
 import type { Database } from '../../core/db/database';
 import {
   type CartaFondo,
@@ -30,7 +32,10 @@ import { inTenant, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
 import { type ImageUrls, imageUrls } from '../media/media';
 import { Responde } from '../../core/api/responde';
-import { publicCartaSchema } from '../../core/api/contract';
+import {
+  cartaPrincipalSchema,
+  publicCartaSchema,
+} from '../../core/api/contract';
 
 /**
  * Carta pública: lo que ve el cliente sin iniciar sesión. SOLO lectura y SOLO lo que se le puede
@@ -309,7 +314,20 @@ const etagOf = (version: string) => `W/"${version}"`;
 @Public()
 @Controller('public')
 export class PublicMenuController {
-  constructor(private readonly menu: PublicMenuService) {}
+  constructor(
+    private readonly menu: PublicMenuService,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
+
+  /** La carta que abre la app al entrar sin sesión (CARTA_PRINCIPAL), o null si no hay. */
+  @Get('principal')
+  @Responde(cartaPrincipalSchema)
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  principal() {
+    return {
+      code: this.config.get('CARTA_PRINCIPAL', { infer: true }) ?? null,
+    };
+  }
 
   @Get('carta/:code')
   @Responde(publicCartaSchema)

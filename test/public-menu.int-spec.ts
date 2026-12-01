@@ -100,6 +100,15 @@ describe('carta pública (sin sesión, solo lectura)', () => {
   });
   afterAll(() => app.close());
 
+  it('la carta principal (inicio sin sesión) sale de CARTA_PRINCIPAL, o null', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/public/principal')
+      .expect(200);
+    expect(res.body).toEqual({
+      code: process.env.CARTA_PRINCIPAL?.toLowerCase() ?? null,
+    });
+  });
+
   it('cualquiera la ve sin iniciar sesión, con el nombre, los precios y los adicionales', async () => {
     const res = await http().get(`/api/public/carta/${code}`).expect(200);
     expect(res.body).toMatchObject({
