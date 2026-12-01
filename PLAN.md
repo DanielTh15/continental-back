@@ -722,6 +722,7 @@ Pedida para mostrarle al jefe antes de seguir con la Fase 2. Solo la parte que v
 **Terminado cuando**: pasan las pruebas de **inventario** (stock = suma del libro para todo insumo; reversa exacta; sub-recetas; adicional "sin X" nunca negativo; receta rota → el pedido se crea igual y queda un fallo registrado; concurrencia sobre el mismo insumo sin perder gramos) y el libro rechaza `UPDATE` y `DELETE`.
 
 ### Fase 6 · Gastos, nómina, reportes, auditoría y contingencia
+> **Estado 2026-12-01:** hecho lo principal. Gastos por categoría (de la caja salen del turno; anular los devuelve), empleados con pago diario, bonos, adelantos y descuento de la deuda (libro inmutable), resumen del negocio por día o rango (ventas, medios, costo de insumos, gastos, nómina, comisiones, ganancia estimada, más vendidos, ventas por hora, anulaciones por persona y alertas) con CSV, y contingencia: formato impreso con la carta y carga de comandas de papel (`MANUAL`, hora de la hoja, sin cocina, con inventario, hoja única). Pendiente: corregir una hoja con motivo, informe de cocina (tiempos), salud del sistema y el simulador completo.
 **Entrega**
 - Gastos con categorías y anulación; empleados, pago diario, bonos, adelantos y préstamos con saldo.
 - Resumen del negocio con alertas; informe de control; auditoría de anulaciones por persona y cambios de medio; informe de cocina (tiempos); exportar CSV.
