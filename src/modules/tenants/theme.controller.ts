@@ -13,6 +13,7 @@ import { inTenant } from '../../core/db/tx';
 import { readTheme, type ThemeView } from './theme.repository';
 import { Responde } from '../../core/api/responde';
 import { themeViewSchema } from '../../core/api/contract';
+import { Avisa } from '../realtime/realtime';
 
 export const updateThemeSchema = z.object({
   preset: z.enum(THEME_PRESETS, {
@@ -21,6 +22,13 @@ export const updateThemeSchema = z.object({
   defaultMode: z.enum(THEME_MODES, {
     message: 'Elige claro, oscuro o según el dispositivo',
   }),
+  /** Color base propio; null o ausente vuelve a los colores del tema. */
+  customColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'El color debe ser hexadecimal, como #c9a227')
+    .transform((c) => c.toLowerCase())
+    .nullable()
+    .optional(),
 });
 export type UpdateTheme = z.infer<typeof updateThemeSchema>;
 
@@ -41,12 +49,16 @@ export class ThemeService {
     const scope = tenantScopeOf(this.auth.requireUser());
     return inTenant(this.db, scope, async (tx) => {
       const before = await readTheme(tx, scope.tenantId);
+      const tokens = input.customColor
+        ? { customColor: input.customColor }
+        : null;
       await tx
         .insert(tenantThemes)
         .values({
           tenantId: scope.tenantId,
           preset: input.preset,
           defaultMode: input.defaultMode,
+          tokens,
           updatedBy: scope.userId,
         })
         .onConflictDoUpdate({
@@ -54,6 +66,7 @@ export class ThemeService {
           set: {
             preset: input.preset,
             defaultMode: input.defaultMode,
+            tokens,
             updatedBy: scope.userId,
             updatedAt: new Date(),
             version: sql`${tenantThemes.version} + 1`,
@@ -64,8 +77,12 @@ export class ThemeService {
         action: 'TEMA_CAMBIADO',
         entity: 'tenant_themes',
         entityId: scope.tenantId,
-        before: { preset: before.preset, defaultMode: before.defaultMode },
-        after: input,
+        before: {
+          preset: before.preset,
+          defaultMode: before.defaultMode,
+          customColor: before.customColor,
+        },
+        after: { ...input, customColor: input.customColor ?? null },
       });
       return readTheme(tx, scope.tenantId);
     });
@@ -87,6 +104,7 @@ export class ThemeController {
   @Put()
   @Responde(themeViewSchema)
   @Can(AccessPolicy, 'tenantAdmin')
+  @Avisa('ajustes')
   update(@Body({ schema: updateThemeSchema }) body: UpdateTheme) {
     return this.themes.update(body);
   }

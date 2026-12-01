@@ -48,6 +48,8 @@ export const themeModeSchema = z
 export const themeViewSchema = obj({
   preset: z.string(),
   defaultMode: themeModeSchema,
+  /** Color base propio (#rrggbb) del que la web genera botones y acentos; null = el del tema. */
+  customColor: z.string().nullable(),
   version: z.number().int(),
 }).meta({ id: 'ThemeView' });
 
@@ -234,6 +236,9 @@ export const floorTableSchema = obj({
   isActive: z.boolean(),
   /** Código del QR de la mesa: /c/<restaurante>?mesa=<qrToken>. */
   qrToken: z.string(),
+  /** Posición en el plano del salón, en % del ancho y alto (0–100); null = sin ubicar. */
+  posX: z.number().int().nullable(),
+  posY: z.number().int().nullable(),
 }).meta({ id: 'FloorTable' });
 
 const zoneFields = {
@@ -307,7 +312,15 @@ export const waiterBootstrapSchema = obj({
     obj({
       id,
       name: z.string(),
-      tables: z.array(obj({ id, label: z.string(), seats: z.number().int() })),
+      tables: z.array(
+        obj({
+          id,
+          label: z.string(),
+          seats: z.number().int(),
+          posX: z.number().int().nullable(),
+          posY: z.number().int().nullable(),
+        }),
+      ),
     }),
   ),
   /** Los más vendidos de la semana, para la primera pestaña. Se llena desde la Fase 3. */

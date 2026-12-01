@@ -181,7 +181,13 @@ export class BootstrapService {
             .sort(
               (a, b) => a.sort - b.sort || natural.compare(a.label, b.label),
             )
-            .map((x) => ({ id: x.id, label: x.label, seats: x.seats })),
+            .map((x) => ({
+              id: x.id,
+              label: x.label,
+              seats: x.seats,
+              posX: x.posX,
+              posY: x.posY,
+            })),
         })),
         frequentProductIds: [],
       };

@@ -78,3 +78,26 @@ export const floorReorderSchema = z.object({
     ),
 });
 export type FloorReorder = z.infer<typeof floorReorderSchema>;
+
+const pos = z
+  .number({ message: 'La posición va en números' })
+  .int('La posición va en números enteros')
+  .min(0, 'La mesa quedó fuera del plano')
+  .max(100, 'La mesa quedó fuera del plano')
+  .nullable();
+
+export const floorLayoutSchema = z.object({
+  positions: z
+    .array(z.object({ id, posX: pos, posY: pos }))
+    .min(1, 'La lista está vacía')
+    .max(500, 'La lista es demasiado larga')
+    .refine(
+      (ps) => new Set(ps.map((p) => p.id)).size === ps.length,
+      'Hay mesas repetidas',
+    )
+    .refine(
+      (ps) => ps.every((p) => (p.posX === null) === (p.posY === null)),
+      'Cada mesa necesita las dos coordenadas o ninguna',
+    ),
+});
+export type FloorLayout = z.infer<typeof floorLayoutSchema>;

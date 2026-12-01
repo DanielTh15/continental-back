@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { Can } from '@nestjs/authorization';
 import { AccessPolicy } from '../../core/auth/access.policy';
@@ -18,6 +19,8 @@ import {
   type CreateZone,
   createZoneSchema,
   type FloorReorder,
+  floorLayoutSchema,
+  type FloorLayout,
   floorReorderSchema,
   type UpdateTable,
   updateTableSchema,
@@ -87,5 +90,11 @@ export class FloorController {
   @HttpCode(200)
   reorder(@Body({ schema: floorReorderSchema }) body: FloorReorder) {
     return this.floor.reorder(body);
+  }
+
+  @Put('layout')
+  @Responde(updatedSchema)
+  layout(@Body({ schema: floorLayoutSchema }) body: FloorLayout) {
+    return this.floor.layout(body);
   }
 }

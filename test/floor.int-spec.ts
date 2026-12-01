@@ -108,6 +108,45 @@ describe('salón, medios de pago y bootstrap del mesero', () => {
         await http().get('/api/floor').set(bearer(token)).expect(403);
       }
     });
+
+    it('guarda el plano del salón y el mesero lo recibe; rechaza mesas fuera del plano', async () => {
+      const floor = await http()
+        .get('/api/floor')
+        .set(bearer(admin))
+        .expect(200);
+      const [a, b] = floor.body.zones.flatMap(
+        (z: { tables: { id: string }[] }) => z.tables,
+      );
+      await http()
+        .put('/api/floor/layout')
+        .set(bearer(admin))
+        .send({
+          positions: [
+            { id: a.id, posX: 10, posY: 20 },
+            { id: b.id, posX: 60, posY: 40 },
+          ],
+        })
+        .expect(200, { updated: 2 });
+      await http()
+        .put('/api/floor/layout')
+        .set(bearer(admin))
+        .send({ positions: [{ id: a.id, posX: 120, posY: 20 }] })
+        .expect(400);
+      const mesero = (await login(app, t.mesero)).token;
+      await http()
+        .put('/api/floor/layout')
+        .set(bearer(mesero))
+        .send({ positions: [{ id: a.id, posX: 1, posY: 1 }] })
+        .expect(403);
+      const boot = await http()
+        .get('/api/bootstrap/mesero')
+        .set(bearer(mesero))
+        .expect(200);
+      const seen = boot.body.zones
+        .flatMap((z: { tables: { id: string }[] }) => z.tables)
+        .find((x: { id: string }) => x.id === a.id);
+      expect(seen).toMatchObject({ posX: 10, posY: 20 });
+    });
   });
 
   describe('medios de pago', () => {

@@ -751,6 +751,18 @@
           "label": {
             "type": "string"
           },
+          "posX": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "posY": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
           "qrToken": {
             "type": "string"
           },
@@ -775,7 +787,9 @@
           "seats",
           "sort",
           "isActive",
-          "qrToken"
+          "qrToken",
+          "posX",
+          "posY"
         ],
         "type": "object"
       },
@@ -3235,6 +3249,10 @@
       "ThemeView": {
         "additionalProperties": false,
         "properties": {
+          "customColor": {
+            "nullable": true,
+            "type": "string"
+          },
           "defaultMode": {
             "$ref": "#/components/schemas/ThemeModeApi"
           },
@@ -3250,6 +3268,7 @@
         "required": [
           "preset",
           "defaultMode",
+          "customColor",
           "version"
         ],
         "type": "object"
@@ -3412,6 +3431,18 @@
                       "label": {
                         "type": "string"
                       },
+                      "posX": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "posY": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "nullable": true,
+                        "type": "integer"
+                      },
                       "seats": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -3421,7 +3452,9 @@
                     "required": [
                       "id",
                       "label",
-                      "seats"
+                      "seats",
+                      "posX",
+                      "posY"
                     ],
                     "type": "object"
                   },
@@ -4470,6 +4503,74 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Floor"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Floor"
+        ]
+      }
+    },
+    "/api/floor/layout": {
+      "put": {
+        "operationId": "FloorController_layout",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "positions": {
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "posX": {
+                          "maximum": 100,
+                          "minimum": 0,
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        "posY": {
+                          "maximum": 100,
+                          "minimum": 0,
+                          "nullable": true,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "posX",
+                        "posY"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "positions"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Updated"
                 }
               }
             },
@@ -8180,6 +8281,11 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "customColor": {
+                    "nullable": true,
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "type": "string"
+                  },
                   "defaultMode": {
                     "enum": [
                       "light",

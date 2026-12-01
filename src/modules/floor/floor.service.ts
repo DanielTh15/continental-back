@@ -17,6 +17,7 @@ import type {
   CreateTable,
   CreateTables,
   CreateZone,
+  FloorLayout,
   FloorReorder,
   UpdateTable,
   UpdateZone,
@@ -88,6 +89,8 @@ export class FloorService {
           sort: diningTables.sort,
           isActive: diningTables.isActive,
           qrToken: diningTables.qrToken,
+          posX: diningTables.posX,
+          posY: diningTables.posY,
         })
         .from(diningTables)
         .where(eq(diningTables.tenantId, tenantId));
@@ -255,6 +258,25 @@ export class FloorService {
     });
   }
 
+  /** Guarda el plano del salón: la posición de varias mesas a la vez (null las quita del plano). */
+  async layout(input: FloorLayout) {
+    return this.run(async (tx, tenantId) => {
+      let updated = 0;
+      for (const p of input.positions) {
+        const rows = await tx
+          .update(diningTables)
+          .set({ posX: p.posX, posY: p.posY })
+          .where(
+            and(eq(diningTables.id, p.id), eq(diningTables.tenantId, tenantId)),
+          )
+          .returning({ id: diningTables.id });
+        if (!rows.length) throw notFound('esa mesa');
+        updated += rows.length;
+      }
+      return { updated };
+    });
+  }
+
   async reorder(input: FloorReorder) {
     return this.run((tx) =>
       reorderRows(
@@ -300,4 +322,6 @@ const pickTable = (r: typeof diningTables.$inferSelect): TableView => ({
   sort: r.sort,
   isActive: r.isActive,
   qrToken: r.qrToken,
+  posX: r.posX,
+  posY: r.posY,
 });

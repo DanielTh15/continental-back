@@ -54,4 +54,33 @@ describe('apariencia del restaurante', () => {
       /temas predefinidos|claro, oscuro/,
     );
   });
+
+  it('guarda un color base propio, lo entrega al personal y lo quita al restaurar', async () => {
+    const admin = (await login(app, t.admin)).token;
+    const saved = await http()
+      .put('/api/theme')
+      .set(bearer(admin))
+      .send({
+        preset: 'continental',
+        defaultMode: 'dark',
+        customColor: '#1E88E5',
+      })
+      .expect(200);
+    expect(saved.body).toMatchObject({ customColor: '#1e88e5' });
+    const mesero = await login(app, t.mesero);
+    expect(mesero.body.session).toMatchObject({
+      theme: { customColor: '#1e88e5' },
+    });
+    await http()
+      .put('/api/theme')
+      .set(bearer(admin))
+      .send({ preset: 'continental', defaultMode: 'dark', customColor: 'azul' })
+      .expect(400);
+    const reset = await http()
+      .put('/api/theme')
+      .set(bearer(admin))
+      .send({ preset: 'continental', defaultMode: 'dark', customColor: null })
+      .expect(200);
+    expect(reset.body.customColor).toBeNull();
+  });
 });

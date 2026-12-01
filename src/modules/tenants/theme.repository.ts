@@ -14,6 +14,7 @@ export type ThemeView = z.infer<typeof themeViewSchema>;
 export const DEFAULT_THEME: ThemeView = {
   preset: 'continental',
   defaultMode: 'dark',
+  customColor: null,
   version: 0,
 };
 
@@ -23,6 +24,7 @@ export async function readTheme(tx: Tx, tenantId: string): Promise<ThemeView> {
     .select({
       preset: tenantThemes.preset,
       defaultMode: tenantThemes.defaultMode,
+      tokens: tenantThemes.tokens,
       version: tenantThemes.version,
     })
     .from(tenantThemes)
@@ -31,7 +33,14 @@ export async function readTheme(tx: Tx, tenantId: string): Promise<ThemeView> {
     ? {
         preset: row.preset as ThemePreset,
         defaultMode: row.defaultMode as ThemeMode,
+        customColor: customColorOf(row.tokens),
         version: row.version,
       }
     : DEFAULT_THEME;
+}
+
+/** El color propio se guarda en tokens.customColor (jsonb) para no migrar la tabla. */
+function customColorOf(tokens: unknown): string | null {
+  const c = (tokens as { customColor?: unknown } | null)?.customColor;
+  return typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c) ? c : null;
 }

@@ -667,11 +667,12 @@ Pedida para mostrarle al jefe antes de seguir con la Fase 2. Solo la parte que v
      - Carta pública (`pos-web` 9931207): apariencia desde la API sin destello (script de `index.html` + caché en el teléfono), `?fondo=&color=` solo en desarrollo, carrusel accesible de destacados del mismo tamaño, esqueleto (CLS 0), aparición al desplazarse, hover y toque. ~54 KB de JS; Lighthouse celular 95 / 100 / 100 / 100.
      - Sin destello desde la segunda visita de cada teléfono; en la primera, el teléfono aún no conoce la apariencia y el fondo cambia una vez cuando llega la carta (el esqueleto lo disimula).
 
-### Fase 2 · Carta, salón y editor de Apariencia ⏸ en pausa (después de la reunión)
+### Fase 2 · Carta, salón y editor de Apariencia ✅ hecha (2026-12-01)
+> **Estado 2026-12-01:** bloques 3 y plano hechos. El color propio se guarda en `tenant_themes.tokens.customColor` (sin migración) y `PUT /api/theme` avisa «ajustes» por tiempo real: las pantallas abiertas recargan el tema solas. La web genera principal y acento en OKLCH (mismo tono, solo cambia la luz) y los corrige hasta 4,5:1 sobre fondo y tarjetas, con su texto en blanco o casi negro. Plano: `PUT /api/floor/layout` con posiciones en % (0–100); el admin arrastra o usa flechas; el mesero puede ver sus mesas «como en el salón». Pendiente menor: la vista previa con comanda y stock negativo (llegan con F5).
 **Por bloques** (un commit por bloque, con `check` en verde en los dos proyectos):
 1. **Carta** ✅ (commit): categorías, productos, variantes, agotado, adicionales, estaciones de cocina, auditoría de precios.
 2. **Salón y mesero** ✅ (commit): zonas y mesas, medios de pago con comisión, `GET /bootstrap/mesero` y las pantallas del mesero (mesas y carta). Pendiente dentro de la fase: el plano opcional con arrastrar y soltar (lo dejo para el final del bloque 3 si lo quieres; las mesas ya tienen `pos_x/pos_y`).
-3. **Apariencia**: el editor de temas.
+3. **Apariencia** ✅: el editor de temas con color propio y el plano arrastrable.
 
 **Entrega**
 - Admin: categorías (estación, orden), productos, variantes y precios, agotado, adicionales (grupos mín./máx.), zonas y mesas (y plano opcional con arrastrar y soltar), estaciones de cocina y medios de pago con comisión.
