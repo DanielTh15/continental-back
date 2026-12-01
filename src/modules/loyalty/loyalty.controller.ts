@@ -60,7 +60,10 @@ export class CustomerController {
   @Post('registro')
   @Responde(customerSessionSchema, { status: 201 })
   @Throttle({ default: { limit: 10, ttl: 15 * 60_000 } })
-  register(@Param('code') code: string, @Body({ schema: registerSchema }) body: RegisterInput) {
+  register(
+    @Param('code') code: string,
+    @Body({ schema: registerSchema }) body: RegisterInput,
+  ) {
     return this.loyalty.register(code, body);
   }
 
@@ -69,13 +72,19 @@ export class CustomerController {
   @HttpCode(200)
   @Responde(customerSessionSchema)
   @Throttle({ default: { limit: 10, ttl: 15 * 60_000 } })
-  login(@Param('code') code: string, @Body({ schema: loginSchema }) body: LoginInput) {
+  login(
+    @Param('code') code: string,
+    @Body({ schema: loginSchema }) body: LoginInput,
+  ) {
     return this.loyalty.login(code, body);
   }
 
   @Get('yo')
   @Responde(customerMeSchema)
-  me(@Param('code') code: string, @Headers('x-cliente') token: string | undefined) {
+  me(
+    @Param('code') code: string,
+    @Headers('x-cliente') token: string | undefined,
+  ) {
     return this.loyalty.me(code, token);
   }
 
@@ -83,14 +92,20 @@ export class CustomerController {
   @HttpCode(200)
   @Responde(loyaltyCodeViewSchema)
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
-  newCode(@Param('code') code: string, @Headers('x-cliente') token: string | undefined) {
+  newCode(
+    @Param('code') code: string,
+    @Headers('x-cliente') token: string | undefined,
+  ) {
     return this.loyalty.newCode(code, token);
   }
 
   @Post('salir')
   @HttpCode(200)
   @Responde(updatedSchema)
-  logout(@Param('code') code: string, @Headers('x-cliente') token: string | undefined) {
+  logout(
+    @Param('code') code: string,
+    @Headers('x-cliente') token: string | undefined,
+  ) {
     return this.loyalty.logout(code, token);
   }
 }
@@ -149,7 +164,11 @@ export class LoyaltySettingsController {
 
 @Module({
   imports: [PublicMenuModule],
-  controllers: [CustomerController, LoyaltyController, LoyaltySettingsController],
+  controllers: [
+    CustomerController,
+    LoyaltyController,
+    LoyaltySettingsController,
+  ],
   providers: [LoyaltyService],
 })
 export class LoyaltyModule {}

@@ -1,0 +1,213 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0273ac67-18e4-47b6-9010-3a624c6c1864",
+  "prevIds": [
+    "5a145a9a-d7c5-4e3c-9015-8aa0d5a5892e"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "preset"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.preset.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.preset"
+      ],
+      "sqlHash": "6f41d2ff46cb3d9b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "default_mode"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.default_mode.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.default_mode"
+      ],
+      "sqlHash": "cd3fada9d015f896"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_fondo"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.carta_fondo.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_fondo"
+      ],
+      "sqlHash": "404b8c24aee7dcf9"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_color"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.carta_color.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_color"
+      ],
+      "sqlHash": "3f2f624a8b3fca80"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "dining_tables",
+        "qr_token"
+      ],
+      "writes": [
+        "s|colprop|pos.dining_tables.qr_token.default"
+      ],
+      "reads": [
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos",
+        "n|col|pos.dining_tables.qr_token"
+      ],
+      "sqlHash": "b74eeb1987609e8a"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_preset"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.preset",
+        "e|col|pos.tenant_themes.preset"
+      ],
+      "sqlHash": "288d00a03fb8b297"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_carta_fondo"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_fondo",
+        "e|col|pos.tenant_themes.carta_fondo"
+      ],
+      "sqlHash": "9305f89495fe51a1"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_carta_color"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_color",
+        "e|col|pos.tenant_themes.carta_color"
+      ],
+      "sqlHash": "e8ca57407e0bb16a"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"preset\"]",
+      "set": {
+        "default": "'indigo'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"default_mode\"]",
+      "set": {
+        "default": "'system'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"carta_fondo\"]",
+      "set": {
+        "default": "'clara'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"carta_color\"]",
+      "set": {
+        "default": "'tomate'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"dining_tables\",\"qr_token\"]",
+      "set": {
+        "default": "replace(gen_random_uuid()::text, '-', '')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"pos\",\"tenant_themes\",\"tenant_themes_preset\"]",
+      "set": {
+        "value": "preset in ('indigo', 'brasa', 'bosque', 'oceano', 'grafito', 'alto-contraste', 'continental')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"pos\",\"tenant_themes\",\"tenant_themes_carta_fondo\"]",
+      "set": {
+        "value": "carta_fondo in ('clara', 'gris', 'vainilla', 'oscura', 'negra')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"pos\",\"tenant_themes\",\"tenant_themes_carta_color\"]",
+      "set": {
+        "value": "carta_color in ('tomate', 'naranja', 'verde', 'azul', 'dorado') or carta_color ~ '^#[0-9a-f]{6}$'"
+      }
+    }
+  ]
+}

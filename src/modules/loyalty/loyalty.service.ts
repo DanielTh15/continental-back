@@ -139,7 +139,9 @@ export class LoyaltyService {
       const [c] = await tx
         .select({ id: customers.id, pinHash: customers.pinHash })
         .from(customers)
-        .where(and(eq(customers.phone, body.phone), eq(customers.isActive, true)));
+        .where(
+          and(eq(customers.phone, body.phone), eq(customers.isActive, true)),
+        );
       // Siempre se verifica (aunque no exista) para no revelar qué celulares están registrados.
       const ok = await this.hasher.verify(body.pin, c?.pinHash);
       if (!c || !ok)
@@ -159,7 +161,10 @@ export class LoyaltyService {
   }
 
   /** Código para mostrar en la caja: vence en minutos y sirve para un canje. */
-  async newCode(code: string, token: string | undefined): Promise<LoyaltyCodeView> {
+  async newCode(
+    code: string,
+    token: string | undefined,
+  ): Promise<LoyaltyCodeView> {
     return this.asCustomer(code, token, async (tx, tenantId, customerId) => {
       for (let attempt = 0; attempt < 5; attempt++) {
         const value = Array.from(
@@ -175,14 +180,21 @@ export class LoyaltyService {
             expiresAt: sql`now() + make_interval(mins => ${CODE_TTL_MIN})`,
           })
           .onConflictDoNothing()
-          .returning({ code: loyaltyCodes.code, expiresAt: loyaltyCodes.expiresAt });
-        if (row) return { code: row.code, expiresAt: row.expiresAt.toISOString() };
+          .returning({
+            code: loyaltyCodes.code,
+            expiresAt: loyaltyCodes.expiresAt,
+          });
+        if (row)
+          return { code: row.code, expiresAt: row.expiresAt.toISOString() };
       }
       throw new Error('No se pudo generar un código único');
     });
   }
 
-  async logout(code: string, token: string | undefined): Promise<{ updated: number }> {
+  async logout(
+    code: string,
+    token: string | undefined,
+  ): Promise<{ updated: number }> {
     if (!token) return { updated: 0 };
     const tenantId = await this.carta.tenantOf(code);
     return inTenant(this.db, { tenantId }, async (tx) => {
@@ -190,7 +202,10 @@ export class LoyaltyService {
         .update(customerSessions)
         .set({ revokedAt: sql`now()` })
         .where(
-          and(eq(customerSessions.tokenHash, sha256(token)), isNull(customerSessions.revokedAt)),
+          and(
+            eq(customerSessions.tokenHash, sha256(token)),
+            isNull(customerSessions.revokedAt),
+          ),
         )
         .returning({ id: customerSessions.customerId });
       return { updated: r.length };
@@ -205,7 +220,12 @@ export class LoyaltyService {
       const c = await this.byCode(tx, code);
       const { balance } = await this.balanceOf(tx, c.id);
       return {
-        customer: { id: c.id, name: c.name, phone: c.phone, address: c.address },
+        customer: {
+          id: c.id,
+          name: c.name,
+          phone: c.phone,
+          address: c.address,
+        },
         balance,
         valueCop: balance * s.pointValueCop,
         program: s,
@@ -286,7 +306,11 @@ export class LoyaltyService {
         amountCop,
         byUserId: userId,
       });
-      return { points: -body.points, amountCop, balance: balance - body.points };
+      return {
+        points: -body.points,
+        amountCop,
+        balance: balance - body.points,
+      };
     });
   }
 
@@ -304,7 +328,10 @@ export class LoyaltyService {
         .from(customers)
         .where(
           term
-            ? or(ilike(customers.name, `%${term}%`), ilike(customers.phone, `%${term}%`))
+            ? or(
+                ilike(customers.name, `%${term}%`),
+                ilike(customers.phone, `%${term}%`),
+              )
             : undefined,
         )
         .orderBy(desc(customers.createdAt))
@@ -336,7 +363,9 @@ export class LoyaltyService {
 
   // ---- Interno ------------------------------------------------------------------------------------
 
-  private run<T>(fn: (tx: Tx, userId: string, tenantId: string) => Promise<T>): Promise<T> {
+  private run<T>(
+    fn: (tx: Tx, userId: string, tenantId: string) => Promise<T>,
+  ): Promise<T> {
     const user = this.auth.requireUser();
     const scope = tenantScopeOf(user);
     return inTenant(this.db, scope, (tx) => fn(tx, user.id, scope.tenantId));
@@ -345,7 +374,12 @@ export class LoyaltyService {
   private async asCustomer<T>(
     code: string,
     token: string | undefined,
-    fn: (tx: Tx, tenantId: string, customerId: string, s: LoyaltySettingsView) => Promise<T>,
+    fn: (
+      tx: Tx,
+      tenantId: string,
+      customerId: string,
+      s: LoyaltySettingsView,
+    ) => Promise<T>,
   ): Promise<T> {
     if (!token || token.length < 20 || token.length > 100) throw noSession();
     const tenantId = await this.carta.tenantOf(code);
@@ -356,7 +390,10 @@ export class LoyaltyService {
         .update(customerSessions)
         .set({ lastSeenAt: sql`now()` })
         .where(
-          and(eq(customerSessions.tokenHash, sha256(token)), isNull(customerSessions.revokedAt)),
+          and(
+            eq(customerSessions.tokenHash, sha256(token)),
+            isNull(customerSessions.revokedAt),
+          ),
         )
         .returning({ customerId: customerSessions.customerId });
       if (!row) throw noSession();
@@ -383,7 +420,11 @@ export class LoyaltyService {
     s: LoyaltySettingsView,
   ): Promise<CustomerMe> {
     const [c] = await tx
-      .select({ name: customers.name, phone: customers.phone, address: customers.address })
+      .select({
+        name: customers.name,
+        phone: customers.phone,
+        address: customers.address,
+      })
       .from(customers)
       .where(eq(customers.id, customerId));
     if (!c) throw noSession();
@@ -451,7 +492,10 @@ export class LoyaltyService {
     return c;
   }
 
-  private async settings(tx: Tx, tenantId: string): Promise<LoyaltySettingsView> {
+  private async settings(
+    tx: Tx,
+    tenantId: string,
+  ): Promise<LoyaltySettingsView> {
     const [s] = await tx
       .select({
         enabled: loyaltySettings.enabled,

@@ -2,7 +2,7 @@
 
 API del POS de restaurante: NestJS 12 + PostgreSQL 16 + Drizzle ORM. El plan completo está en [`../PLAN.md`](../PLAN.md).
 
-**Estado: Fase 1** · Tema por defecto «Continental» (negro y dorado, el del logo) para el personal y la carta. (login, roles, restaurantes, personal, modo soporte y tema del restaurante).
+**Estado: Fase 3 en curso** (pedidos y cocina; además pedidos por QR y Puntos Continental). Ver `PLAN.md`. Apariencia de fábrica: Índigo para el personal y Carta clara + tomate para el cliente; «Continental» (negro y dorado) es una opción más en Apariencia.
 
 ## Requisitos
 

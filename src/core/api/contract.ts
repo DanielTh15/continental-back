@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CARTA_FONDOS } from '../db/schema/governance';
 
 /*
  * Contrato de las respuestas de la API: cada ruta declara aquí lo que devuelve (decorador
@@ -75,8 +76,8 @@ export const sessionResponseSchema = obj({
 }).meta({ id: 'SessionResponse' });
 
 export const cartaThemeViewSchema = obj({
-  fondo: z.enum(['negra', 'clara', 'gris', 'vainilla', 'oscura']),
-  /** dorado, tomate, naranja, verde, azul o un color propio #rrggbb. */
+  fondo: z.enum(CARTA_FONDOS),
+  /** tomate, naranja, verde, azul, dorado (Continental) o un color propio #rrggbb. */
   color: z.string(),
   version: z.number().int(),
   /** Código de la carta pública (/c/<código>); null si el restaurante aún no tiene. */
@@ -338,7 +339,7 @@ export const publicCartaSchema = obj({
   }),
   /** Apariencia elegida en Administración → Apariencia: fondo y color (id o #rrggbb). */
   theme: obj({
-    fondo: z.enum(['negra', 'clara', 'gris', 'vainilla', 'oscura']),
+    fondo: z.enum(CARTA_FONDOS),
     color: z.string(),
   }),
   /** Destacados para el carrusel de la portada, en su orden (solo los disponibles). */
@@ -416,7 +417,10 @@ export const loyaltySettingsViewSchema = obj({
   minRedeemPoints: z.number().int(),
 }).meta({ id: 'LoyaltySettings' });
 
-const nextExpirySchema = obj({ points: z.number().int(), at: z.string() }).nullable();
+const nextExpirySchema = obj({
+  points: z.number().int(),
+  at: z.string(),
+}).nullable();
 
 /** Lo que ve el cliente en su panel. */
 export const customerMeSchema = obj({

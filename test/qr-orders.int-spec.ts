@@ -84,6 +84,16 @@ describe('Pedidos desde la carta (QR): el cliente pide, el mesero aprueba', () =
   });
   afterAll(() => app.close());
 
+  it('cada mesa recibe un código de QR con aleatoriedad criptográfica (32 hexadecimales, distintos)', async () => {
+    const tokens = new Set<string>();
+    for (let i = 0; i < 5; i++) {
+      const { token } = await freshTable();
+      expect(token).toMatch(/^[0-9a-f]{32}$/);
+      tokens.add(token);
+    }
+    expect(tokens.size).toBe(5);
+  });
+
   it('apagado (así viene): la carta no recibe pedidos', async () => {
     const table = await freshTable();
     const info = await http()

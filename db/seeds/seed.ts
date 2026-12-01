@@ -133,8 +133,8 @@ export async function seedDemo(
       await tx.insert(s.tenantSettings).values({ tenantId: t });
       await tx.insert(s.tenantThemes).values({
         tenantId: t,
-        preset: 'continental',
-        defaultMode: 'dark',
+        preset: 'indigo',
+        defaultMode: 'system',
       });
 
       // Personas: el super administrador es de plataforma (sin restaurante); el resto, uno por rol.

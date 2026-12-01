@@ -108,14 +108,14 @@ describe('apariencia de la carta del cliente', () => {
   });
   afterAll(() => app.close());
 
-  it('empieza en negra + dorado y trae el código para "Ver la carta"', async () => {
+  it('empieza en clara + tomate y trae el código para "Ver la carta"', async () => {
     const res = await http()
       .get('/api/theme/carta')
       .set(bearer(admin))
       .expect(200);
     expect(res.body).toMatchObject({
-      fondo: 'negra',
-      color: 'dorado',
+      fondo: 'clara',
+      color: 'tomate',
       publicCode: code,
     });
   });
@@ -138,12 +138,12 @@ describe('apariencia de la carta del cliente', () => {
 
     const audit = await auditActions(t.tenantId, 'CARTA_APARIENCIA_CAMBIADA');
     expect(audit.at(-1)).toEqual({
-      before: { fondo: 'negra', color: 'dorado' },
+      before: { fondo: 'clara', color: 'tomate' },
       after: { fondo: 'oscura', color: 'verde' },
     });
     // El tema del personal no cambia.
     const staff = await http().get('/api/theme').set(bearer(admin)).expect(200);
-    expect(staff.body).toMatchObject({ preset: 'continental' });
+    expect(staff.body).toMatchObject({ preset: 'indigo' });
   });
 
   it('acepta un color propio con contraste AA (en minúsculas) y rechaza uno que no se lee', async () => {
@@ -160,6 +160,31 @@ describe('apariencia de la carta del cliente', () => {
       .send({ fondo: 'clara', color: '#ffb3a7' })
       .expect(422);
     expect(bad.body).toMatchObject({ code: 'COLOR_SIN_CONTRASTE' });
+  });
+
+  it('Continental (fondo negra + color dorado) es una opción más, no la de fábrica', async () => {
+    const res = await http()
+      .put('/api/theme/carta')
+      .set(bearer(admin))
+      .send({ fondo: 'negra', color: 'dorado' })
+      .expect(200);
+    expect(res.body).toMatchObject({ fondo: 'negra', color: 'dorado' });
+    // En el fondo negro un color propio se aclara solo, como en el oscuro.
+    await http()
+      .put('/api/theme/carta')
+      .set(bearer(admin))
+      .send({ fondo: 'negra', color: '#2f6f4f' })
+      .expect(200);
+    const staff = await http().put('/api/theme').set(bearer(admin)).send({
+      preset: 'continental',
+      defaultMode: 'dark',
+    });
+    expect(staff.status).toBe(200);
+    await http()
+      .put('/api/theme')
+      .set(bearer(admin))
+      .send({ preset: 'indigo', defaultMode: 'system' })
+      .expect(200);
   });
 
   it('rechaza fondos o colores que no existen', async () => {

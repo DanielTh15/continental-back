@@ -16,10 +16,15 @@ export interface PointsBalance {
  * Saldo con vencimiento por orden de llegada: cada canje gasta primero los puntos más viejos que
  * seguían vigentes en ese momento; lo que queda de un lote vencido ya no cuenta.
  */
-export function pointsBalance(entries: readonly PointsEntry[], now: Date): PointsBalance {
+export function pointsBalance(
+  entries: readonly PointsEntry[],
+  now: Date,
+): PointsBalance {
   const lots: { left: number; expiresAt: Date | null }[] = [];
   let debt = 0;
-  const sorted = [...entries].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  const sorted = [...entries].sort(
+    (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+  );
   for (const e of sorted) {
     if (e.points > 0) {
       lots.push({ left: e.points, expiresAt: e.expiresAt });
@@ -28,7 +33,8 @@ export function pointsBalance(entries: readonly PointsEntry[], now: Date): Point
     let need = -e.points;
     for (const lot of lots) {
       if (need === 0) break;
-      if (lot.left === 0 || (lot.expiresAt && lot.expiresAt <= e.createdAt)) continue;
+      if (lot.left === 0 || (lot.expiresAt && lot.expiresAt <= e.createdAt))
+        continue;
       const take = Math.min(lot.left, need);
       lot.left -= take;
       need -= take;
@@ -36,7 +42,9 @@ export function pointsBalance(entries: readonly PointsEntry[], now: Date): Point
     // Un ajuste negativo mayor que lo disponible queda como deuda contra lo que se gane después.
     debt += need;
   }
-  const live = lots.filter((l) => l.left > 0 && (!l.expiresAt || l.expiresAt > now));
+  const live = lots.filter(
+    (l) => l.left > 0 && (!l.expiresAt || l.expiresAt > now),
+  );
   for (const lot of live) {
     if (debt === 0) break;
     const take = Math.min(lot.left, debt);
@@ -49,6 +57,8 @@ export function pointsBalance(entries: readonly PointsEntry[], now: Date): Point
     .sort((a, b) => a.expiresAt!.getTime() - b.expiresAt!.getTime())[0];
   return {
     balance,
-    nextExpiry: expiring ? { points: expiring.left, at: expiring.expiresAt! } : null,
+    nextExpiry: expiring
+      ? { points: expiring.left, at: expiring.expiresAt! }
+      : null,
   };
 }

@@ -1,6 +1,7 @@
 # PLAN · POS Restaurante v2 (Angular + NestJS + PostgreSQL)
 
-> Estado: **aprobado con ajustes (2026-11-27)**. Fases 0 y 1 aprobadas (commit en los dos repos). **Fase 2 en pausa desde el 2026-11-28** (bloques 1 y 2 con commit; el bloque 3 Apariencia y el plano quedan pendientes), igual que la propuesta de generar los tipos desde el OpenAPI. Se retoman **después de la reunión**. Mientras tanto, la prioridad es la **demo visual de la carta pública** (ver "Demo visual" en §6).
+> Estado (2026-11-30): Fases 0 y 1 aprobadas. Demo visual de la carta aprobada. **Fase 2**: bloques 1 y 2 hechos; falta el bloque 3 (Apariencia del personal); el plano con arrastrar y soltar queda como opcional para después. **Fase 3 en curso**: pedidos y cocina llegaron con la rama `HU-IALuisMiguel` (integrada el 2026-11-30, ver "Rama HU-IALuisMiguel" en §6); faltan WebSocket en cocina, cola sin WiFi, regla de caja cerrada y simulador. Orden acordado: 1) completar la Fase 3, 2) tipos generados en la web, 3) Apariencia del personal, con aprobación entre bloques.
+> Reglas del equipo: respuestas y commits en español; cada tarea arranca desde `main` actualizado en una rama nueva; Node 26 (ver `CLAUDE.md` de cada repo).
 > Puertos: la app usa 3000 (API) y 4200 (web), que son los del dueño. Los procesos de prueba de Claude usan 3100 y 4300 y se apagan al terminar.
 > Referencia: `pos-restaurante/` (React + Supabase), solo de consulta: no se modifica.
 > Proyectos: `Restaurant/pos-web` (Angular) y `Restaurant/pos-api` (Nest).
@@ -667,11 +668,27 @@ Pedida para mostrarle al jefe antes de seguir con la Fase 2. Solo la parte que v
      - Carta pública (`pos-web` 9931207): apariencia desde la API sin destello (script de `index.html` + caché en el teléfono), `?fondo=&color=` solo en desarrollo, carrusel accesible de destacados del mismo tamaño, esqueleto (CLS 0), aparición al desplazarse, hover y toque. ~54 KB de JS; Lighthouse celular 95 / 100 / 100 / 100.
      - Sin destello desde la segunda visita de cada teléfono; en la primera, el teléfono aún no conoce la apariencia y el fondo cambia una vez cuando llega la carta (el esqueleto lo disimula).
 
-### Fase 2 · Carta, salón y editor de Apariencia ⏸ en pausa (después de la reunión)
+### Rama HU-IALuisMiguel (integrada el 2026-11-30 en `main` como `integracion-hu`)
+Trabajo del jefe con su propio Claude, revisado antes de unir (todas las pruebas en verde, RLS en todas las tablas nuevas, precios solo del servidor, idempotencia y nada se borra).
+- **Pedidos y cocina (Fase 3, primera parte)**: `orders`, `order_lines`, `order_line_modifiers` (adiciones con cantidad), `order_requests` (idempotencia) y `order_events` (historia que no se edita). Mesero: tomar el pedido, agregar platos, pedir la cuenta, anular plato con motivo, "Salió". Caja/administración: anular el pedido completo con motivo. Cocina: comandas por estación sin precios (hoy se actualiza cada 5 s).
+- **Pedidos por QR (adelantado de la Fase 8)**: un código de QR por mesa (`dining_tables.qr_token`), el cliente envía desde la carta sin sesión, el mesero aprueba o rechaza con motivo, vencimiento y tope de pendientes; Administración → Pedidos por QR (encender, minutos, máximo, imprimir los QR). Apagado de fábrica.
+- **Puntos Continental** (no estaba en el plan): el cliente se registra en la carta (nombre, celular, dirección y PIN), muestra un código y la caja suma o canjea puntos; Administración → Puntos Continental (reglas, vencimiento, mínimo para canjear). Libro de puntos que no se edita. Apagado de fábrica. Ver "Antes de activar Puntos con clientes reales".
+- **Preset Continental** (negro y dorado): una opción más, no la de fábrica. Personal: tema "Continental" en Apariencia → Personal. Carta: fondo "Continental" y color "Dorado Continental" en Apariencia → Carta del cliente, con la misma validación de contraste y vista previa. El logo de Continental es el logo del restaurante (dato de la semilla del DEMO, `tenants.logo_key`), ya no va fijo en la pantalla de ingreso.
+- **Ajustes al integrar**: la apariencia de fábrica vuelve a Índigo (personal) y Carta clara + tomate (cliente); la migración de la rama ya no cambia la apariencia de ningún restaurante existente; el código de QR de mesa pasa a aleatoriedad criptográfica (`gen_random_uuid`, 32 hexadecimales) y se cambian los que ya existían; `.gitattributes` con LF en la web (en Windows el formato fallaba por CRLF).
+
+### Antes de activar Puntos con clientes reales
+Puntos Continental viene apagado. Antes de encenderlo para clientes de verdad:
+1. **Bloqueo del PIN por celular**: hoy solo hay límite por IP (10 intentos cada 15 min) y el PIN tiene 4 dígitos. Bloqueo temporal por celular tras N intentos fallidos, como el ingreso del personal.
+2. **Autorización de datos personales (Ley 1581 de 2012, Habeas Data)**: casilla obligatoria con la política de tratamiento de datos al registrarse, guardando la **fecha de aceptación** (y la versión de la política).
+3. **Puntos atados a la venta**: hoy la caja escribe el valor de la compra. Atarlos al pago cuando exista la caja (Fase 4) y, mientras tanto, un **tope** por movimiento y por día, con reporte para el administrador.
+- ✅ Hecho al integrar: código de QR de mesa con aleatoriedad criptográfica.
+
+### Fase 2 · Carta, salón y editor de Apariencia 🔶 falta el bloque 3
 **Por bloques** (un commit por bloque, con `check` en verde en los dos proyectos):
 1. **Carta** ✅ (commit): categorías, productos, variantes, agotado, adicionales, estaciones de cocina, auditoría de precios.
-2. **Salón y mesero** ✅ (commit): zonas y mesas, medios de pago con comisión, `GET /bootstrap/mesero` y las pantallas del mesero (mesas y carta). Pendiente dentro de la fase: el plano opcional con arrastrar y soltar (lo dejo para el final del bloque 3 si lo quieres; las mesas ya tienen `pos_x/pos_y`).
-3. **Apariencia**: el editor de temas.
+2. **Salón y mesero** ✅ (commit): zonas y mesas, medios de pago con comisión, `GET /bootstrap/mesero` y las pantallas del mesero (mesas y carta).
+3. **Apariencia del personal** (pendiente, tercer bloque del orden acordado). Ya cubierto por la demo y reutilizable: editor de la carta del cliente con color propio, contraste AA y "Corregir automáticamente", versión oscura generada, vista previa en vivo y "Restaurar por defecto"; pestañas Personal / Carta del cliente. Falta para el personal: generar el tema desde un color base (claro y oscuro), vista previa con piezas reales, aviso de contraste con corrección, colores de estado que sigan claros y "Restaurar por defecto".
+- **Opcional, para después**: plano del salón con arrastrar y soltar (las mesas ya tienen `pos_x/pos_y`).
 
 **Entrega**
 - Admin: categorías (estación, orden), productos, variantes y precios, agotado, adicionales (grupos mín./máx.), zonas y mesas (y plano opcional con arrastrar y soltar), estaciones de cocina y medios de pago con comisión.
@@ -683,7 +700,15 @@ Pedida para mostrarle al jefe antes de seguir con la Fase 2. Solo la parte que v
 **Cómo lo pruebas**: cambia el precio de un perro y mira que aparece en la auditoría y que el celular lo ve tras recargar; marca un producto agotado; crea una zona con 4 mesas; en Apariencia elige un color base, provoca un contraste insuficiente, corrígelo y restaura el tema por defecto.
 **Terminado cuando**: la carta del celular abre en < 1 s con caché; las validaciones se muestran en español; las pruebas de carta pasan (no se borra nada, solo se desactiva); las pruebas del generador y del contraste pasan con paletas aleatorias (ningún par guardado queda por debajo de AA).
 
-### Fase 3 · Pedidos del mesero, cocina en tiempo real y cola offline
+### Fase 3 · Pedidos del mesero, cocina en tiempo real y cola offline 🔶 en curso
+**Hecho (rama HU-IALuisMiguel)**: crear pedido (mesa o llevar), agregar platos, notas, adiciones con cantidad, precios solo del servidor, idempotencia (20 envíos simultáneos = 1 pedido), una mesa con un solo pedido abierto, pedir la cuenta, anular plato o pedido con motivo, "Salió", comandas por estación sin precios.
+**Pendiente**:
+1. **Cocina en tiempo real por WebSocket** (salas por restaurante y estación, `rev`); hoy la cocina pregunta cada 5 s.
+2. **Cola sin WiFi** en el celular del mesero (IndexedDB, clave fija, reintentos con espera creciente, "agregar → crear", Web Locks, indicador de envío).
+3. **Regla de caja cerrada**: sin turno abierto no hay pedidos (con un turno de prueba abierto por semilla hasta la Fase 4).
+4. **Simulador v1**.
+- También falta de la entrega original: mover de mesa, unir mesas o pedidos, reasignar mesero, y la cola "qué llevar" del mesero.
+
 **Entrega**
 - Crear pedido (mesa, llevar), agregar, notas, adicionales; **precios solo del servidor**; **idempotencia**; "caja cerrada → no hay pedidos" (con un turno de prueba abierto por semilla hasta la Fase 4).
 - Ocupación derivada de mesas; pedir la cuenta; mover de mesa, unir mesas o pedidos, reasignar mesero; anular plato o pedido con motivo.
@@ -740,8 +765,14 @@ Pedida para mostrarle al jefe antes de seguir con la Fase 2. Solo la parte que v
 **Cómo lo pruebas**: modo avión con la app abierta y también cerrada (abrir desde el icono), tomar pedidos, volver a la red; imprimir la precuenta y el Z desde el navegador (papel o PDF); restaurar el respaldo en una base vacía.
 **Terminado cuando**: el escenario sin red no pierde ni duplica nada, el respaldo se restaura y cuadra, y se cumplen las metas de rendimiento.
 
-### Fase 8 · Pedido por QR del cliente
+### Fase 8 · Pedido por QR del cliente 🔶 adelantada en parte
 Carta pública ligera (segunda app), solicitudes que valida la mesera, límites de uso, rotar o revocar el QR, imprimir los QR, todos los mensajes de error para el cliente. Pruebas de ataque (cuerpo enorme, tokens falsos, abuso) y de concurrencia de validación.
+- **Hecho (rama HU-IALuisMiguel)**: carta pública (demo), enviar desde la mesa, aprobar o rechazar, vencimiento y tope de pendientes, imprimir los QR, código de mesa con aleatoriedad criptográfica.
+- **Falta**: rotar o revocar el QR de una mesa desde Administración y las pruebas de ataque y abuso.
+
+### Pendientes técnicos anotados
+- **Migrar fotos a bucket** (compatible con S3, p. ej. Cloudflare R2): las fotos ya pasan por `AlmacenamientoArchivos` (`pos-api/src/modules/media/storage.ts`); falta la implementación del bucket (`MEDIA_DRIVER`) y copiar las fotos existentes.
+- **Tipos generados en la web**: la API ya declara sus respuestas en zod y genera `openapi.json` (`npm run openapi`); falta generar los tipos en `pos-web` (`openapi-typescript`) y que el build falle si no están al día.
 
 ### Después (fuera de este plan)
 Despliegue en la nube, facturación electrónica DIAN y varias sedes con interfaz propia. No se migran datos de Supabase: se arranca limpio (decisión 8).

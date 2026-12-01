@@ -3,7 +3,13 @@ import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { tenants } from '../src/core/db/schema';
 import { newId } from '../src/core/ids';
-import { bearer, createTenant, createTestApp, login, type TestTenant } from './app';
+import {
+  bearer,
+  createTenant,
+  createTestApp,
+  login,
+  type TestTenant,
+} from './app';
 import { ownerDb } from './helpers';
 
 describe('Puntos Continental: el cliente acumula y la caja canjea', () => {
@@ -31,14 +37,23 @@ describe('Puntos Continental: el cliente acumula y la caja canjea', () => {
     const p = phone();
     const res = await http()
       .post(`${base()}/registro`)
-      .send({ name: 'Ana Pérez', phone: `+57 ${p}`, address: 'Calle 1 # 2-3', pin: '1234' })
+      .send({
+        name: 'Ana Pérez',
+        phone: `+57 ${p}`,
+        address: 'Calle 1 # 2-3',
+        pin: '1234',
+      })
       .expect(201);
     return { phone: p, token: res.body.token as string, me: res.body.me };
   }
 
   const newCode = async (token: string) =>
-    (await http().post(`${base()}/yo/codigo`).set('X-Cliente', token).expect(200)).body
-      .code as string;
+    (
+      await http()
+        .post(`${base()}/yo/codigo`)
+        .set('X-Cliente', token)
+        .expect(200)
+    ).body.code as string;
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -46,7 +61,10 @@ describe('Puntos Continental: el cliente acumula y la caja canjea', () => {
     code = `pt-${newId().slice(-12)}`;
     const { db, pool } = ownerDb();
     try {
-      await db.update(tenants).set({ publicCode: code }).where(eq(tenants.id, t.tenantId));
+      await db
+        .update(tenants)
+        .set({ publicCode: code })
+        .where(eq(tenants.id, t.tenantId));
     } finally {
       await pool.end();
     }
@@ -67,7 +85,11 @@ describe('Puntos Continental: el cliente acumula y la caja canjea', () => {
   });
 
   it('solo el administrador cambia las reglas', async () => {
-    await http().put('/api/loyalty/settings').set(bearer(cajero)).send(settings()).expect(403);
+    await http()
+      .put('/api/loyalty/settings')
+      .set(bearer(cajero))
+      .send(settings())
+      .expect(403);
     const res = await http()
       .put('/api/loyalty/settings')
       .set(bearer(admin))
@@ -104,10 +126,19 @@ describe('Puntos Continental: el cliente acumula y la caja canjea', () => {
       .post(`${base()}/ingreso`)
       .send({ phone: c.phone, pin: '1234' })
       .expect(200);
-    await http().get(`${base()}/yo`).set('X-Cliente', ok.body.token).expect(200);
+    await http()
+      .get(`${base()}/yo`)
+      .set('X-Cliente', ok.body.token)
+      .expect(200);
     await http().get(`${base()}/yo`).expect(401);
-    await http().post(`${base()}/salir`).set('X-Cliente', ok.body.token).expect(200);
-    const gone = await http().get(`${base()}/yo`).set('X-Cliente', ok.body.token).expect(401);
+    await http()
+      .post(`${base()}/salir`)
+      .set('X-Cliente', ok.body.token)
+      .expect(200);
+    const gone = await http()
+      .get(`${base()}/yo`)
+      .set('X-Cliente', ok.body.token)
+      .expect(401);
     expect(gone.body.code).toBe('SIN_SESION_CLIENTE');
   });
 
@@ -122,7 +153,10 @@ describe('Puntos Continental: el cliente acumula y la caja canjea', () => {
       .get(`/api/loyalty/codes/${k.toLowerCase()}`)
       .set(bearer(cajero))
       .expect(200);
-    expect(card.body).toMatchObject({ customer: { phone: c.phone }, balance: 0 });
+    expect(card.body).toMatchObject({
+      customer: { phone: c.phone },
+      balance: 0,
+    });
 
     const small = await http()
       .post('/api/loyalty/earn')
@@ -163,13 +197,19 @@ describe('Puntos Continental: el cliente acumula y la caja canjea', () => {
       .expect(404);
     expect(again.body.code).toBe('CODIGO_INVALIDO');
 
-    const me = await http().get(`${base()}/yo`).set('X-Cliente', c.token).expect(200);
+    const me = await http()
+      .get(`${base()}/yo`)
+      .set('X-Cliente', c.token)
+      .expect(200);
     expect(me.body).toMatchObject({
       balance: 15,
       valueCop: 150,
       nextExpiry: { points: 15 },
     });
-    expect(me.body.entries.map((e: { kind: string }) => e.kind)).toEqual(['CANJE', 'ACUMULA']);
+    expect(me.body.entries.map((e: { kind: string }) => e.kind)).toEqual([
+      'CANJE',
+      'ACUMULA',
+    ]);
   });
 
   it('dos canjes a la vez con dos códigos no gastan los mismos puntos', async () => {
@@ -183,7 +223,10 @@ describe('Puntos Continental: el cliente acumula y la caja canjea', () => {
     const [a, b] = [await newCode(c.token), await newCode(c.token)];
     const res = await Promise.all(
       [a, b].map((k) =>
-        http().post('/api/loyalty/redeem').set(bearer(cajero)).send({ code: k, points: 15 }),
+        http()
+          .post('/api/loyalty/redeem')
+          .set(bearer(cajero))
+          .send({ code: k, points: 15 }),
       ),
     );
     expect(res.map((r) => r.status).sort()).toEqual([200, 422]);
@@ -194,15 +237,25 @@ describe('Puntos Continental: el cliente acumula y la caja canjea', () => {
     const k = await newCode(c.token);
     const other = await createTenant('Otro');
     const otherCajero = (await login(app, other.cajero)).token;
-    await http().get(`/api/loyalty/codes/${k}`).set(bearer(otherCajero)).expect(404);
-    const list = await http().get('/api/loyalty/customers').set(bearer(otherCajero)).expect(200);
+    await http()
+      .get(`/api/loyalty/codes/${k}`)
+      .set(bearer(otherCajero))
+      .expect(404);
+    const list = await http()
+      .get('/api/loyalty/customers')
+      .set(bearer(otherCajero))
+      .expect(200);
     expect(list.body.customers).toEqual([]);
     const mine = await http()
       .get(`/api/loyalty/customers?q=${c.phone.slice(-4)}`)
       .set(bearer(cajero))
       .expect(200);
     expect(mine.body.customers).toEqual([
-      expect.objectContaining({ phone: c.phone, address: 'Calle 1 # 2-3', balance: 0 }),
+      expect.objectContaining({
+        phone: c.phone,
+        address: 'Calle 1 # 2-3',
+        balance: 0,
+      }),
     ]);
   });
 });

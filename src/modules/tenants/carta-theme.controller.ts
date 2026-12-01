@@ -85,7 +85,7 @@ export type UpdateCartaTheme = z.infer<typeof updateCartaThemeSchema>;
 /** Contrato: src/core/api/contract.ts. */
 export type CartaThemeView = z.infer<typeof cartaThemeViewSchema>;
 
-export const DEFAULT_CARTA_THEME = { fondo: 'negra', color: 'dorado' } as const;
+export const DEFAULT_CARTA_THEME = { fondo: 'clara', color: 'tomate' } as const;
 
 async function readCartaTheme(
   tx: Tx,

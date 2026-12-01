@@ -157,11 +157,11 @@
           },
           "fondo": {
             "enum": [
-              "negra",
               "clara",
               "gris",
               "vainilla",
-              "oscura"
+              "oscura",
+              "negra"
             ],
             "type": "string"
           },
@@ -1592,11 +1592,11 @@
               },
               "fondo": {
                 "enum": [
-                  "negra",
                   "clara",
                   "gris",
                   "vainilla",
-                  "oscura"
+                  "oscura",
+                  "negra"
                 ],
                 "type": "string"
               }
@@ -6117,13 +6117,13 @@
                   },
                   "preset": {
                     "enum": [
-                      "continental",
                       "indigo",
                       "brasa",
                       "bosque",
                       "oceano",
                       "grafito",
-                      "alto-contraste"
+                      "alto-contraste",
+                      "continental"
                     ],
                     "type": "string"
                   }
@@ -6188,11 +6188,11 @@
                   },
                   "fondo": {
                     "enum": [
-                      "negra",
                       "clara",
                       "gris",
                       "vainilla",
-                      "oscura"
+                      "oscura",
+                      "negra"
                     ],
                     "type": "string"
                   }

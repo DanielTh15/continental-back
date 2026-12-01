@@ -5,7 +5,11 @@ import { fullNameSchema } from '../../core/auth/passwords';
 export const phoneSchema = z
   .string({ message: 'Escribe tu celular' })
   .transform((v) => v.replace(/[\s().-]/g, '').replace(/^\+?57(?=3\d{9}$)/, ''))
-  .pipe(z.string().regex(/^3\d{9}$/, 'Escribe tu celular de 10 dígitos (empieza por 3)'));
+  .pipe(
+    z
+      .string()
+      .regex(/^3\d{9}$/, 'Escribe tu celular de 10 dígitos (empieza por 3)'),
+  );
 
 export const pinSchema = z
   .string({ message: 'Escribe tu PIN' })
@@ -24,7 +28,10 @@ export const registerSchema = z.strictObject({
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
-export const loginSchema = z.strictObject({ phone: phoneSchema, pin: pinSchema });
+export const loginSchema = z.strictObject({
+  phone: phoneSchema,
+  pin: pinSchema,
+});
 export type LoginInput = z.infer<typeof loginSchema>;
 
 export const loyaltySettingsSchema = z.strictObject({
@@ -56,7 +63,14 @@ export type LoyaltySettingsInput = z.infer<typeof loyaltySettingsSchema>;
 export const loyaltyCodeSchema = z
   .string({ message: 'Escribe el código del cliente' })
   .transform((v) => v.replace(/[\s-]/g, '').toUpperCase())
-  .pipe(z.string().regex(/^[A-HJ-NP-Z2-9]{8}$/, 'El código del cliente son 8 letras y números'));
+  .pipe(
+    z
+      .string()
+      .regex(
+        /^[A-HJ-NP-Z2-9]{8}$/,
+        'El código del cliente son 8 letras y números',
+      ),
+  );
 
 export const earnSchema = z.strictObject({
   code: loyaltyCodeSchema,
@@ -65,7 +79,12 @@ export const earnSchema = z.strictObject({
     .int('Usa pesos enteros')
     .min(1, 'Escribe el valor de la compra')
     .max(100_000_000, 'Valor demasiado alto'),
-  note: z.string().trim().max(140).transform((v) => v || null).nullish(),
+  note: z
+    .string()
+    .trim()
+    .max(140)
+    .transform((v) => v || null)
+    .nullish(),
 });
 export type EarnInput = z.infer<typeof earnSchema>;
 

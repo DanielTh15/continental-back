@@ -300,13 +300,12 @@ export const diningTables = pos.table(
     posY: integer(),
     /**
      * Código del QR pegado en la mesa (/c/<restaurante>?mesa=<código>): el cliente pide desde ahí sin
-     * iniciar sesión. Al azar, para que no se adivine la mesa de otro.
+     * iniciar sesión. Aleatoriedad criptográfica (gen_random_uuid usa el generador seguro de
+     * Postgres; 122 bits al azar en 32 caracteres), para que no se adivine la mesa de otro.
      */
     qrToken: text()
       .notNull()
-      .default(
-        sql`substr(md5(random()::text || clock_timestamp()::text), 1, 12)`,
-      ),
+      .default(sql`replace(gen_random_uuid()::text, '-', '')`),
     createdAt: createdAt(),
   },
   (t) => [

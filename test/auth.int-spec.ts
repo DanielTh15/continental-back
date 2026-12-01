@@ -40,7 +40,7 @@ describe('sesión: login, renovación, salida y cambio de clave', () => {
       },
       tenant: { id: t.tenantId, name: t.name, active: true },
       support: null,
-      theme: { preset: 'continental', defaultMode: 'dark' },
+      theme: { preset: 'indigo', defaultMode: 'system' },
     });
     expect(JSON.stringify(res.body)).not.toMatch(
       /scrypt|passwordHash|refreshToken/,

@@ -46,8 +46,8 @@ describe('semilla del restaurante DEMO', () => {
         .where(eq(s.tenants.id, DEMO_TENANT_ID));
       expect(tenant).toEqual({
         code: DEMO_PUBLIC_CODE,
-        fondo: 'negra',
-        color: 'dorado',
+        fondo: 'clara',
+        color: 'tomate',
       });
     } finally {
       await pool.end();

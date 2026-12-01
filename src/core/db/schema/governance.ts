@@ -14,13 +14,13 @@ import { tenants, users } from './platform';
 
 /** Temas predefinidos (los colores de cada uno viven en la web: pos-web/src/app/core/theme/presets.ts). */
 export const THEME_PRESETS = [
-  'continental',
   'indigo',
   'brasa',
   'bosque',
   'oceano',
   'grafito',
   'alto-contraste',
+  'continental',
 ] as const;
 export type ThemePreset = (typeof THEME_PRESETS)[number];
 /**
@@ -28,20 +28,22 @@ export type ThemePreset = (typeof THEME_PRESETS)[number];
  * valores de cada uno viven en pos-web/src/shared/theme/carta-presets.ts). Va aparte del tema del
  * personal: cambiar uno no toca las pantallas del otro. El color puede ser uno propio (#rrggbb).
  */
+/** "negra" es el fondo de Continental (negro con dorado). El de fábrica es "clara". */
 export const CARTA_FONDOS = [
-  'negra',
   'clara',
   'gris',
   'vainilla',
   'oscura',
+  'negra',
 ] as const;
 export type CartaFondo = (typeof CARTA_FONDOS)[number];
+/** "dorado" es el color de Continental. El de fábrica es "tomate". */
 export const CARTA_COLORES = [
-  'dorado',
   'tomate',
   'naranja',
   'verde',
   'azul',
+  'dorado',
 ] as const;
 export type CartaColorId = (typeof CARTA_COLORES)[number];
 export const CARTA_HEX_RE = /^#[0-9a-f]{6}$/;
@@ -55,13 +57,13 @@ export const tenantThemes = pos.table(
     tenantId: uuid()
       .primaryKey()
       .references(() => tenants.id),
-    preset: text().notNull().default('continental'),
-    defaultMode: text().notNull().default('dark'),
+    preset: text().notNull().default('indigo'),
+    defaultMode: text().notNull().default('system'),
     tokens: jsonb(),
     /** Apariencia de la carta pública (el cliente): fondo y color de botones y precios. */
-    cartaFondo: text().notNull().default('negra'),
+    cartaFondo: text().notNull().default('clara'),
     /** Uno de CARTA_COLORES o uno propio en hexadecimal (#rrggbb, minúsculas). */
-    cartaColor: text().notNull().default('dorado'),
+    cartaColor: text().notNull().default('tomate'),
     version: integer().notNull().default(1),
     updatedBy: uuid().references(() => users.id),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

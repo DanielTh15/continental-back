@@ -12,8 +12,8 @@ import type { z } from 'zod';
 export type ThemeView = z.infer<typeof themeViewSchema>;
 
 export const DEFAULT_THEME: ThemeView = {
-  preset: 'continental',
-  defaultMode: 'dark',
+  preset: 'indigo',
+  defaultMode: 'system',
   version: 0,
 };
 

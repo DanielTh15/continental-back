@@ -104,7 +104,7 @@ describe('carta pública (sin sesión, solo lectura)', () => {
     const res = await http().get(`/api/public/carta/${code}`).expect(200);
     expect(res.body).toMatchObject({
       restaurant: { code, name: t.name, logo: null, cover: null },
-      theme: { fondo: 'negra', color: 'dorado' },
+      theme: { fondo: 'clara', color: 'tomate' },
       featured: [],
       categories: [
         {
