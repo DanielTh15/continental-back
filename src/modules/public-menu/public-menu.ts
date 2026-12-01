@@ -281,8 +281,8 @@ export class PublicMenuService {
           cover: imageUrls(tenant?.coverKey ?? null),
         },
         theme: {
-          fondo: (theme?.fondo ?? 'negra') as CartaFondo,
-          color: theme?.color ?? 'dorado',
+          fondo: (theme?.fondo ?? 'arena') as CartaFondo,
+          color: theme?.color ?? 'coral',
         },
         featured,
         categories,

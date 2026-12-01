@@ -13,7 +13,7 @@ export type ThemeView = z.infer<typeof themeViewSchema>;
 
 export const DEFAULT_THEME: ThemeView = {
   preset: 'continental',
-  defaultMode: 'dark',
+  defaultMode: 'light',
   customColor: null,
   version: 0,
 };

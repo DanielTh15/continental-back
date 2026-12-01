@@ -381,7 +381,8 @@
               "clara",
               "gris",
               "vainilla",
-              "oscura"
+              "oscura",
+              "arena"
             ],
             "type": "string"
           },
@@ -2779,7 +2780,8 @@
                   "clara",
                   "gris",
                   "vainilla",
-                  "oscura"
+                  "oscura",
+                  "arena"
                 ],
                 "type": "string"
               }
@@ -10166,7 +10168,8 @@
                       "bosque",
                       "oceano",
                       "grafito",
-                      "alto-contraste"
+                      "alto-contraste",
+                      "noche"
                     ],
                     "type": "string"
                   }
@@ -10235,7 +10238,8 @@
                       "clara",
                       "gris",
                       "vainilla",
-                      "oscura"
+                      "oscura",
+                      "arena"
                     ],
                     "type": "string"
                   }

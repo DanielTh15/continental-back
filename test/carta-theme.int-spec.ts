@@ -108,14 +108,14 @@ describe('apariencia de la carta del cliente', () => {
   });
   afterAll(() => app.close());
 
-  it('empieza en negra + dorado y trae el código para "Ver la carta"', async () => {
+  it('empieza en arena + coral (la paleta nueva) y trae el código para "Ver la carta"', async () => {
     const res = await http()
       .get('/api/theme/carta')
       .set(bearer(admin))
       .expect(200);
     expect(res.body).toMatchObject({
-      fondo: 'negra',
-      color: 'dorado',
+      fondo: 'arena',
+      color: 'coral',
       publicCode: code,
     });
   });
@@ -138,7 +138,7 @@ describe('apariencia de la carta del cliente', () => {
 
     const audit = await auditActions(t.tenantId, 'CARTA_APARIENCIA_CAMBIADA');
     expect(audit.at(-1)).toEqual({
-      before: { fondo: 'negra', color: 'dorado' },
+      before: { fondo: 'arena', color: 'coral' },
       after: { fondo: 'oscura', color: 'verde' },
     });
     // El tema del personal no cambia.

@@ -34,6 +34,7 @@ const LIGHT_SURFACES: Record<
   clara: ['#ffffff', '#f6f3f1'],
   gris: ['#f4f4f5', '#ffffff'],
   vainilla: ['#fffcf2', '#fbf4df'],
+  arena: ['#efe8dd', '#f9f5ef'],
 };
 
 /** Contraste WCAG 2.x entre dos colores #rrggbb (1 a 21). */
@@ -85,7 +86,7 @@ export type UpdateCartaTheme = z.infer<typeof updateCartaThemeSchema>;
 /** Contrato: src/core/api/contract.ts. */
 export type CartaThemeView = z.infer<typeof cartaThemeViewSchema>;
 
-export const DEFAULT_CARTA_THEME = { fondo: 'negra', color: 'dorado' } as const;
+export const DEFAULT_CARTA_THEME = { fondo: 'arena', color: 'coral' } as const;
 
 async function readCartaTheme(
   tx: Tx,

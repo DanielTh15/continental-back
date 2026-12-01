@@ -1,0 +1,163 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b6a256c4-261a-4095-ae67-2054c5bc0d4e",
+  "prevIds": [
+    "a38de71b-31b1-44a6-96d0-48fceefcba44"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "default_mode"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.default_mode.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.default_mode"
+      ],
+      "sqlHash": "31e6fd6ed2500613"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_fondo"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.carta_fondo.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_fondo"
+      ],
+      "sqlHash": "7c4125c9cbb75b42"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_color"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.carta_color.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_color"
+      ],
+      "sqlHash": "780d0ec63dad9180"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_preset"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.preset",
+        "e|col|pos.tenant_themes.preset"
+      ],
+      "sqlHash": "3be69b3f100a4b33"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_carta_fondo"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_fondo",
+        "e|col|pos.tenant_themes.carta_fondo"
+      ],
+      "sqlHash": "d792099a27f008ed"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_carta_color"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_color",
+        "e|col|pos.tenant_themes.carta_color"
+      ],
+      "sqlHash": "3c82f4d0b6cb2f89"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"default_mode\"]",
+      "set": {
+        "default": "'light'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"carta_fondo\"]",
+      "set": {
+        "default": "'arena'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"carta_color\"]",
+      "set": {
+        "default": "'coral'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"pos\",\"tenant_themes\",\"tenant_themes_preset\"]",
+      "set": {
+        "value": "preset in ('continental', 'indigo', 'brasa', 'bosque', 'oceano', 'grafito', 'alto-contraste', 'noche')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"pos\",\"tenant_themes\",\"tenant_themes_carta_fondo\"]",
+      "set": {
+        "value": "carta_fondo in ('negra', 'clara', 'gris', 'vainilla', 'oscura', 'arena')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"pos\",\"tenant_themes\",\"tenant_themes_carta_color\"]",
+      "set": {
+        "value": "carta_color in ('dorado', 'tomate', 'naranja', 'verde', 'azul', 'coral') or carta_color ~ '^#[0-9a-f]{6}$'"
+      }
+    }
+  ]
+}

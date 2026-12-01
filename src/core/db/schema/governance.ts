@@ -21,6 +21,7 @@ export const THEME_PRESETS = [
   'oceano',
   'grafito',
   'alto-contraste',
+  'noche',
 ] as const;
 export type ThemePreset = (typeof THEME_PRESETS)[number];
 /**
@@ -34,6 +35,7 @@ export const CARTA_FONDOS = [
   'gris',
   'vainilla',
   'oscura',
+  'arena',
 ] as const;
 export type CartaFondo = (typeof CARTA_FONDOS)[number];
 export const CARTA_COLORES = [
@@ -42,6 +44,7 @@ export const CARTA_COLORES = [
   'naranja',
   'verde',
   'azul',
+  'coral',
 ] as const;
 export type CartaColorId = (typeof CARTA_COLORES)[number];
 export const CARTA_HEX_RE = /^#[0-9a-f]{6}$/;
@@ -56,12 +59,12 @@ export const tenantThemes = pos.table(
       .primaryKey()
       .references(() => tenants.id),
     preset: text().notNull().default('continental'),
-    defaultMode: text().notNull().default('dark'),
+    defaultMode: text().notNull().default('light'),
     tokens: jsonb(),
     /** Apariencia de la carta pública (el cliente): fondo y color de botones y precios. */
-    cartaFondo: text().notNull().default('negra'),
+    cartaFondo: text().notNull().default('arena'),
     /** Uno de CARTA_COLORES o uno propio en hexadecimal (#rrggbb, minúsculas). */
-    cartaColor: text().notNull().default('dorado'),
+    cartaColor: text().notNull().default('coral'),
     version: integer().notNull().default(1),
     updatedBy: uuid().references(() => users.id),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
