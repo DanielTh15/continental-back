@@ -89,7 +89,7 @@ export type CartaThemeView = z.infer<typeof cartaThemeViewSchema>;
 
 export const DEFAULT_CARTA_THEME = {
   fondo: 'carbon',
-  color: 'naranja',
+  color: 'coral',
 } as const;
 
 async function readCartaTheme(

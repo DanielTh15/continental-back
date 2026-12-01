@@ -282,7 +282,7 @@ export class PublicMenuService {
         },
         theme: {
           fondo: (theme?.fondo ?? 'carbon') as CartaFondo,
-          color: theme?.color ?? 'naranja',
+          color: theme?.color ?? 'coral',
         },
         featured,
         categories,
