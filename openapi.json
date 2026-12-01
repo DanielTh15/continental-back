@@ -2735,6 +2735,12 @@
             },
             "type": "array"
           },
+          "popular": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "restaurant": {
             "additionalProperties": false,
             "properties": {
@@ -2803,6 +2809,7 @@
           "restaurant",
           "theme",
           "featured",
+          "popular",
           "categories",
           "modifierGroups"
         ],

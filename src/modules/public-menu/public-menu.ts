@@ -20,6 +20,7 @@ import {
   type CartaFondo,
   menuCategories,
   modifierGroups,
+  orderLines,
   modifiers,
   productModifierGroups,
   products,
@@ -272,6 +273,32 @@ export class PublicMenuService {
         .sort((a, b) => (a.featuredRank ?? 0) - (b.featuredRank ?? 0))
         .map((p) => p.id);
 
+      // Lo más pedido (30 días, sin anulados): solo ids de platos que se pueden pedir ahora.
+      const ranked = await tx
+        .select({
+          productId: productVariants.productId,
+          qty: sql<number>`sum(${orderLines.qty})`.mapWith(Number),
+        })
+        .from(orderLines)
+        .innerJoin(
+          productVariants,
+          eq(productVariants.id, orderLines.variantId),
+        )
+        .where(
+          and(
+            eq(orderLines.tenantId, t),
+            sql`${orderLines.status} <> 'ANULADO'`,
+            sql`${orderLines.firedAt} >= now() - interval '30 days'`,
+          ),
+        )
+        .groupBy(productVariants.productId)
+        .orderBy(sql`2 desc`)
+        .limit(20);
+      const popular = ranked
+        .map((r) => r.productId)
+        .filter((pid) => available.has(pid))
+        .slice(0, 6);
+
       return {
         version,
         restaurant: {
@@ -285,6 +312,7 @@ export class PublicMenuService {
           color: theme?.color ?? 'naranja',
         },
         featured,
+        popular,
         categories,
         modifierGroups: groupList,
       };

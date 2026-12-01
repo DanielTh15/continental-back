@@ -29,6 +29,7 @@ const ALLOWED_KEYS: Record<string, string[]> = {
     'restaurant',
     'theme',
     'featured',
+    'popular',
     'categories',
     'modifierGroups',
   ],
@@ -115,6 +116,7 @@ describe('carta pública (sin sesión, solo lectura)', () => {
       restaurant: { code, name: t.name, logo: null, cover: null },
       theme: { fondo: 'carbon', color: 'naranja' },
       featured: [],
+      popular: [],
       categories: [
         {
           id: m.categoryId,

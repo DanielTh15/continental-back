@@ -372,6 +372,8 @@ export const publicCartaSchema = obj({
   }),
   /** Destacados para el carrusel de la portada, en su orden (solo los disponibles). */
   featured: z.array(id),
+  /** Lo más pedido en los últimos 30 días (hasta 6 platos disponibles, de más a menos pedido). */
+  popular: z.array(id),
   categories: z.array(
     obj({
       id,
