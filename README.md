@@ -104,6 +104,11 @@ Al cambiar una respuesta: ajusta su esquema en `contract.ts` → `npm run openap
 | `PUT /api/menu/featured` | administrador | Platos destacados en la carta pública (el carrusel de la portada): `{ productIds }`, hasta 5, en orden; lista vacía = ninguno. Solo platos activos del restaurante (`422 DESTACADO_INVALIDO`). Auditado (`DESTACADOS_CAMBIADOS`). |
 | `GET /api/public/carta/:codigo` | público (sin sesión) | Carta que ve el cliente, **solo lectura**: nombres, descripciones, precios, agotado, colores de categoría, adicionales, la apariencia (`theme`) y los destacados disponibles en orden (`featured`). Nada de estaciones, costos, personal ni configuración. Un código desconocido o un restaurante desactivado → `404 CARTA_NO_ENCONTRADA`. `ETag` + `Cache-Control: public, no-cache` (siempre se revalida: 304 sin cuerpo si no cambió, y un cambio de Apariencia se ve al volver a abrirla); límite de 120 por minuto por IP. El DEMO tiene el código `demo`. |
 
+## Copias de seguridad
+
+- `scripts/respaldo.sh [carpeta]`: `pg_dump` comprimido en `respaldos/` (ignorada por git); guarda los últimos 14. Con `RESPALDO_CLAVE` sale cifrado con AES-256 (`.dump.enc`) para guardarlo fuera del local. Programarlo cada noche (cron: `0 3 * * * cd /ruta/pos-api && scripts/respaldo.sh`).
+- `scripts/probar-respaldo.sh <archivo>`: lo restaura en una base temporal, compara las filas de cada tabla con la base y la borra. El rol de `MIGRATIONS_URL` necesita `CREATEDB` (`alter role pos_owner createdb`). Un respaldo que no se prueba no sirve: correrlo al menos cada semana.
+
 ## Reglas que el código hace cumplir
 
 - **Permisos en la API, no en la pantalla.** Toda ruta sin `@Can(...)` se **niega por defecto** (`@nestjs/authorization`). Orden de los guards: autenticación → permisos por rol → reglas de acceso (restaurante desactivado, clave temporal, modo soporte solo lectura) → límite de peticiones.
