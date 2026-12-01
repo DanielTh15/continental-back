@@ -28,7 +28,7 @@ import { cartaThemeViewSchema } from '../../core/api/contract';
  * oscuro la carta usa una versión aclarada del color, que la web genera ya con contraste AA.
  */
 const LIGHT_SURFACES: Record<
-  Exclude<CartaFondo, 'oscura' | 'negra'>,
+  Exclude<CartaFondo, 'oscura' | 'negra' | 'carbon'>,
   string[]
 > = {
   clara: ['#ffffff', '#f6f3f1'],
@@ -62,7 +62,8 @@ export function customColorProblem(
 ): string | null {
   if (contrastRatio('#ffffff', color) < 4.5)
     return 'El texto blanco de los botones no se lee sobre ese color: elige uno más oscuro.';
-  if (fondo === 'oscura' || fondo === 'negra') return null;
+  if (fondo === 'oscura' || fondo === 'negra' || fondo === 'carbon')
+    return null;
   if (LIGHT_SURFACES[fondo].some((bg) => contrastRatio(color, bg) < 4.5))
     return 'Los precios no se leen sobre el fondo con ese color: elige uno más oscuro.';
   return null;
@@ -86,7 +87,10 @@ export type UpdateCartaTheme = z.infer<typeof updateCartaThemeSchema>;
 /** Contrato: src/core/api/contract.ts. */
 export type CartaThemeView = z.infer<typeof cartaThemeViewSchema>;
 
-export const DEFAULT_CARTA_THEME = { fondo: 'arena', color: 'coral' } as const;
+export const DEFAULT_CARTA_THEME = {
+  fondo: 'carbon',
+  color: 'naranja',
+} as const;
 
 async function readCartaTheme(
   tx: Tx,

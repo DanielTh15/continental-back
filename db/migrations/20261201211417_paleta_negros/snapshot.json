@@ -1,0 +1,113 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "efa8dbfa-0615-4ec7-a5ce-000693d38fa2",
+  "prevIds": [
+    "b6a256c4-261a-4095-ae67-2054c5bc0d4e"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "default_mode"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.default_mode.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.default_mode"
+      ],
+      "sqlHash": "0af9231250de9b47"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_fondo"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.carta_fondo.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_fondo"
+      ],
+      "sqlHash": "29a82d162275fe72"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_color"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.carta_color.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_color"
+      ],
+      "sqlHash": "46691d0dca21c7e8"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_themes"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_themes.tenant_themes_carta_fondo"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_fondo",
+        "e|col|pos.tenant_themes.carta_fondo"
+      ],
+      "sqlHash": "abdeb05cd11d125c"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"default_mode\"]",
+      "set": {
+        "default": "'dark'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"carta_fondo\"]",
+      "set": {
+        "default": "'carbon'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"carta_color\"]",
+      "set": {
+        "default": "'naranja'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"pos\",\"tenant_themes\",\"tenant_themes_carta_fondo\"]",
+      "set": {
+        "value": "carta_fondo in ('negra', 'clara', 'gris', 'vainilla', 'oscura', 'arena', 'carbon')"
+      }
+    }
+  ]
+}

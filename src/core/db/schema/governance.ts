@@ -36,6 +36,7 @@ export const CARTA_FONDOS = [
   'vainilla',
   'oscura',
   'arena',
+  'carbon',
 ] as const;
 export type CartaFondo = (typeof CARTA_FONDOS)[number];
 export const CARTA_COLORES = [
@@ -59,12 +60,12 @@ export const tenantThemes = pos.table(
       .primaryKey()
       .references(() => tenants.id),
     preset: text().notNull().default('continental'),
-    defaultMode: text().notNull().default('light'),
+    defaultMode: text().notNull().default('dark'),
     tokens: jsonb(),
     /** Apariencia de la carta pública (el cliente): fondo y color de botones y precios. */
-    cartaFondo: text().notNull().default('arena'),
+    cartaFondo: text().notNull().default('carbon'),
     /** Uno de CARTA_COLORES o uno propio en hexadecimal (#rrggbb, minúsculas). */
-    cartaColor: text().notNull().default('coral'),
+    cartaColor: text().notNull().default('naranja'),
     version: integer().notNull().default(1),
     updatedBy: uuid().references(() => users.id),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

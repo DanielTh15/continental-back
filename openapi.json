@@ -382,7 +382,8 @@
               "gris",
               "vainilla",
               "oscura",
-              "arena"
+              "arena",
+              "carbon"
             ],
             "type": "string"
           },
@@ -2781,7 +2782,8 @@
                   "gris",
                   "vainilla",
                   "oscura",
-                  "arena"
+                  "arena",
+                  "carbon"
                 ],
                 "type": "string"
               }
@@ -10239,7 +10241,8 @@
                       "gris",
                       "vainilla",
                       "oscura",
-                      "arena"
+                      "arena",
+                      "carbon"
                     ],
                     "type": "string"
                   }
