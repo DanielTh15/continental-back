@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2bf18012-f0b5-4e76-adaf-6d66cc0430fe",
+  "prevIds": [
+    "a0ee9a84-9a21-40bf-b21d-bd8bfa1e6e24"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "recipe_items",
+        "removed_at"
+      ],
+      "writes": [
+        "s|col|pos.recipe_items.removed_at",
+        "n|col|pos.recipe_items.removed_at",
+        "e|col|pos.recipe_items.removed_at"
+      ],
+      "reads": [
+        "n|tbl|pos.recipe_items",
+        "n|sch|pos"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "removed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

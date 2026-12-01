@@ -12,6 +12,7 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
+import { onLinesFired, reverseLines } from '../inventory/inventory';
 import type { z } from 'zod';
 import type {
   kitchenBoardSchema,
@@ -197,7 +198,7 @@ export class OrdersService {
           await tx
             .insert(orderTables)
             .values({ tenantId, orderId, tableId: table.id });
-        await this.insertBatch(tx, tenantId, orderId, 1, priced);
+        await this.insertBatch(tx, tenantId, orderId, 1, priced, user.id);
         await tx
           .insert(orderRequests)
           .values({ tenantId, key, orderId, batch: 1 });
@@ -234,7 +235,7 @@ export class OrdersService {
       const order = await this.openOrder(tx, orderId);
       const priced = await this.price(tx, body.lines);
       const batch = order.batches + 1;
-      await this.insertBatch(tx, tenantId, orderId, batch, priced);
+      await this.insertBatch(tx, tenantId, orderId, batch, priced, user.id);
       await tx.insert(orderRequests).values({ tenantId, key, orderId, batch });
       await this.event(tx, tenantId, orderId, user.id, 'PLATOS_AGREGADOS', {
         batch,
@@ -356,6 +357,8 @@ export class OrdersService {
           voidedAfterStart: line.status !== 'PENDIENTE',
         })
         .where(eq(orderLines.id, lineId));
+      if (line.status === 'PENDIENTE')
+        await reverseLines(tx, tenantId, [lineId], user.id);
       await this.recomputeTotal(tx, orderId);
       await this.event(tx, tenantId, orderId, user.id, 'PLATO_ANULADO', {
         lineId,
@@ -378,6 +381,15 @@ export class OrdersService {
           409,
         );
       const now = new Date();
+      const pending = await tx
+        .select({ id: orderLines.id })
+        .from(orderLines)
+        .where(
+          and(
+            eq(orderLines.orderId, orderId),
+            eq(orderLines.status, 'PENDIENTE'),
+          ),
+        );
       await tx
         .update(orderLines)
         .set({
@@ -408,6 +420,12 @@ export class OrdersService {
           closedAt: now,
         })
         .where(eq(orders.id, orderId));
+      await reverseLines(
+        tx,
+        tenantId,
+        pending.map((l) => l.id),
+        user.id,
+      );
       await this.event(tx, tenantId, orderId, user.id, 'PEDIDO_ANULADO', {
         reason: body.reason,
       });
@@ -873,6 +891,7 @@ export class OrdersService {
     orderId: string,
     batch: number,
     priced: PricedLine[],
+    userId: string | null,
   ) {
     await tx.insert(orderLines).values(
       priced.map((p) => ({
@@ -903,6 +922,12 @@ export class OrdersService {
       })),
     );
     if (mods.length) await tx.insert(orderLineModifiers).values(mods);
+    await onLinesFired(
+      tx,
+      tenantId,
+      priced.map((p) => p.id),
+      userId,
+    );
     await tx
       .update(orders)
       .set({ batches: batch })

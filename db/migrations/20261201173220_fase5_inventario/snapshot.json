@@ -1,0 +1,1068 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a0ee9a84-9a21-40bf-b21d-bd8bfa1e6e24",
+  "prevIds": [
+    "a337cda3-f8c8-47d8-b941-f388692c923b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "ingredients"
+      ],
+      "writes": [
+        "s|tbl|pos.ingredients",
+        "n|tbl|pos.ingredients",
+        "e|tbl|pos.ingredients",
+        "n|rel|pos.ingredients",
+        "n|type|pos.ingredients",
+        "n|rel|pos.ingredients_pkey",
+        "n|rel|pos.ingredients_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "inventory_moves"
+      ],
+      "writes": [
+        "s|tbl|pos.inventory_moves",
+        "n|tbl|pos.inventory_moves",
+        "e|tbl|pos.inventory_moves",
+        "n|rel|pos.inventory_moves",
+        "n|type|pos.inventory_moves",
+        "n|rel|pos.inventory_moves_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "recipe_items"
+      ],
+      "writes": [
+        "s|tbl|pos.recipe_items",
+        "n|tbl|pos.recipe_items",
+        "e|tbl|pos.recipe_items",
+        "n|rel|pos.recipe_items",
+        "n|type|pos.recipe_items",
+        "n|rel|pos.recipe_items_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "ingredients",
+        "ingredients_name_uq"
+      ],
+      "writes": [
+        "s|idx|pos.ingredients_name_uq",
+        "n|idx|pos.ingredients_name_uq",
+        "e|idx|pos.ingredients_name_uq",
+        "n|rel|pos.ingredients_name_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.ingredients",
+        "n|sch|pos",
+        "n|col|pos.ingredients.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "inventory_moves",
+        "inventory_moves_ingredient_idx"
+      ],
+      "writes": [
+        "s|idx|pos.inventory_moves_ingredient_idx",
+        "n|idx|pos.inventory_moves_ingredient_idx",
+        "e|idx|pos.inventory_moves_ingredient_idx",
+        "n|rel|pos.inventory_moves_ingredient_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.inventory_moves",
+        "n|sch|pos",
+        "n|col|pos.inventory_moves.ingredient_id",
+        "n|col|pos.inventory_moves.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "inventory_moves",
+        "inventory_moves_line_idx"
+      ],
+      "writes": [
+        "s|idx|pos.inventory_moves_line_idx",
+        "n|idx|pos.inventory_moves_line_idx",
+        "e|idx|pos.inventory_moves_line_idx",
+        "n|rel|pos.inventory_moves_line_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.inventory_moves",
+        "n|sch|pos",
+        "n|col|pos.inventory_moves.order_line_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "ingredients"
+      ],
+      "writes": [
+        "s|fk|pos.ingredients.ingredients_tenant_id_tenants_id_fkey",
+        "n|fk|pos.ingredients.ingredients_tenant_id_tenants_id_fkey",
+        "e|fk|pos.ingredients.ingredients_tenant_id_tenants_id_fkey",
+        "n|con|pos.ingredients.ingredients_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.ingredients",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.ingredients.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "inventory_moves"
+      ],
+      "writes": [
+        "s|fk|pos.inventory_moves.inventory_moves_tenant_id_tenants_id_fkey",
+        "n|fk|pos.inventory_moves.inventory_moves_tenant_id_tenants_id_fkey",
+        "e|fk|pos.inventory_moves.inventory_moves_tenant_id_tenants_id_fkey",
+        "n|con|pos.inventory_moves.inventory_moves_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.inventory_moves",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.inventory_moves.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "inventory_moves"
+      ],
+      "writes": [
+        "s|fk|pos.inventory_moves.inventory_moves_created_by_users_id_fkey",
+        "n|fk|pos.inventory_moves.inventory_moves_created_by_users_id_fkey",
+        "e|fk|pos.inventory_moves.inventory_moves_created_by_users_id_fkey",
+        "n|con|pos.inventory_moves.inventory_moves_created_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.inventory_moves",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.inventory_moves.created_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "inventory_moves"
+      ],
+      "writes": [
+        "s|fk|pos.inventory_moves.inventory_moves_ingredient_id_fk",
+        "n|fk|pos.inventory_moves.inventory_moves_ingredient_id_fk",
+        "e|fk|pos.inventory_moves.inventory_moves_ingredient_id_fk",
+        "n|con|pos.inventory_moves.inventory_moves_ingredient_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.inventory_moves",
+        "n|sch|pos",
+        "n|tbl|pos.ingredients",
+        "n|sch|pos",
+        "n|col|pos.inventory_moves.ingredient_id",
+        "n|col|pos.inventory_moves.tenant_id",
+        "n|col|pos.ingredients.id",
+        "n|col|pos.ingredients.tenant_id",
+        "e|uniqueness|pos.ingredients.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "recipe_items"
+      ],
+      "writes": [
+        "s|fk|pos.recipe_items.recipe_items_tenant_id_tenants_id_fkey",
+        "n|fk|pos.recipe_items.recipe_items_tenant_id_tenants_id_fkey",
+        "e|fk|pos.recipe_items.recipe_items_tenant_id_tenants_id_fkey",
+        "n|con|pos.recipe_items.recipe_items_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.recipe_items",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.recipe_items.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "recipe_items"
+      ],
+      "writes": [
+        "s|fk|pos.recipe_items.recipe_items_variant_id_fk",
+        "n|fk|pos.recipe_items.recipe_items_variant_id_fk",
+        "e|fk|pos.recipe_items.recipe_items_variant_id_fk",
+        "n|con|pos.recipe_items.recipe_items_variant_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.recipe_items",
+        "n|sch|pos",
+        "n|tbl|pos.product_variants",
+        "n|sch|pos",
+        "n|col|pos.recipe_items.variant_id",
+        "n|col|pos.recipe_items.tenant_id",
+        "n|col|pos.product_variants.id",
+        "n|col|pos.product_variants.tenant_id",
+        "e|uniqueness|pos.product_variants.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "recipe_items"
+      ],
+      "writes": [
+        "s|fk|pos.recipe_items.recipe_items_ingredient_id_fk",
+        "n|fk|pos.recipe_items.recipe_items_ingredient_id_fk",
+        "e|fk|pos.recipe_items.recipe_items_ingredient_id_fk",
+        "n|con|pos.recipe_items.recipe_items_ingredient_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.recipe_items",
+        "n|sch|pos",
+        "n|tbl|pos.ingredients",
+        "n|sch|pos",
+        "n|col|pos.recipe_items.ingredient_id",
+        "n|col|pos.recipe_items.tenant_id",
+        "n|col|pos.ingredients.id",
+        "n|col|pos.ingredients.tenant_id",
+        "e|uniqueness|pos.ingredients.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "ingredients",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "inventory_moves",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "recipe_items",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "min_qty",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "unit_cost_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "ingredient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "qty",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "cost_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "order_line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "variant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "ingredient_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "qty",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "ingredients_name_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lower(\"name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_ingredient_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "ingredient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_line_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_line_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "ingredients_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_created_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_ingredient_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "ingredient_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "ingredients",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "recipe_items_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "recipe_items_variant_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "variant_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "product_variants",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "recipe_items_ingredient_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "ingredient_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "ingredients",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "recipe_items_pkey",
+        "columns": [
+          "variant_id",
+          "ingredient_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "ingredients_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "ingredients_id_tenant",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "tenant_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "ingredients_unit",
+        "value": "\"unit\" in ('g', 'ml', 'und')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "ingredients_min",
+        "value": "\"min_qty\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "ingredients_cost",
+        "value": "\"unit_cost_milli\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "ingredients",
+        "name": "ingredients_name_len",
+        "value": "char_length(btrim(\"name\")) between 1 and 60",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_kind",
+        "value": "\"kind\" in ('COMPRA', 'VENTA', 'REVERSA', 'MERMA', 'AJUSTE')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_qty",
+        "value": "\"qty\" <> 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_sign",
+        "value": "(\"kind\" in ('COMPRA', 'REVERSA') and \"qty\" > 0) or (\"kind\" in ('VENTA', 'MERMA') and \"qty\" < 0) or \"kind\" = 'AJUSTE'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "inventory_moves_line",
+        "value": "(\"kind\" in ('VENTA', 'REVERSA')) = (\"order_line_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "recipe_items",
+        "name": "recipe_items_qty",
+        "value": "\"qty\" between 1 and 1000000",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

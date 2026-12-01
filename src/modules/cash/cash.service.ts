@@ -35,6 +35,7 @@ import { inTenant, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
 import { newId } from '../../core/ids';
 import { includedTax, percentOf } from '../../core/money/money';
+import { onOrderPaid } from '../inventory/inventory';
 import { dueOf } from '../orders/orders.service';
 import { readSettings } from '../settings/settings';
 import type {
@@ -418,6 +419,7 @@ export class CashService {
           .update(orderTables)
           .set({ isOpen: false })
           .where(eq(orderTables.orderId, orderId));
+      if (closes) await onOrderPaid(tx, tenantId, orderId, user.id);
       return { changeCop: changeTotal };
     });
   }
