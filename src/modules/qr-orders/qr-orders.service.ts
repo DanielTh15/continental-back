@@ -82,6 +82,9 @@ const notFound = () =>
  * mesero los revisa y, al aprobarlos, pasan a cocina como un pedido normal (con los precios de la
  * carta en ese momento). Si nadie los atiende en `qrTtlMin` minutos, vencen.
  */
+/** Solicitudes pendientes que puede tener una misma mesa al tiempo (freno al abuso). */
+export const MAX_PENDING_PER_TABLE = 3;
+
 @Injectable()
 export class QrOrdersService {
   constructor(
@@ -173,6 +176,25 @@ export class QrOrdersService {
           'El restaurante tiene muchos pedidos por atender en este momento. Espera un momento o pídele al mesero.',
           429,
         );
+      // Una mesa no llena la fila: como mucho MAX_PENDING_PER_TABLE solicitudes esperando a la vez.
+      if (table) {
+        const [{ mine }] = (await tx
+          .select({ mine: sql<number>`count(*)`.mapWith(Number) })
+          .from(qrRequests)
+          .where(
+            and(
+              eq(qrRequests.tableId, table.id),
+              eq(qrRequests.status, 'PENDIENTE'),
+              gt(qrRequests.expiresAt, sql`now()`),
+            ),
+          )) as [{ mine: number }];
+        if (mine >= MAX_PENDING_PER_TABLE)
+          throw new BusinessError(
+            'MESA_CON_PEDIDOS_PENDIENTES',
+            'Tu mesa ya tiene pedidos esperando a que el mesero los revise. Espera un momento.',
+            429,
+          );
+      }
 
       const priced = await this.orders.price(tx, body.lines);
       const lines: StoredLine[] = priced.map((p) => ({

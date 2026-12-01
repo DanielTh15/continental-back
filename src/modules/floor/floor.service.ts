@@ -258,6 +258,26 @@ export class FloorService {
     });
   }
 
+  /**
+   * Cambia el código del QR de la mesa: el impreso deja de servir (si alguien lo copió o se
+   * dañó) y hay que imprimir el nuevo.
+   */
+  async rotateQr(id: string): Promise<TableView> {
+    return this.run(async (tx, tenantId) => {
+      const [row] = await tx
+        .update(diningTables)
+        .set({
+          qrToken: sql`substr(md5(random()::text || clock_timestamp()::text), 1, 12)`,
+        })
+        .where(
+          and(eq(diningTables.id, id), eq(diningTables.tenantId, tenantId)),
+        )
+        .returning();
+      if (!row) throw notFound('esa mesa');
+      return pickTable(row);
+    });
+  }
+
   /** Guarda el plano del salón: la posición de varias mesas a la vez (null las quita del plano). */
   async layout(input: FloorLayout) {
     return this.run(async (tx, tenantId) => {

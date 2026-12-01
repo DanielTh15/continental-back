@@ -746,6 +746,7 @@ Pedida para mostrarle al jefe antes de seguir con la Fase 2. Solo la parte que v
 **Terminado cuando**: el escenario sin red no pierde ni duplica nada, el respaldo se restaura y cuadra, y se cumplen las metas de rendimiento.
 
 ### Fase 8 · Pedido por QR del cliente
+> **Estado 2026-12-01:** cerrada. Ya estaban la carta pública, las solicitudes que valida el mesero, el vencimiento, el tope de pendientes del restaurante y el límite por IP. Se agregó: máximo 3 solicitudes esperando por mesa (`MESA_CON_PEDIDOS_PENDIENTES`), cambiar el código del QR de una mesa (`POST /api/floor/tables/:id/rotate-qr`, el viejo deja de servir) y pruebas de ataque (cuerpo > 64 kB, precios inventados, cantidades raras, códigos falsos, inyección en el número de mesa, ráfaga de envíos) y de aprobación simultánea (el pedido entra una sola vez).
 Carta pública ligera (segunda app), solicitudes que valida la mesera, límites de uso, rotar o revocar el QR, imprimir los QR, todos los mensajes de error para el cliente. Pruebas de ataque (cuerpo enorme, tokens falsos, abuso) y de concurrencia de validación.
 
 ### Después (fuera de este plan)

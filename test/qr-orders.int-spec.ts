@@ -349,4 +349,121 @@ describe('Pedidos desde la carta (QR): el cliente pide, el mesero aprueba', () =
       .set(bearer(otroMesero))
       .expect(404);
   });
+
+  describe('Fase 8 · cierre: límites, rotar el QR y ataques', () => {
+    beforeAll(async () => {
+      // Una app nueva: el límite por IP (30 envíos por minuto) arranca en cero para estas pruebas.
+      await app.close();
+      app = await createTestApp();
+      await enable(true, { maxPending: 40 });
+    });
+
+    it('una mesa no puede tener más de 3 solicitudes esperando', async () => {
+      const mesa = await freshTable();
+      for (let i = 0; i < 3; i++) await ask({ mesa: mesa.token }).expect(201);
+      const res = await ask({ mesa: mesa.token }).expect(429);
+      expect(res.body.code).toBe('MESA_CON_PEDIDOS_PENDIENTES');
+      // Otra mesa sí puede.
+      await ask({ mesa: (await freshTable()).token }).expect(201);
+    });
+
+    it('rotar el QR: el viejo deja de servir y el nuevo funciona; solo el administrador', async () => {
+      const mesa = await freshTable();
+      await http()
+        .get(`/api/public/carta/${code}/mesa/${mesa.token}`)
+        .expect(200);
+      await http()
+        .post(`/api/floor/tables/${mesa.id}/rotate-qr`)
+        .set(bearer(mesero))
+        .expect(403);
+      const r = await http()
+        .post(`/api/floor/tables/${mesa.id}/rotate-qr`)
+        .set(bearer(admin))
+        .expect(200);
+      expect(r.body.qrToken).not.toBe(mesa.token);
+      await http()
+        .get(`/api/public/carta/${code}/mesa/${mesa.token}`)
+        .expect(404);
+      await ask({ mesa: mesa.token }).expect(404);
+      await http()
+        .get(`/api/public/carta/${code}/mesa/${r.body.qrToken}`)
+        .expect(200);
+    });
+
+    it('ataques: cuerpo enorme, precios inventados, cantidades raras, códigos falsos', async () => {
+      const big = 'x'.repeat(70_000);
+      await ask({ customerName: big }).expect(413);
+      // El cliente no manda precios: un campo de más se rechaza (no se ignora en silencio).
+      await http()
+        .post(`/api/public/carta/${code}/pedidos`)
+        .send({
+          key: randomUUID(),
+          customerName: 'Pícaro',
+          lines: [{ variantId: m.variantId, qty: 1, unitPriceCop: 1 }],
+        })
+        .expect(400);
+      await ask({
+        customerName: 'X',
+        lines: [{ variantId: m.variantId, qty: -2 }],
+      }).expect(400);
+      await ask({
+        customerName: 'X',
+        lines: [{ variantId: m.variantId, qty: 1.5 }],
+      }).expect(400);
+      await ask({
+        customerName: 'X',
+        lines: Array.from({ length: 31 }, () => ({
+          variantId: m.variantId,
+          qty: 1,
+        })),
+      }).expect(400);
+      await ask({
+        customerName: 'X',
+        lines: [{ variantId: randomUUID(), qty: 1 }],
+      }).expect((res) => expect([404, 422]).toContain(res.status));
+      await ask({ mesa: 'ZZZ;drop table' }).expect(400);
+      await ask({ mesa: 'abcdef123456' }).expect(404);
+      const sqlish = await ask({ mesaNumero: "1' or '1'='1" });
+      expect([404, 409, 422]).toContain(sqlish.status);
+      await ask({ key: 'no-es-uuid', customerName: 'X' }).expect(400);
+      await http()
+        .post('/api/public/carta/no-existe-este-codigo/pedidos')
+        .send({
+          key: randomUUID(),
+          customerName: 'X',
+          lines: [{ variantId: m.variantId, qty: 1 }],
+        })
+        .expect(404);
+      // Ningún error deja ver detalles internos.
+      const res = await ask({ mesa: 'abcdef123456' });
+      expect(JSON.stringify(res.body)).not.toMatch(
+        /stack|drizzle|select |node_modules/i,
+      );
+    });
+
+    it('dos personas aprueban la misma solicitud a la vez: el pedido entra una sola vez', async () => {
+      const asked = await ask({ customerName: 'Doble' }).expect(201);
+      const otro = (await login(app, t.cajero)).token;
+      const [a, b] = await Promise.all([
+        http()
+          .post(`/api/qr-requests/${asked.body.id}/approve`)
+          .set(bearer(mesero)),
+        http()
+          .post(`/api/qr-requests/${asked.body.id}/approve`)
+          .set(bearer(otro)),
+      ]);
+      // La solicitud es la clave de idempotencia: los dos reciben EL MISMO pedido, sin duplicar platos.
+      expect(a.status).toBeLessThan(300);
+      expect(b.status).toBeLessThan(300);
+      expect(a.body.id).toBe(b.body.id);
+      expect(a.body.lines).toHaveLength(1);
+    });
+
+    it('el límite por minuto frena a quien manda pedidos sin parar', async () => {
+      let limited = false;
+      for (let i = 0; i < 35 && !limited; i++)
+        limited = (await ask({ customerName: `Spam ${i}` })).status === 429;
+      expect(limited).toBe(true);
+    });
+  });
 });

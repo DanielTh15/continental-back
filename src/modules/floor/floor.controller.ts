@@ -97,4 +97,12 @@ export class FloorController {
   layout(@Body({ schema: floorLayoutSchema }) body: FloorLayout) {
     return this.floor.layout(body);
   }
+
+  /** Nuevo QR para la mesa: el anterior deja de funcionar. */
+  @Post('tables/:id/rotate-qr')
+  @HttpCode(200)
+  @Responde(floorTableSchema)
+  rotateQr(@Param('id', { schema: uuidParam }) id: string) {
+    return this.floor.rotateQr(id);
+  }
 }
