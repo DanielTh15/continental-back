@@ -122,6 +122,8 @@ describe('aislamiento: un restaurante nunca ve ni toca los datos de otro (todas 
     const leaks: string[] = [];
     for (const [path, item] of Object.entries(doc.paths)) {
       if (PUBLIC.has(path)) continue;
+      // El flujo de avisos no termina nunca; su aislamiento se prueba en settings-realtime.
+      if (path === '/api/events') continue;
       for (const method of METHODS) {
         if (!(item as Record<string, unknown>)[method]) continue;
         const variants = path.includes('{')

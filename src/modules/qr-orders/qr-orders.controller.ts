@@ -35,6 +35,7 @@ import {
   type RejectInput,
   rejectSchema,
 } from './qr-orders.schemas';
+import { Avisa } from '../realtime/realtime';
 import { QrOrdersService } from './qr-orders.service';
 
 const tokenParam = z
@@ -114,6 +115,7 @@ export class QrRequestsController {
   }
 
   /** Aprobar: pasa a cocina como pedido (o se suma al pedido abierto de la mesa). */
+  @Avisa('qr', 'pedidos')
   @Post(':id/approve')
   @HttpCode(200)
   @Responde(orderSchema)
@@ -121,6 +123,7 @@ export class QrRequestsController {
     return this.qr.approve(id);
   }
 
+  @Avisa('qr')
   @Post(':id/reject')
   @HttpCode(200)
   @Responde(updatedSchema)

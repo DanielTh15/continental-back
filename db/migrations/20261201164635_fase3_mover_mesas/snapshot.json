@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6d0c8b07-78b9-43a9-9df5-5a113ec55eba",
+  "prevIds": [
+    "e60c302f-deeb-488b-92dc-ea76e3068a68"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "order_tables",
+        "removed_at"
+      ],
+      "writes": [
+        "s|col|pos.order_tables.removed_at",
+        "n|col|pos.order_tables.removed_at",
+        "e|col|pos.order_tables.removed_at"
+      ],
+      "reads": [
+        "n|tbl|pos.order_tables",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_tables"
+      ],
+      "writes": [
+        "s|ck|pos.order_tables.order_tables_removed_closed",
+        "n|ck|pos.order_tables.order_tables_removed_closed",
+        "e|ck|pos.order_tables.order_tables_removed_closed",
+        "n|con|pos.order_tables.order_tables_removed_closed"
+      ],
+      "reads": [
+        "n|tbl|pos.order_tables",
+        "n|sch|pos",
+        "n|col|pos.order_tables.removed_at",
+        "n|col|pos.order_tables.is_open"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "removed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_tables",
+        "name": "order_tables_removed_closed",
+        "value": "\"removed_at\" is null or not \"is_open\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

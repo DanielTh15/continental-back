@@ -684,6 +684,7 @@ Pedida para mostrarle al jefe antes de seguir con la Fase 2. Solo la parte que v
 **Terminado cuando**: la carta del celular abre en < 1 s con caché; las validaciones se muestran en español; las pruebas de carta pasan (no se borra nada, solo se desactiva); las pruebas del generador y del contraste pasan con paletas aleatorias (ningún par guardado queda por debajo de AA).
 
 ### Fase 3 · Pedidos del mesero, cocina en tiempo real y cola offline
+> **Estado 2026-12-01:** hecha salvo la cola offline en IndexedDB (pasa a la Fase 7, con el arranque sin red). Tiempo real con **Server-Sent Events** (`GET /api/events`, avisos sin datos: «pedidos», «qr», «caja», «ajustes») en vez de WebSocket: solo hace falta servidor → pantallas, no necesita librería nueva y pasa por cualquier proxy; con varias instancias se cambia el `Subject` por LISTEN/NOTIFY. Colores de espera desde Administración → Ajustes (`kdsDelayedMin`/`kdsLateMin`, por defecto 8 y 15 min); anulados visibles tachados `kdsRecallMin` minutos con aviso y «Visto»; aviso de cambio de mesa; letra grande para TV; mover o unir mesas (`POST /orders/:id/tables`) y pasar a otro mesero (`POST /orders/:id/waiter`). Pendiente: simulador v1.
 **Entrega**
 - Crear pedido (mesa, llevar), agregar, notas, adicionales; **precios solo del servidor**; **idempotencia**; "caja cerrada → no hay pedidos" (con un turno de prueba abierto por semilla hasta la Fase 4).
 - Ocupación derivada de mesas; pedir la cuenta; mover de mesa, unir mesas o pedidos, reasignar mesero; anular plato o pedido con motivo.

@@ -19,6 +19,7 @@ import {
   tenantSettings,
 } from '../../core/db/schema';
 import { inTenant, type Tx } from '../../core/db/tx';
+import { Realtime } from '../realtime/realtime';
 import { BusinessError } from '../../core/errors/business-error';
 import { newId } from '../../core/ids';
 import type { LineInput } from '../orders/orders.schemas';
@@ -88,6 +89,7 @@ export class QrOrdersService {
     private readonly auth: AuthenticationContext,
     private readonly orders: OrdersService,
     private readonly carta: PublicMenuService,
+    private readonly rt: Realtime,
   ) {}
 
   // ---- Cliente (público) ----------------------------------------------------------------------
@@ -121,6 +123,12 @@ export class QrOrdersService {
 
   async submit(code: string, body: QrOrderInput): Promise<QrRequestPublic> {
     const tenantId = await this.carta.tenantOf(code);
+    const view = await this.submitIn(tenantId, body);
+    this.rt.emit(tenantId, 'qr');
+    return view;
+  }
+
+  private submitIn(tenantId: string, body: QrOrderInput) {
     return inTenant(this.db, { tenantId }, async (tx) => {
       const s = await this.settings(tx, tenantId);
       if (!s.enabled)

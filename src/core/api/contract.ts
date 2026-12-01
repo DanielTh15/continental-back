@@ -587,7 +587,11 @@ export const kitchenLineSchema = obj({
   qty: z.number().int(),
   notes: z.string().nullable(),
   modifiers: z.array(z.string()),
-  status: z.enum(['PENDIENTE', 'PREPARANDO', 'LISTO']),
+  /** ANULADO: se muestra tachado unos minutos (`kdsRecallMin`) para que la cocina se entere. */
+  status: z.enum(['PENDIENTE', 'PREPARANDO', 'LISTO', 'ANULADO']),
+  voidReason: z.string().nullable(),
+  /** Se anuló cuando ya se estaba preparando (o estaba listo). */
+  voidedAfterStart: z.boolean(),
 }).meta({ id: 'KitchenLine' });
 
 export const kitchenTicketSchema = obj({
@@ -609,6 +613,12 @@ export const kitchenTicketSchema = obj({
 export const kitchenBoardSchema = obj({
   tickets: z.array(kitchenTicketSchema),
   stations: z.array(obj({ id, name: z.string() })),
+  /** Colores por espera (minutos) y campana, de Administración → Ajustes. */
+  settings: obj({
+    delayedMin: z.number().int(),
+    lateMin: z.number().int(),
+    bell: z.boolean(),
+  }),
 }).meta({ id: 'KitchenBoard' });
 
 export const liveSchema = obj({ status: z.literal('ok') }).meta({ id: 'Live' });

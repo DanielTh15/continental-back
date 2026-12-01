@@ -110,9 +110,15 @@ export const orderTables = pos.table(
     orderId: uuid().notNull(),
     tableId: uuid().notNull(),
     isOpen: boolean().notNull().default(true),
+    /** La mesa salió del pedido (se movió a otra o se separó): ya no se muestra en él. */
+    removedAt: timestamp({ withTimezone: true }),
   },
   (t) => [
     primaryKey({ columns: [t.orderId, t.tableId] }),
+    check(
+      'order_tables_removed_closed',
+      sql`${t.removedAt} is null or not ${t.isOpen}`,
+    ),
     uniqueIndex('order_tables_open_uq')
       .on(t.tableId)
       .where(sql`${t.isOpen}`),

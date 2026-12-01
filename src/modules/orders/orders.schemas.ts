@@ -91,3 +91,14 @@ export const kitchenStatusSchema = z.strictObject({
   }),
 });
 export type KitchenStatus = z.infer<typeof kitchenStatusSchema>;
+
+export const setTablesSchema = z.strictObject({
+  tableIds: z
+    .array(id, { message: 'Elige la mesa' })
+    .min(1, 'Elige al menos una mesa')
+    .max(8, 'Se unen hasta 8 mesas'),
+});
+export type SetTables = z.infer<typeof setTablesSchema>;
+
+export const reassignSchema = z.strictObject({ waiterId: id });
+export type Reassign = z.infer<typeof reassignSchema>;

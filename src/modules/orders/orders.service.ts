@@ -1,7 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { AuthenticationContext } from '@nestjs/authentication';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  notInArray,
+  or,
+  sql,
+} from 'drizzle-orm';
 import type { z } from 'zod';
 import type {
   kitchenBoardSchema,
@@ -15,6 +25,7 @@ import type { Database } from '../../core/db/database';
 import {
   diningTables,
   kitchenStations,
+  memberships,
   menuCategories,
   modifierGroups,
   modifiers,
@@ -27,6 +38,7 @@ import {
   productModifierGroups,
   products,
   productVariants,
+  tenantSettings,
   users,
 } from '../../core/db/schema';
 import { inTenant, pgConstraint, pgErrorCode, type Tx } from '../../core/db/tx';
@@ -37,6 +49,8 @@ import type {
   CreateOrder,
   KitchenStatus,
   LineInput,
+  Reassign,
+  SetTables,
   VoidInput,
 } from './orders.schemas';
 
@@ -44,6 +58,8 @@ import type {
 export type OrderView = z.infer<typeof orderSchema>;
 export type OpenOrders = z.infer<typeof openOrdersSchema>;
 export type KitchenBoard = z.infer<typeof kitchenBoardSchema>;
+type KitchenLineStatus =
+  KitchenBoard['tickets'][number]['lines'][number]['status'];
 
 const notFound = () =>
   new BusinessError('NO_ENCONTRADO', 'No encontramos ese pedido.', 404);
@@ -363,6 +379,116 @@ export class OrdersService {
     });
   }
 
+  /**
+   * Mover o unir mesas: el pedido queda en `tableIds` (una mesa = mover; varias = unir). Las mesas
+   * nuevas deben estar libres; las que salen quedan libres. La comanda cambia de rótulo en cocina.
+   */
+  async setTables(orderId: string, body: SetTables): Promise<OrderView> {
+    try {
+      return await this.run(async (tx, tenantId, user) => {
+        await this.lock(tx, tenantId);
+        await this.openOrder(tx, orderId);
+        const [o] = await tx
+          .select({ type: orders.type })
+          .from(orders)
+          .where(eq(orders.id, orderId));
+        if (o?.type !== 'MESA')
+          throw new BusinessError(
+            'NO_ES_DE_MESA',
+            'Un pedido para llevar o domicilio no tiene mesa.',
+            409,
+          );
+        const wanted = [...new Set(body.tableIds)];
+        const found = await tx
+          .select({ id: diningTables.id, label: diningTables.label })
+          .from(diningTables)
+          .where(
+            and(
+              inArray(diningTables.id, wanted),
+              eq(diningTables.isActive, true),
+            ),
+          );
+        if (found.length !== wanted.length)
+          throw new BusinessError(
+            'NO_ENCONTRADO',
+            'No encontramos una de esas mesas.',
+            404,
+          );
+        const current = await tx
+          .select({ tableId: orderTables.tableId, isOpen: orderTables.isOpen })
+          .from(orderTables)
+          .where(eq(orderTables.orderId, orderId));
+        const mine = new Set(
+          current.filter((c) => c.isOpen).map((c) => c.tableId),
+        );
+        for (const t of found)
+          if (!mine.has(t.id)) await this.assertTableFree(tx, t);
+        const before = (await this.tablesOf(tx, [orderId])).get(orderId) ?? [];
+        const now = new Date();
+        // Las que salen: libres y ocultas en el pedido.
+        await tx
+          .update(orderTables)
+          .set({ isOpen: false, removedAt: now })
+          .where(
+            and(
+              eq(orderTables.orderId, orderId),
+              eq(orderTables.isOpen, true),
+              notInArray(orderTables.tableId, wanted),
+            ),
+          );
+        for (const t of found)
+          if (!mine.has(t.id))
+            await tx
+              .insert(orderTables)
+              .values({ tenantId, orderId, tableId: t.id })
+              .onConflictDoUpdate({
+                target: [orderTables.orderId, orderTables.tableId],
+                set: { isOpen: true, removedAt: null },
+              });
+        await this.event(tx, tenantId, orderId, user.id, 'MESAS_CAMBIADAS', {
+          before: before.map((t) => t.label),
+          after: found.map((t) => t.label),
+        });
+        return this.read(tx, tenantId, orderId);
+      });
+    } catch (error) {
+      throw this.explain(error);
+    }
+  }
+
+  /** Pasar el pedido a otro mesero (caja o administración). */
+  async reassign(orderId: string, body: Reassign): Promise<OrderView> {
+    return this.run(async (tx, tenantId, user) => {
+      await this.openOrder(tx, orderId);
+      const [w] = await tx
+        .select({ id: users.id, name: users.fullName })
+        .from(users)
+        .innerJoin(memberships, eq(memberships.userId, users.id))
+        .where(
+          and(
+            eq(users.id, body.waiterId),
+            eq(memberships.tenantId, tenantId),
+            eq(memberships.isActive, true),
+            inArray(memberships.role, ['MESERO', 'CAJERO', 'ADMIN']),
+          ),
+        );
+      if (!w)
+        throw new BusinessError(
+          'NO_ENCONTRADO',
+          'Esa persona no atiende mesas en este restaurante.',
+          404,
+        );
+      await tx
+        .update(orders)
+        .set({ waiterId: w.id, updatedAt: new Date() })
+        .where(eq(orders.id, orderId));
+      await this.event(tx, tenantId, orderId, user.id, 'MESERO_CAMBIADO', {
+        to: w.name,
+      });
+      return this.read(tx, tenantId, orderId);
+    });
+  }
+
   /** "Salió": el plato llegó a la mesa. Caja, administración o el mesero dueño del pedido. */
   async deliver(orderId: string, lineId: string): Promise<OrderView> {
     return this.run(async (tx, tenantId, user) => {
@@ -405,7 +531,17 @@ export class OrdersService {
   // ---- Cocina -----------------------------------------------------------------------------------
 
   async kitchenBoard(stationId?: string): Promise<KitchenBoard> {
-    return this.run(async (tx) => {
+    return this.run(async (tx, tenantId) => {
+      const [cfg] = await tx
+        .select({
+          delayedMin: tenantSettings.kdsDelayedMin,
+          lateMin: tenantSettings.kdsLateMin,
+          bell: tenantSettings.kdsBellEnabled,
+          recallMin: tenantSettings.kdsRecallMin,
+        })
+        .from(tenantSettings)
+        .where(eq(tenantSettings.tenantId, tenantId));
+      if (!cfg) throw new Error('El restaurante no tiene configuración');
       const stations = await tx
         .select({ id: kitchenStations.id, name: kitchenStations.name })
         .from(kitchenStations)
@@ -423,6 +559,8 @@ export class OrdersService {
           notes: orderLines.notes,
           status: orderLines.status,
           firedAt: orderLines.firedAt,
+          voidReason: orderLines.voidReason,
+          voidedAfterStart: orderLines.voidedAfterStart,
           number: orders.number,
           type: orders.type,
           customerName: orders.customerName,
@@ -431,8 +569,24 @@ export class OrdersService {
         .innerJoin(orders, eq(orders.id, orderLines.orderId))
         .where(
           and(
-            eq(orders.status, 'OPEN'),
-            inArray(orderLines.status, ['PENDIENTE', 'PREPARANDO', 'LISTO']),
+            or(
+              and(
+                eq(orders.status, 'OPEN'),
+                inArray(orderLines.status, [
+                  'PENDIENTE',
+                  'PREPARANDO',
+                  'LISTO',
+                ]),
+              ),
+              // Lo anulado se sigue viendo un rato (tachado) para que la cocina se entere.
+              and(
+                eq(orderLines.status, 'ANULADO'),
+                gt(
+                  orderLines.voidedAt,
+                  sql`now() - make_interval(mins => ${cfg.recallMin})`,
+                ),
+              ),
+            ),
             stationId ? eq(orderLines.stationId, stationId) : undefined,
           ),
         )
@@ -474,10 +628,13 @@ export class OrdersService {
           modifiers: (mods.get(l.id) ?? []).map((m) =>
             m.qty > 1 ? `${m.qty}× ${m.name}` : m.name,
           ),
-          status: l.status as 'PENDIENTE' | 'PREPARANDO' | 'LISTO',
+          status: l.status as KitchenLineStatus,
+          voidReason: l.voidReason,
+          voidedAfterStart: l.voidedAfterStart ?? false,
         });
       }
-      return { tickets: [...tickets.values()], stations };
+      const { recallMin: _r, ...settings } = cfg;
+      return { tickets: [...tickets.values()], stations, settings };
     });
   }
 
@@ -750,7 +907,12 @@ export class OrdersService {
       })
       .from(orderTables)
       .innerJoin(diningTables, eq(diningTables.id, orderTables.tableId))
-      .where(inArray(orderTables.orderId, orderIds));
+      .where(
+        and(
+          inArray(orderTables.orderId, orderIds),
+          isNull(orderTables.removedAt),
+        ),
+      );
     for (const r of rows.sort((a, b) => natural.compare(a.label, b.label))) {
       const list = out.get(r.orderId) ?? [];
       list.push({ id: r.id, label: r.label });

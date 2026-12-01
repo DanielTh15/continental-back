@@ -1,0 +1,2 @@
+ALTER TABLE "pos"."order_tables" ADD COLUMN "removed_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "pos"."order_tables" ADD CONSTRAINT "order_tables_removed_closed" CHECK ("removed_at" is null or not "is_open");

@@ -531,6 +531,30 @@
       "KitchenBoard": {
         "additionalProperties": false,
         "properties": {
+          "settings": {
+            "additionalProperties": false,
+            "properties": {
+              "bell": {
+                "type": "boolean"
+              },
+              "delayedMin": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "lateMin": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "delayedMin",
+              "lateMin",
+              "bell"
+            ],
+            "type": "object"
+          },
           "stations": {
             "items": {
               "additionalProperties": false,
@@ -559,7 +583,8 @@
         },
         "required": [
           "tickets",
-          "stations"
+          "stations",
+          "settings"
         ],
         "type": "object"
       },
@@ -591,12 +616,20 @@
             "enum": [
               "PENDIENTE",
               "PREPARANDO",
-              "LISTO"
+              "LISTO",
+              "ANULADO"
             ],
             "type": "string"
           },
           "variantName": {
             "type": "string"
+          },
+          "voidReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "voidedAfterStart": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -606,7 +639,9 @@
           "qty",
           "notes",
           "modifiers",
-          "status"
+          "status",
+          "voidReason",
+          "voidedAfterStart"
         ],
         "type": "object"
       },
@@ -2010,6 +2045,99 @@
         ],
         "type": "object"
       },
+      "Settings": {
+        "additionalProperties": false,
+        "description": "Ajustes del restaurante.",
+        "properties": {
+          "blockCloseWithOpenOrders": {
+            "type": "boolean"
+          },
+          "cashApprovalDiffCop": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cashWarnDiffCop": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "deliveryFeeDefaultCop": {
+            "maximum": 200000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "depleteOn": {
+            "enum": [
+              "SEND_TO_KITCHEN",
+              "PAYMENT"
+            ],
+            "type": "string"
+          },
+          "incEnabled": {
+            "type": "boolean"
+          },
+          "incRateBp": {
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "kdsBellEnabled": {
+            "type": "boolean"
+          },
+          "kdsDelayedMin": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "kdsLateMin": {
+            "maximum": 240,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "kdsRecallMin": {
+            "maximum": 240,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "openingFloatMaxCop": {
+            "maximum": 5000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "openingFloatMinCop": {
+            "maximum": 5000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tipEnabled": {
+            "type": "boolean"
+          },
+          "tipSuggestedBp": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kdsDelayedMin",
+          "kdsLateMin",
+          "kdsBellEnabled",
+          "kdsRecallMin",
+          "openingFloatMinCop",
+          "openingFloatMaxCop",
+          "cashWarnDiffCop",
+          "cashApprovalDiffCop",
+          "blockCloseWithOpenOrders",
+          "tipEnabled",
+          "tipSuggestedBp",
+          "incEnabled",
+          "incRateBp",
+          "deliveryFeeDefaultCop",
+          "depleteOn"
+        ],
+        "type": "object"
+      },
       "StaffMember": {
         "additionalProperties": false,
         "properties": {
@@ -2719,6 +2847,28 @@
         },
         "tags": [
           "Bootstrap"
+        ]
+      }
+    },
+    "/api/events": {
+      "get": {
+        "operationId": "RealtimeController_events",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "example": "event: pedidos\ndata: pedidos\n\n",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Avisos «pedidos», «qr», «caja» o «ajustes» (sin datos) y un latido «ping» cada 25 s."
+          }
+        },
+        "tags": [
+          "Realtime"
         ]
       }
     },
@@ -4746,6 +4896,64 @@
         ]
       }
     },
+    "/api/orders/{id}/tables": {
+      "post": {
+        "operationId": "OrdersController_setTables",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "tableIds": {
+                    "items": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "tableIds"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
     "/api/orders/{id}/void": {
       "post": {
         "operationId": "OrdersController_voidOrder",
@@ -4775,6 +4983,59 @@
                 },
                 "required": [
                   "reason"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/orders/{id}/waiter": {
+      "post": {
+        "operationId": "OrdersController_reassign",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "waiterId": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "waiterId"
                 ],
                 "type": "object"
               }
@@ -6050,6 +6311,56 @@
         },
         "tags": [
           "Health"
+        ]
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "operationId": "SettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Settings"
+        ]
+      },
+      "put": {
+        "operationId": "SettingsController_save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Settings"
         ]
       }
     },

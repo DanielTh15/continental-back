@@ -72,7 +72,8 @@ describe('contrato de la API (OpenAPI)', () => {
           if (status === '204') continue;
           const schema =
             content?.['application/json']?.schema ??
-            content?.['image/webp']?.schema;
+            content?.['image/webp']?.schema ??
+            content?.['text/event-stream']?.schema;
           if (!schema)
             problems.push(
               `${method.toUpperCase()} ${path} ${status}: sin esquema`,

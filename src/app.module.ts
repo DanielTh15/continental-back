@@ -26,6 +26,8 @@ import { PublicMenuModule } from './modules/public-menu/public-menu';
 import { UsersModule } from './modules/users/users.module';
 import { OrdersModule } from './modules/orders/orders.controller';
 import { QrOrdersModule } from './modules/qr-orders/qr-orders.controller';
+import { RealtimeModule } from './modules/realtime/realtime';
+import { SettingsModule } from './modules/settings/settings';
 import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
 
 @Module({
@@ -37,6 +39,7 @@ import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
       validate: validateEnv,
     }),
     DbModule,
+    RealtimeModule,
     // Orden de los guards globales: autenticación → permisos por rol → reglas de acceso → límites.
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
@@ -65,6 +68,7 @@ import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
     OrdersModule,
     QrOrdersModule,
     LoyaltyModule,
+    SettingsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

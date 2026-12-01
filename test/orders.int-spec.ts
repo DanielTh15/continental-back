@@ -447,4 +447,113 @@ describe('Fase 3 · pedidos del mesero y comandas de cocina', () => {
       await pool.end();
     }
   });
+
+  it('mover el pedido a otra mesa libera la vieja; unir mesas exige que estén libres', async () => {
+    const a = await freshTable();
+    const b = await freshTable();
+    const c = await freshTable();
+    const created = await http()
+      .post('/api/orders')
+      .set(bearer(mesero))
+      .set(key())
+      .send(order(a))
+      .expect(201);
+    const id = created.body.id as string;
+    const moved = await http()
+      .post(`/api/orders/${id}/tables`)
+      .set(bearer(mesero))
+      .send({ tableIds: [b] })
+      .expect(200);
+    expect(moved.body.tables.map((x: { id: string }) => x.id)).toEqual([b]);
+    // La mesa vieja quedó libre: otro pedido entra en ella.
+    await http()
+      .post('/api/orders')
+      .set(bearer(mesero))
+      .set(key())
+      .send(order(a))
+      .expect(201);
+    // Unir con una mesa ocupada: no.
+    const busy = await http()
+      .post(`/api/orders/${id}/tables`)
+      .set(bearer(mesero))
+      .send({ tableIds: [b, a] })
+      .expect(409);
+    expect(busy.body.code).toBe('MESA_OCUPADA');
+    const joined = await http()
+      .post(`/api/orders/${id}/tables`)
+      .set(bearer(mesero))
+      .send({ tableIds: [b, c] })
+      .expect(200);
+    expect(joined.body.tables).toHaveLength(2);
+    // La cocina ve el rótulo nuevo.
+    const board = await http()
+      .get('/api/kitchen')
+      .set(bearer(cocina))
+      .expect(200);
+    const ticket = board.body.tickets.find(
+      (x: { orderId: string }) => x.orderId === id,
+    );
+    expect(ticket.tables).toHaveLength(2);
+    // Volver a una sola mesa (la que ya era suya) también sirve.
+    await http()
+      .post(`/api/orders/${id}/tables`)
+      .set(bearer(mesero))
+      .send({ tableIds: [c] })
+      .expect(200);
+  });
+
+  it('la cocina trae sus colores de espera y ve tachado lo anulado', async () => {
+    const tableId = await freshTable();
+    const created = await http()
+      .post('/api/orders')
+      .set(bearer(mesero))
+      .set(key())
+      .send(order(tableId))
+      .expect(201);
+    const lineId = created.body.lines[0].id as string;
+    await http()
+      .post(`/api/orders/${created.body.id}/lines/${lineId}/void`)
+      .set(bearer(mesero))
+      .send({ reason: 'el cliente cambió' })
+      .expect(200);
+    const board = await http()
+      .get('/api/kitchen')
+      .set(bearer(cocina))
+      .expect(200);
+    expect(board.body.settings).toEqual({
+      delayedMin: 8,
+      lateMin: 15,
+      bell: true,
+    });
+    const line = board.body.tickets
+      .flatMap((x: { lines: { id: string }[] }) => x.lines)
+      .find((l: { id: string }) => l.id === lineId);
+    expect(line).toMatchObject({
+      status: 'ANULADO',
+      voidReason: 'el cliente cambió',
+      voidedAfterStart: false,
+    });
+    expect(JSON.stringify(board.body)).not.toMatch(/Cop/);
+  });
+
+  it('pasar el pedido a otro mesero es de la caja', async () => {
+    const tableId = await freshTable();
+    const created = await http()
+      .post('/api/orders')
+      .set(bearer(mesero))
+      .set(key())
+      .send(order(tableId))
+      .expect(201);
+    await http()
+      .post(`/api/orders/${created.body.id}/waiter`)
+      .set(bearer(mesero))
+      .send({ waiterId: t.cajero.id })
+      .expect(403);
+    const res = await http()
+      .post(`/api/orders/${created.body.id}/waiter`)
+      .set(bearer(cajero))
+      .send({ waiterId: t.cajero.id })
+      .expect(200);
+    expect(res.body.waiter.id).toBe(t.cajero.id);
+  });
 });

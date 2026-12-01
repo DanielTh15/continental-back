@@ -29,10 +29,15 @@ import {
   idempotencyKeySchema,
   type KitchenStatus,
   kitchenStatusSchema,
+  type Reassign,
+  reassignSchema,
+  type SetTables,
+  setTablesSchema,
   type VoidInput,
   voidSchema,
 } from './orders.schemas';
 import { OrdersService } from './orders.service';
+import { Avisa } from '../realtime/realtime';
 
 const stationQuery = z.object({ station: uuidParam.optional() });
 
@@ -59,6 +64,7 @@ export class OrdersController {
   }
 
   /** Crear un pedido. Cabecera Idempotency-Key (uuid): repetir el envío devuelve el mismo pedido. */
+  @Avisa('pedidos')
   @Post()
   @Responde(orderSchema, { status: 201 })
   create(
@@ -75,6 +81,7 @@ export class OrdersController {
   }
 
   /** Agregar platos (un envío nuevo a cocina), también con Idempotency-Key. */
+  @Avisa('pedidos')
   @Post(':id/lines')
   @Responde(orderSchema, { status: 201 })
   addLines(
@@ -85,6 +92,7 @@ export class OrdersController {
     return this.orders.addLines(id, idempotencyKey(key), body);
   }
 
+  @Avisa('pedidos')
   @Post(':id/request-bill')
   @HttpCode(200)
   @Responde(orderSchema)
@@ -92,6 +100,7 @@ export class OrdersController {
     return this.orders.requestBill(id);
   }
 
+  @Avisa('pedidos')
   @Post(':id/lines/:lineId/void')
   @HttpCode(200)
   @Responde(orderSchema)
@@ -104,6 +113,7 @@ export class OrdersController {
   }
 
   /** "Salió": el plato llegó a la mesa. */
+  @Avisa('pedidos')
   @Post(':id/lines/:lineId/deliver')
   @HttpCode(200)
   @Responde(orderSchema)
@@ -114,7 +124,33 @@ export class OrdersController {
     return this.orders.deliver(id, lineId);
   }
 
+  /** Mover el pedido a otra mesa (una) o unir mesas (varias). */
+  @Avisa('pedidos')
+  @Post(':id/tables')
+  @HttpCode(200)
+  @Responde(orderSchema)
+  setTables(
+    @Param('id', { schema: uuidParam }) id: string,
+    @Body({ schema: setTablesSchema }) body: SetTables,
+  ) {
+    return this.orders.setTables(id, body);
+  }
+
+  /** Pasar el pedido a otro mesero: caja o administración. */
+  @Avisa('pedidos')
+  @Post(':id/waiter')
+  @HttpCode(200)
+  @Can(AccessPolicy, 'cashier')
+  @Responde(orderSchema)
+  reassign(
+    @Param('id', { schema: uuidParam }) id: string,
+    @Body({ schema: reassignSchema }) body: Reassign,
+  ) {
+    return this.orders.reassign(id, body);
+  }
+
   /** Anular el pedido completo: solo caja o administración. */
+  @Avisa('pedidos')
   @Post(':id/void')
   @HttpCode(200)
   @Can(AccessPolicy, 'cashier')
@@ -139,6 +175,7 @@ export class KitchenController {
     return this.orders.kitchenBoard(q.station);
   }
 
+  @Avisa('pedidos')
   @Post('lines/:lineId/status')
   @HttpCode(200)
   @Responde(updatedSchema)
