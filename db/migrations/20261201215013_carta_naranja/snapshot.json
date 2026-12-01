@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ccc1b471-1d5e-4078-96ed-07d0e5619887",
+  "prevIds": [
+    "f8240ed5-0cc8-462c-96ce-5059828618b9"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_themes",
+        "carta_color"
+      ],
+      "writes": [
+        "s|colprop|pos.tenant_themes.carta_color.default"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_themes",
+        "n|sch|pos",
+        "n|col|pos.tenant_themes.carta_color"
+      ],
+      "sqlHash": "46691d0dca21c7e8"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"pos\",\"tenant_themes\",\"carta_color\"]",
+      "set": {
+        "default": "'naranja'"
+      }
+    }
+  ]
+}

@@ -65,7 +65,7 @@ export const tenantThemes = pos.table(
     /** Apariencia de la carta pública (el cliente): fondo y color de botones y precios. */
     cartaFondo: text().notNull().default('carbon'),
     /** Uno de CARTA_COLORES o uno propio en hexadecimal (#rrggbb, minúsculas). */
-    cartaColor: text().notNull().default('coral'),
+    cartaColor: text().notNull().default('naranja'),
     version: integer().notNull().default(1),
     updatedBy: uuid().references(() => users.id),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

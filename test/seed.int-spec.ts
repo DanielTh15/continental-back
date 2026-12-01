@@ -27,7 +27,7 @@ describe('semilla del restaurante DEMO', () => {
     expect(first.skipped).toBe(false);
   });
 
-  it('deja lista la carta pública: código "demo", apariencia por defecto (carbón + coral) y todas las descripciones de ejemplo', async () => {
+  it('deja lista la carta pública: código "demo", apariencia por defecto (carbón + naranja) y todas las descripciones de ejemplo', async () => {
     // Cada descripción encontró su producto (si el Excel cambia un nombre, esto avisa).
     expect(first.showcase).toEqual({
       codeSet: true,
@@ -47,7 +47,7 @@ describe('semilla del restaurante DEMO', () => {
       expect(tenant).toEqual({
         code: DEMO_PUBLIC_CODE,
         fondo: 'carbon',
-        color: 'coral',
+        color: 'naranja',
       });
     } finally {
       await pool.end();
