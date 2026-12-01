@@ -1,7 +1,17 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { and, count, eq, isNull, type SQL, sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
-import { DEMO_DESCRIPTIONS, DEMO_PUBLIC_CODE } from '../db/seeds/demo-showcase';
+import {
+  DEMO_DESCRIPTIONS,
+  DEMO_EXTRA_CATEGORIES,
+  DEMO_PUBLIC_CODE,
+} from '../db/seeds/demo-showcase';
+
+/** Productos de Promociones y Para compartir que la demo agrega al Excel. */
+const EXTRA_PRODUCTS = DEMO_EXTRA_CATEGORIES.reduce(
+  (n, c) => n + c.products.length,
+  0,
+);
 import {
   DEMO_TENANT_ID,
   DEMO_USERS,
@@ -32,6 +42,7 @@ describe('semilla del restaurante DEMO', () => {
     expect(first.showcase).toEqual({
       codeSet: true,
       descriptions: DEMO_DESCRIPTIONS.length,
+      extraCategories: DEMO_EXTRA_CATEGORIES.length,
     });
     const { db, pool } = ownerDb();
     try {
@@ -64,16 +75,16 @@ describe('semilla del restaurante DEMO', () => {
           s.menuCategories,
           eq(s.menuCategories.tenantId, DEMO_TENANT_ID),
         ),
-      ).toBe(11);
+      ).toBe(11 + DEMO_EXTRA_CATEGORIES.length);
       expect(await n(s.products, eq(s.products.tenantId, DEMO_TENANT_ID))).toBe(
-        143,
+        143 + EXTRA_PRODUCTS,
       );
       expect(
         await n(
           s.productVariants,
           eq(s.productVariants.tenantId, DEMO_TENANT_ID),
         ),
-      ).toBe(150);
+      ).toBe(150 + EXTRA_PRODUCTS);
       expect(
         await n(s.modifiers, eq(s.modifiers.tenantId, DEMO_TENANT_ID)),
       ).toBe(33);
@@ -180,14 +191,18 @@ describe('semilla del restaurante DEMO', () => {
       hasher: cheapHasher,
     });
     expect(again.skipped).toBe(true);
-    expect(again.showcase).toEqual({ codeSet: false, descriptions: 0 });
+    expect(again.showcase).toEqual({
+      codeSet: false,
+      descriptions: 0,
+      extraCategories: 0,
+    });
     const { db, pool } = ownerDb();
     try {
       const [r] = await db
         .select({ n: count() })
         .from(s.products)
         .where(eq(s.products.tenantId, DEMO_TENANT_ID));
-      expect(r?.n).toBe(143);
+      expect(r?.n).toBe(143 + EXTRA_PRODUCTS);
     } finally {
       await pool.end();
     }
@@ -242,7 +257,11 @@ describe('semilla del restaurante DEMO', () => {
         password: PASSWORD,
         hasher: cheapHasher,
       });
-      expect(again.showcase).toEqual({ codeSet: true, descriptions: 1 });
+      expect(again.showcase).toEqual({
+        codeSet: true,
+        descriptions: 1,
+        extraCategories: 0,
+      });
       const [kept] = await db
         .select({ d: s.products.description })
         .from(s.products)
@@ -259,7 +278,7 @@ describe('semilla del restaurante DEMO', () => {
       const [withCtx] = await inTenant(db, { tenantId: DEMO_TENANT_ID }, (tx) =>
         tx.select({ n: count() }).from(s.products),
       );
-      expect(withCtx?.n).toBe(143);
+      expect(withCtx?.n).toBe(143 + EXTRA_PRODUCTS);
       const [noCtx] = await db.select({ n: count() }).from(s.products);
       expect(noCtx?.n).toBe(0);
       // El precio llega como número exacto (bigint → number).

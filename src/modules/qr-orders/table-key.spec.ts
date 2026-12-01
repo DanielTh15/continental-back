@@ -15,7 +15,10 @@ describe('número de mesa que escribe el cliente', () => {
 });
 
 describe('orden de la carta', () => {
-  it('Bebidas (y jugos) y Adiciones van al final', () => {
+  it('Promociones y Para compartir primero; Bebidas (y jugos) y Adiciones al final', () => {
+    expect(cartaRank('PROMOCIONES')).toBe(-2);
+    expect(cartaRank('Promo del día')).toBe(-2);
+    expect(cartaRank('PARA COMPARTIR')).toBe(-1);
     expect(cartaRank('PERROS')).toBe(0);
     expect(cartaRank('BEBIDAS')).toBe(1);
     expect(cartaRank('JUGOS NATURALES')).toBe(1);

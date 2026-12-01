@@ -51,8 +51,9 @@ export type PublicCarta = z.infer<typeof publicCartaSchema>;
 const bySort = <T extends { sort: number }>(a: T, b: T) => a.sort - b.sort;
 
 /**
- * Bebidas (y jugos) y Adiciones van al final de la carta, en ese orden; las demás categorías
- * siguen el orden de Administración. Decisión del restaurante (2026-12-01).
+ * Promociones abre la carta y le sigue Para compartir; Bebidas (y jugos) y Adiciones van al final,
+ * en ese orden; las demás categorías siguen el orden de Administración. Decisión del restaurante
+ * (2026-12-01).
  */
 export function cartaRank(name: string): number {
   const n = name
@@ -60,6 +61,8 @@ export function cartaRank(name: string): number {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
+  if (/^promo/.test(n)) return -2;
+  if (/compartir/.test(n)) return -1;
   if (/^adicion/.test(n)) return 2;
   if (/^(bebida|jugo|gaseosa|licor|cerveza)/.test(n)) return 1;
   return 0;

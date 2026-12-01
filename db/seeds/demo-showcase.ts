@@ -10,6 +10,7 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import * as s from '../../src/core/db/schema';
 import type { Tx } from '../../src/core/db/tx';
+import { newId } from '../../src/core/ids';
 
 export const DEMO_PUBLIC_CODE = 'demo';
 
@@ -19,7 +20,7 @@ export const DEMO_DESCRIPTIONS: readonly (readonly [string, string, string])[] =
     [
       'PERROS',
       'SENCILLO',
-      'El clásico de la calle: pan suavecito, salchicha, ripio de papa y las salsas de siempre.',
+      'El clásico de siempre: pan suavecito, salchicha, ripio de papa y las salsas de siempre.',
     ],
     [
       'PERROS',
@@ -104,10 +105,73 @@ export const DEMO_DESCRIPTIONS: readonly (readonly [string, string, string])[] =
   ];
 
 /** Aplica el código y las descripciones que falten. Devuelve cuántas descripciones puso. */
+/**
+ * Categorías de ejemplo que el Excel no trae: Promociones (abre la carta) y Para compartir (le
+ * sigue). Precios y contenidos son supuestos para la demo; el dueño los cambia en Administración.
+ */
+export const DEMO_EXTRA_CATEGORIES: readonly {
+  name: string;
+  color: string;
+  products: readonly { name: string; description: string; priceCop: number }[];
+}[] = [
+  {
+    name: 'PROMOCIONES',
+    color: '#ff8a00',
+    products: [
+      {
+        name: 'COMBO PAREJA',
+        description:
+          'Dos perros americanos y dos gaseosas de 350. Para disfrutar de a dos.',
+        priceCop: 18900,
+      },
+      {
+        name: 'HAMBURGUESA + PAPAS + GASEOSA',
+        description:
+          'Nuestra hamburguesa de carne con papas a la francesa y gaseosa de 350.',
+        priceCop: 15900,
+      },
+      {
+        name: '2X1 EN MAICITOS',
+        description:
+          'Dos maicitos sencillos por el precio de uno, todos los martes.',
+        priceCop: 12000,
+      },
+    ],
+  },
+  {
+    name: 'PARA COMPARTIR',
+    color: '#b07ff6',
+    products: [
+      {
+        name: 'PICADA FAMILIAR',
+        description:
+          'Pollo, lomito, cerdo, chorizo y butifarra con papa, patacón y salsas. Para 4.',
+        priceCop: 52000,
+      },
+      {
+        name: 'BANDEJA CONTINENTAL',
+        description:
+          'Dos perros, una salchipapa y un patacón con todo. Lo mejor de la casa en una bandeja.',
+        priceCop: 45000,
+      },
+      {
+        name: 'SALCHIPAPA GIGANTE',
+        description:
+          'Papas doradas, salchicha, pollo y carne con queso gratinado. Para 3 o 4.',
+        priceCop: 38000,
+      },
+    ],
+  },
+];
+
 export async function applyDemoShowcase(
   tx: Tx,
   tenantId: string,
-): Promise<{ codeSet: boolean; descriptions: number }> {
+): Promise<{
+  codeSet: boolean;
+  descriptions: number;
+  extraCategories: number;
+}> {
   const coded = await tx
     .update(s.tenants)
     .set({ publicCode: DEMO_PUBLIC_CODE })
@@ -132,5 +196,52 @@ export async function applyDemoShowcase(
       .returning({ id: s.products.id });
     descriptions += done.length;
   }
-  return { codeSet: coded.length > 0, descriptions };
+  let extraCategories = 0;
+  for (const cat of DEMO_EXTRA_CATEGORIES) {
+    const exists = await tx
+      .select({ id: s.menuCategories.id })
+      .from(s.menuCategories)
+      .where(
+        and(
+          eq(s.menuCategories.tenantId, tenantId),
+          eq(s.menuCategories.name, cat.name),
+        ),
+      );
+    if (exists.length) continue;
+    const [station] = await tx
+      .select({ id: s.kitchenStations.id })
+      .from(s.kitchenStations)
+      .where(eq(s.kitchenStations.tenantId, tenantId))
+      .limit(1);
+    const categoryId = newId();
+    await tx.insert(s.menuCategories).values({
+      id: categoryId,
+      tenantId,
+      name: cat.name,
+      color: cat.color,
+      sort: 0,
+      stationId: station?.id ?? null,
+    });
+    for (const [sort, prod] of cat.products.entries()) {
+      const productId = newId();
+      await tx.insert(s.products).values({
+        id: productId,
+        tenantId,
+        categoryId,
+        name: prod.name,
+        description: prod.description,
+        sort,
+      });
+      await tx.insert(s.productVariants).values({
+        id: newId(),
+        tenantId,
+        productId,
+        name: 'Único',
+        priceCop: prod.priceCop,
+        sort: 0,
+      });
+    }
+    extraCategories++;
+  }
+  return { codeSet: coded.length > 0, descriptions, extraCategories };
 }
