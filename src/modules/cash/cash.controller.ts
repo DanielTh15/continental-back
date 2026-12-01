@@ -19,7 +19,11 @@ import { Responde } from '../../core/api/responde';
 import { AuditModule } from '../../core/audit/audit.module';
 import { AccessPolicy } from '../../core/auth/access.policy';
 import { OrdersModule } from '../orders/orders.controller';
-import { idempotencyKeySchema } from '../orders/orders.schemas';
+import {
+  idempotencyKeySchema,
+  type PaperOrder,
+  paperOrderSchema,
+} from '../orders/orders.schemas';
 import { OrdersService } from '../orders/orders.service';
 import { uuidParam } from '../platform/platform.schemas';
 import { Avisa } from '../realtime/realtime';
@@ -71,6 +75,14 @@ export class CashController {
     private readonly cash: CashService,
     private readonly orders: OrdersService,
   ) {}
+
+  /** Contingencia: cargar una comanda escrita en papel (queda abierta para cobrarla). */
+  @Post('paper-orders')
+  @Avisa('pedidos', 'caja')
+  @Responde(orderSchema, { status: 201 })
+  paper(@Body({ schema: paperOrderSchema }) body: PaperOrder) {
+    return this.orders.createPaper(body);
+  }
 
   @Get('methods')
   @Responde(cashMethodsSchema)

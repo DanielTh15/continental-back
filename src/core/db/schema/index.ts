@@ -7,3 +7,4 @@ export * from './orders';
 export * from './loyalty';
 export * from './cash';
 export * from './inventory';
+export * from './backoffice';

@@ -12,7 +12,11 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import { onLinesFired, reverseLines } from '../inventory/inventory';
+import {
+  depleteLines,
+  onLinesFired,
+  reverseLines,
+} from '../inventory/inventory';
 import type { z } from 'zod';
 import type {
   kitchenBoardSchema,
@@ -49,6 +53,7 @@ import { newId } from '../../core/ids';
 import type {
   AddLines,
   CreateOrder,
+  PaperOrder,
   KitchenStatus,
   LineInput,
   Reassign,
@@ -211,6 +216,108 @@ export class OrdersService {
         return this.read(tx, tenantId, orderId);
       });
     } catch (error) {
+      throw this.explain(error);
+    }
+  }
+
+  /**
+   * Contingencia: carga una comanda de papel. Sale con la hora del papel, ya entregada (no pasa por
+   * cocina), descuenta inventario y queda abierta para cobrarla en el turno. La misma hoja no entra
+   * dos veces.
+   */
+  async createPaper(body: PaperOrder): Promise<OrderView> {
+    const at = new Date(body.paperAt);
+    if (
+      at.getTime() > Date.now() + 5 * 60_000 ||
+      at.getTime() < Date.now() - 7 * 86_400_000
+    )
+      throw new BusinessError(
+        'HORA_INVALIDA',
+        'La hora de la hoja debe ser de los últimos 7 días (y no en el futuro).',
+        422,
+      );
+    try {
+      return await this.run(async (tx, tenantId, user) => {
+        await this.lock(tx, tenantId);
+        let table: { id: string; label: string } | undefined;
+        if (body.type === 'MESA') {
+          if (!body.tableId)
+            throw new BusinessError(
+              'SIN_MESA',
+              'Elige la mesa de la hoja.',
+              422,
+            );
+          [table] = await tx
+            .select({ id: diningTables.id, label: diningTables.label })
+            .from(diningTables)
+            .where(eq(diningTables.id, body.tableId));
+          if (!table)
+            throw new BusinessError(
+              'NO_ENCONTRADO',
+              'No encontramos esa mesa.',
+              404,
+            );
+        }
+        const priced = await this.price(tx, body.lines);
+        const [{ next }] = (await tx
+          .select({
+            next: sql<number>`coalesce(max(${orders.number}), 0) + 1`.mapWith(
+              Number,
+            ),
+          })
+          .from(orders)
+          .where(eq(orders.tenantId, tenantId))) as [{ next: number }];
+        const orderId = newId();
+        await tx.insert(orders).values({
+          id: orderId,
+          tenantId,
+          branchId: await mainBranch(tx, tenantId),
+          number: next,
+          type: body.type,
+          waiterId: user.id,
+          customerName: body.customerName ?? null,
+          totalCop: 0,
+          batches: 0,
+          source: 'MANUAL',
+          paperAt: at,
+          paperRef: body.paperRef,
+          openedAt: at,
+        });
+        // La mesa queda anotada pero no ocupada: el papel es de un momento que ya pasó.
+        if (table)
+          await tx
+            .insert(orderTables)
+            .values({ tenantId, orderId, tableId: table.id, isOpen: false });
+        await this.insertBatch(tx, tenantId, orderId, 1, priced, user.id);
+        await tx
+          .update(orderLines)
+          .set({ status: 'ENTREGADO', firedAt: at })
+          .where(eq(orderLines.orderId, orderId));
+        await depleteLines(
+          tx,
+          tenantId,
+          priced.map((p) => p.id),
+          user.id,
+        );
+        await this.event(tx, tenantId, orderId, user.id, 'PEDIDO_CREADO', {
+          number: next,
+          type: body.type,
+          table: table?.label ?? null,
+          lines: priced.length,
+          paperRef: body.paperRef,
+        });
+        return this.read(tx, tenantId, orderId);
+      });
+    } catch (error) {
+      if (
+        pgErrorCode(error) === '23505' &&
+        pgConstraint(error) === 'orders_paper_ref_uq'
+      )
+        throw new BusinessError(
+          'HOJA_REPETIDA',
+          `La hoja ${body.paperRef} ya se cargó.`,
+          409,
+        );
       throw this.explain(error);
     }
   }

@@ -132,3 +132,21 @@ export type SetTables = z.infer<typeof setTablesSchema>;
 
 export const reassignSchema = z.strictObject({ waiterId: id });
 export type Reassign = z.infer<typeof reassignSchema>;
+
+/** Contingencia: una comanda escrita en papel cuando no había sistema (o luz). */
+export const paperOrderSchema = z.strictObject({
+  paperRef: z
+    .string({ message: 'Escribe el número de la hoja' })
+    .trim()
+    .min(1, 'Escribe el número de la hoja')
+    .max(20, 'El número de la hoja admite hasta 20 letras'),
+  paperAt: z.iso.datetime({
+    message: 'Escribe la hora de la hoja',
+    offset: true,
+  }),
+  type: z.enum(['MESA', 'LLEVAR'], { message: 'Elige mesa o para llevar' }),
+  tableId: z.string().uuid('Identificador inválido').nullish(),
+  customerName: z.string().trim().max(60).nullish(),
+  lines,
+});
+export type PaperOrder = z.infer<typeof paperOrderSchema>;

@@ -30,6 +30,7 @@ import { RealtimeModule } from './modules/realtime/realtime';
 import { SettingsModule } from './modules/settings/settings';
 import { CashModule } from './modules/cash/cash.controller';
 import { InventoryModule } from './modules/inventory/inventory';
+import { BackofficeModule } from './modules/backoffice/backoffice';
 import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
 
 @Module({
@@ -73,6 +74,7 @@ import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
     SettingsModule,
     CashModule,
     InventoryModule,
+    BackofficeModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
