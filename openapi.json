@@ -196,6 +196,47 @@
         ],
         "type": "object"
       },
+      "CashMethods": {
+        "additionalProperties": false,
+        "description": "Medios de pago activos para cobrar.",
+        "properties": {
+          "methods": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "feeBp": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "isCash": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "isCash",
+                "feeBp"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "methods"
+        ],
+        "type": "object"
+      },
       "CashMovement": {
         "additionalProperties": false,
         "properties": {
@@ -3922,6 +3963,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/methods": {
+      "get": {
+        "operationId": "CashController_methods",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashMethods"
                 }
               }
             },

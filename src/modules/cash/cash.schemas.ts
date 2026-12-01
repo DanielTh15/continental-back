@@ -288,3 +288,19 @@ export const deliveriesSchema = z
   .meta({ id: 'Deliveries' });
 
 export const okSchema = z.object({ ok: z.literal(true) }).meta({ id: 'Ok' });
+
+export const cashMethodsSchema = z
+  .object({
+    methods: z.array(
+      z.object({
+        id,
+        name: z.string(),
+        isCash: z.boolean(),
+        feeBp: z.number().int(),
+      }),
+    ),
+  })
+  .meta({
+    id: 'CashMethods',
+    description: 'Medios de pago activos para cobrar.',
+  });

@@ -26,6 +26,7 @@ import { Avisa } from '../realtime/realtime';
 import {
   type ApproveInput,
   approveSchema,
+  cashMethodsSchema,
   type CloseShiftInput,
   closeResultSchema,
   closeShiftSchema,
@@ -70,6 +71,12 @@ export class CashController {
     private readonly cash: CashService,
     private readonly orders: OrdersService,
   ) {}
+
+  @Get('methods')
+  @Responde(cashMethodsSchema)
+  methods() {
+    return this.cash.methods();
+  }
 
   @Get('shift')
   @Responde(currentShiftSchema)

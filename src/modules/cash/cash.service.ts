@@ -184,6 +184,22 @@ export class CashService {
     return this.current();
   }
 
+  /** Medios de pago activos, en su orden (la caja los muestra como botones). */
+  methods() {
+    return this.run(async (tx) => ({
+      methods: await tx
+        .select({
+          id: paymentMethods.id,
+          name: paymentMethods.name,
+          isCash: paymentMethods.isCash,
+          feeBp: paymentMethods.feeBp,
+        })
+        .from(paymentMethods)
+        .where(eq(paymentMethods.isActive, true))
+        .orderBy(asc(paymentMethods.sort), asc(paymentMethods.name)),
+    }));
+  }
+
   // ---- Entradas y salidas -----------------------------------------------------------------------
 
   movements(): Promise<Movements> {
