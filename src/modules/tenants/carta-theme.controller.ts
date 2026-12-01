@@ -27,7 +27,10 @@ import { cartaThemeViewSchema } from '../../core/api/contract';
  * ese color sobre el fondo y las tarjetas, y los botones llevan texto blanco encima. En el fondo
  * oscuro la carta usa una versión aclarada del color, que la web genera ya con contraste AA.
  */
-const LIGHT_SURFACES: Record<Exclude<CartaFondo, 'oscura'>, string[]> = {
+const LIGHT_SURFACES: Record<
+  Exclude<CartaFondo, 'oscura' | 'negra'>,
+  string[]
+> = {
   clara: ['#ffffff', '#f6f3f1'],
   gris: ['#f4f4f5', '#ffffff'],
   vainilla: ['#fffcf2', '#fbf4df'],
@@ -58,7 +61,7 @@ export function customColorProblem(
 ): string | null {
   if (contrastRatio('#ffffff', color) < 4.5)
     return 'El texto blanco de los botones no se lee sobre ese color: elige uno más oscuro.';
-  if (fondo === 'oscura') return null;
+  if (fondo === 'oscura' || fondo === 'negra') return null;
   if (LIGHT_SURFACES[fondo].some((bg) => contrastRatio(color, bg) < 4.5))
     return 'Los precios no se leen sobre el fondo con ese color: elige uno más oscuro.';
   return null;

@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1d4704a5-0e1a-498a-83af-f8df75d48960",
+  "prevIds": [
+    "f0829fb3-2fd4-4a35-8794-a62c914d2ef2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "order_line_modifiers",
+        "qty"
+      ],
+      "writes": [
+        "s|col|pos.order_line_modifiers.qty",
+        "n|col|pos.order_line_modifiers.qty",
+        "e|col|pos.order_line_modifiers.qty"
+      ],
+      "reads": [
+        "n|tbl|pos.order_line_modifiers",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "order_line_modifiers"
+      ],
+      "writes": [
+        "s|ck|pos.order_line_modifiers.order_line_modifiers_qty",
+        "n|ck|pos.order_line_modifiers.order_line_modifiers_qty",
+        "e|ck|pos.order_line_modifiers.order_line_modifiers_qty",
+        "n|con|pos.order_line_modifiers.order_line_modifiers_qty"
+      ],
+      "reads": [
+        "n|tbl|pos.order_line_modifiers",
+        "n|sch|pos",
+        "n|col|pos.order_line_modifiers.qty"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "qty",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "order_line_modifiers",
+        "name": "order_line_modifiers_qty",
+        "value": "\"qty\" between 1 and 10",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

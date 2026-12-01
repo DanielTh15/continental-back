@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CARTA_FONDOS } from '../db/schema/governance';
 
 /*
  * Contrato de las respuestas de la API: cada ruta declara aquí lo que devuelve (decorador
@@ -75,8 +76,8 @@ export const sessionResponseSchema = obj({
 }).meta({ id: 'SessionResponse' });
 
 export const cartaThemeViewSchema = obj({
-  fondo: z.enum(['clara', 'gris', 'vainilla', 'oscura']),
-  /** tomate, naranja, verde, azul o un color propio #rrggbb. */
+  fondo: z.enum(CARTA_FONDOS),
+  /** tomate, naranja, verde, azul, dorado (Continental) o un color propio #rrggbb. */
   color: z.string(),
   version: z.number().int(),
   /** Código de la carta pública (/c/<código>); null si el restaurante aún no tiene. */
@@ -232,6 +233,8 @@ export const floorTableSchema = obj({
   seats: z.number().int(),
   sort: z.number().int(),
   isActive: z.boolean(),
+  /** Código del QR de la mesa: /c/<restaurante>?mesa=<qrToken>. */
+  qrToken: z.string(),
 }).meta({ id: 'FloorTable' });
 
 const zoneFields = {
@@ -336,7 +339,7 @@ export const publicCartaSchema = obj({
   }),
   /** Apariencia elegida en Administración → Apariencia: fondo y color (id o #rrggbb). */
   theme: obj({
-    fondo: z.enum(['clara', 'gris', 'vainilla', 'oscura']),
+    fondo: z.enum(CARTA_FONDOS),
     color: z.string(),
   }),
   /** Destacados para el carrusel de la portada, en su orden (solo los disponibles). */
@@ -352,7 +355,246 @@ export const publicCartaSchema = obj({
   modifierGroups: z.array(sellModifierGroup.meta({ id: 'CartaModifierGroup' })),
 }).meta({ id: 'PublicCarta' });
 
+// ---- Pedidos desde la carta (QR) ------------------------------------------------------------
+
+/** Lo que ve el cliente de su pedido: espera al mesero, aprobado (en cocina), rechazado o vencido. */
+export const qrRequestPublicSchema = obj({
+  id,
+  status: z.enum(['PENDIENTE', 'APROBADO', 'RECHAZADO', 'VENCIDO']),
+  table: z.string().nullable(),
+  totalCop: z.number().int(),
+  orderNumber: z.number().int().nullable(),
+  rejectReason: z.string().nullable(),
+  createdAt: z.string(),
+  expiresAt: z.string(),
+}).meta({ id: 'QrRequestPublic' });
+
+/** Mesa de un QR (la carta muestra «Mesa 4» y sabe si se puede pedir). */
+export const qrTableSchema = obj({
+  label: z.string(),
+  ordering: z.boolean(),
+}).meta({ id: 'QrTable' });
+
+const qrRequestLineSchema = obj({
+  productName: z.string(),
+  variantName: z.string(),
+  qty: z.number().int(),
+  modifiers: z.array(z.string()),
+  notes: z.string().nullable(),
+  lineTotalCop: z.number().int(),
+}).meta({ id: 'QrRequestLine' });
+
+/** Solicitudes por atender, para el mesero (las vencidas no salen). */
+export const qrRequestsSchema = obj({
+  requests: z.array(
+    obj({
+      id,
+      table: obj({ id, label: z.string() }).nullable(),
+      /** Pedido abierto de la mesa: al aprobar, los platos se agregan a ese pedido. */
+      openOrderNumber: z.number().int().nullable(),
+      customerName: z.string().nullable(),
+      totalCop: z.number().int(),
+      createdAt: z.string(),
+      expiresAt: z.string(),
+      lines: z.array(qrRequestLineSchema),
+    }).meta({ id: 'QrRequest' }),
+  ),
+}).meta({ id: 'QrRequests' });
+
+export const qrSettingsViewSchema = obj({
+  enabled: z.boolean(),
+  ttlMin: z.number().int(),
+  maxPending: z.number().int(),
+}).meta({ id: 'QrSettings' });
+
+// ---- Puntos Continental ---------------------------------------------------------------------
+
+export const loyaltySettingsViewSchema = obj({
+  enabled: z.boolean(),
+  copPerPoint: z.number().int(),
+  pointValueCop: z.number().int(),
+  expiryMonths: z.number().int(),
+  minRedeemPoints: z.number().int(),
+}).meta({ id: 'LoyaltySettings' });
+
+const nextExpirySchema = obj({
+  points: z.number().int(),
+  at: z.string(),
+}).nullable();
+
+/** Lo que ve el cliente en su panel. */
+export const customerMeSchema = obj({
+  customer: obj({
+    name: z.string(),
+    phone: z.string(),
+    address: z.string().nullable(),
+  }),
+  balance: z.number().int(),
+  valueCop: z.number().int(),
+  nextExpiry: nextExpirySchema,
+  program: loyaltySettingsViewSchema,
+  entries: z.array(
+    obj({
+      kind: z.enum(['ACUMULA', 'CANJE', 'AJUSTE']),
+      points: z.number().int(),
+      amountCop: z.number().int(),
+      note: z.string().nullable(),
+      createdAt: z.string(),
+    }),
+  ),
+}).meta({ id: 'CustomerMe' });
+
+export const customerSessionSchema = obj({
+  /** Va en la cabecera X-Cliente de las siguientes llamadas; se guarda en el teléfono. */
+  token: z.string(),
+  me: customerMeSchema,
+}).meta({ id: 'CustomerSession' });
+
+export const loyaltyCodeViewSchema = obj({
+  code: z.string(),
+  expiresAt: z.string(),
+}).meta({ id: 'LoyaltyCode' });
+
+/** Lo que ve la caja al leer el código del cliente. */
+export const loyaltyCardSchema = obj({
+  customer: obj({
+    id,
+    name: z.string(),
+    phone: z.string(),
+    address: z.string().nullable(),
+  }),
+  balance: z.number().int(),
+  valueCop: z.number().int(),
+  program: loyaltySettingsViewSchema,
+}).meta({ id: 'LoyaltyCard' });
+
+export const loyaltyMovementSchema = obj({
+  points: z.number().int(),
+  amountCop: z.number().int(),
+  balance: z.number().int(),
+}).meta({ id: 'LoyaltyMovement' });
+
+export const loyaltyCustomersSchema = obj({
+  customers: z.array(
+    obj({
+      id,
+      name: z.string(),
+      phone: z.string(),
+      address: z.string().nullable(),
+      balance: z.number().int(),
+      createdAt: z.string(),
+    }),
+  ),
+}).meta({ id: 'LoyaltyCustomers' });
+
 // ---- Salud -------------------------------------------------------------------------------------
+
+// ---- Pedidos (Fase 3) ---------------------------------------------------------------------------
+
+const orderTypeSchema = z.enum(['MESA', 'LLEVAR']);
+const orderStatusSchema = z.enum(['OPEN', 'CLOSED', 'VOIDED']);
+const lineStatusSchema = z.enum([
+  'PENDIENTE',
+  'PREPARANDO',
+  'LISTO',
+  'ENTREGADO',
+  'ANULADO',
+]);
+const orderTableRefSchema = obj({ id, label: z.string() }).meta({
+  id: 'OrderTableRef',
+});
+
+export const orderLineModifierSchema = obj({
+  id,
+  name: z.string(),
+  /** Precio por unidad. */
+  priceDeltaCop: z.number().int(),
+  qty: z.number().int(),
+}).meta({ id: 'OrderLineModifier' });
+
+export const orderLineSchema = obj({
+  id,
+  batch: z.number().int(),
+  productName: z.string(),
+  variantName: z.string(),
+  qty: z.number().int(),
+  unitPriceCop: z.number().int(),
+  modifiersCop: z.number().int(),
+  lineTotalCop: z.number().int(),
+  notes: z.string().nullable(),
+  status: lineStatusSchema,
+  modifiers: z.array(orderLineModifierSchema),
+  firedAt: isoDate,
+  voidReason: z.string().nullable(),
+}).meta({ id: 'OrderLine' });
+
+export const orderSchema = obj({
+  id,
+  number: z.number().int(),
+  type: orderTypeSchema,
+  status: orderStatusSchema,
+  tables: z.array(orderTableRefSchema),
+  waiter: obj({ id, name: z.string() }),
+  customerName: z.string().nullable(),
+  notes: z.string().nullable(),
+  totalCop: z.number().int(),
+  billRequestedAt: isoDate.nullable(),
+  openedAt: isoDate,
+  lines: z.array(orderLineSchema),
+}).meta({ id: 'Order', description: 'Un pedido con sus platos.' });
+
+export const openOrderSchema = obj({
+  id,
+  number: z.number().int(),
+  type: orderTypeSchema,
+  tables: z.array(orderTableRefSchema),
+  waiter: obj({ id, name: z.string() }),
+  customerName: z.string().nullable(),
+  totalCop: z.number().int(),
+  billRequestedAt: isoDate.nullable(),
+  openedAt: isoDate,
+  /** Platos sin anular. */
+  lineCount: z.number().int(),
+  /** Platos listos en cocina que falta llevar a la mesa. */
+  readyCount: z.number().int(),
+}).meta({ id: 'OpenOrder' });
+
+export const openOrdersSchema = obj({ orders: z.array(openOrderSchema) }).meta({
+  id: 'OpenOrders',
+  description:
+    'Pedidos abiertos del restaurante (mesas ocupadas y para llevar).',
+});
+
+export const kitchenLineSchema = obj({
+  id,
+  productName: z.string(),
+  variantName: z.string(),
+  qty: z.number().int(),
+  notes: z.string().nullable(),
+  modifiers: z.array(z.string()),
+  status: z.enum(['PENDIENTE', 'PREPARANDO', 'LISTO']),
+}).meta({ id: 'KitchenLine' });
+
+export const kitchenTicketSchema = obj({
+  orderId: id,
+  number: z.number().int(),
+  type: orderTypeSchema,
+  tables: z.array(z.string()),
+  customerName: z.string().nullable(),
+  station: obj({ id, name: z.string() }).nullable(),
+  batch: z.number().int(),
+  firedAt: isoDate,
+  lines: z.array(kitchenLineSchema),
+}).meta({
+  id: 'KitchenTicket',
+  description:
+    'Una comanda: los platos de un envío para una estación. Sin precios.',
+});
+
+export const kitchenBoardSchema = obj({
+  tickets: z.array(kitchenTicketSchema),
+  stations: z.array(obj({ id, name: z.string() })),
+}).meta({ id: 'KitchenBoard' });
 
 export const liveSchema = obj({ status: z.literal('ok') }).meta({ id: 'Live' });
 

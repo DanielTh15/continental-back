@@ -298,10 +298,19 @@ export const diningTables = pos.table(
     /** Posición opcional en el plano del salón. */
     posX: integer(),
     posY: integer(),
+    /**
+     * Código del QR pegado en la mesa (/c/<restaurante>?mesa=<código>): el cliente pide desde ahí sin
+     * iniciar sesión. Aleatoriedad criptográfica (gen_random_uuid usa el generador seguro de
+     * Postgres; 122 bits al azar en 32 caracteres), para que no se adivine la mesa de otro.
+     */
+    qrToken: text()
+      .notNull()
+      .default(sql`replace(gen_random_uuid()::text, '-', '')`),
     createdAt: createdAt(),
   },
   (t) => [
     unique('dining_tables_id_tenant').on(t.id, t.tenantId),
+    uniqueIndex('dining_tables_qr_token_uq').on(t.tenantId, t.qrToken),
     foreignKey({
       name: 'dining_tables_branch_id_fk',
       columns: [t.branchId, t.tenantId],

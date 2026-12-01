@@ -162,6 +162,31 @@ describe('apariencia de la carta del cliente', () => {
     expect(bad.body).toMatchObject({ code: 'COLOR_SIN_CONTRASTE' });
   });
 
+  it('Continental (fondo negra + color dorado) es una opción más, no la de fábrica', async () => {
+    const res = await http()
+      .put('/api/theme/carta')
+      .set(bearer(admin))
+      .send({ fondo: 'negra', color: 'dorado' })
+      .expect(200);
+    expect(res.body).toMatchObject({ fondo: 'negra', color: 'dorado' });
+    // En el fondo negro un color propio se aclara solo, como en el oscuro.
+    await http()
+      .put('/api/theme/carta')
+      .set(bearer(admin))
+      .send({ fondo: 'negra', color: '#2f6f4f' })
+      .expect(200);
+    const staff = await http().put('/api/theme').set(bearer(admin)).send({
+      preset: 'continental',
+      defaultMode: 'dark',
+    });
+    expect(staff.status).toBe(200);
+    await http()
+      .put('/api/theme')
+      .set(bearer(admin))
+      .send({ preset: 'indigo', defaultMode: 'system' })
+      .expect(200);
+  });
+
   it('rechaza fondos o colores que no existen', async () => {
     for (const body of [
       { fondo: 'rosado', color: 'tomate' },

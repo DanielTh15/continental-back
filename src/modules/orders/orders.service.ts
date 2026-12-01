@@ -1,0 +1,867 @@
+import { Injectable } from '@nestjs/common';
+import { AuthenticationContext } from '@nestjs/authentication';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import type { z } from 'zod';
+import type {
+  kitchenBoardSchema,
+  openOrdersSchema,
+  orderSchema,
+} from '../../core/api/contract';
+import type { Principal } from '../../core/auth/principal';
+import { tenantScopeOf } from '../../core/auth/principal';
+import { mainBranch } from '../../core/db/catalog-helpers';
+import type { Database } from '../../core/db/database';
+import {
+  diningTables,
+  kitchenStations,
+  menuCategories,
+  modifierGroups,
+  modifiers,
+  orderEvents,
+  orderLineModifiers,
+  orderLines,
+  orderRequests,
+  orders,
+  orderTables,
+  productModifierGroups,
+  products,
+  productVariants,
+  users,
+} from '../../core/db/schema';
+import { inTenant, pgConstraint, pgErrorCode, type Tx } from '../../core/db/tx';
+import { BusinessError } from '../../core/errors/business-error';
+import { newId } from '../../core/ids';
+import type {
+  AddLines,
+  CreateOrder,
+  KitchenStatus,
+  LineInput,
+  VoidInput,
+} from './orders.schemas';
+
+/** Contrato: src/core/api/contract.ts. */
+export type OrderView = z.infer<typeof orderSchema>;
+export type OpenOrders = z.infer<typeof openOrdersSchema>;
+export type KitchenBoard = z.infer<typeof kitchenBoardSchema>;
+
+const notFound = () =>
+  new BusinessError('NO_ENCONTRADO', 'No encontramos ese pedido.', 404);
+
+const natural = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
+
+export interface PricedLine {
+  id: string;
+  input: LineInput;
+  stationId: string | null;
+  productName: string;
+  variantName: string;
+  categoryName: string;
+  unitPriceCop: number;
+  modifiersCop: number;
+  lineTotalCop: number;
+  mods: { id: string; name: string; priceDeltaCop: number; qty: number }[];
+}
+
+/**
+ * Pedidos del mesero y comandas de cocina. Los precios salen SIEMPRE de la carta vigente (el
+ * cuerpo no trae precios); cada envío lleva una clave de idempotencia; nada se borra, se anula.
+ */
+@Injectable()
+export class OrdersService {
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly auth: AuthenticationContext,
+  ) {}
+
+  private run<T>(
+    fn: (tx: Tx, tenantId: string, user: Principal) => Promise<T>,
+  ): Promise<T> {
+    const user = this.auth.requireUser();
+    const scope = tenantScopeOf(user);
+    return inTenant(this.db, scope, (tx) => fn(tx, scope.tenantId, user));
+  }
+
+  /**
+   * Envíos del mismo restaurante en fila (bloqueo de la transacción): numerar pedidos, ocupar
+   * mesas y revisar la clave de idempotencia sin carreras. Un restaurante envía pocos por segundo.
+   */
+  private async lock(tx: Tx, tenantId: string) {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${tenantId}, 42))`,
+    );
+  }
+
+  private async seenKey(tx: Tx, tenantId: string, key: string) {
+    const [r] = await tx
+      .select({ orderId: orderRequests.orderId })
+      .from(orderRequests)
+      .where(
+        and(eq(orderRequests.tenantId, tenantId), eq(orderRequests.key, key)),
+      );
+    return r?.orderId ?? null;
+  }
+
+  // ---- Mesero -----------------------------------------------------------------------------------
+
+  async create(key: string, body: CreateOrder): Promise<OrderView> {
+    try {
+      return await this.run(async (tx, tenantId, user) => {
+        await this.lock(tx, tenantId);
+        const seen = await this.seenKey(tx, tenantId, key);
+        if (seen) return this.read(tx, tenantId, seen);
+
+        let table: { id: string; label: string } | undefined;
+        if (body.type === 'MESA') {
+          [table] = await tx
+            .select({ id: diningTables.id, label: diningTables.label })
+            .from(diningTables)
+            .where(
+              and(
+                eq(diningTables.id, body.tableId!),
+                eq(diningTables.isActive, true),
+              ),
+            );
+          if (!table)
+            throw new BusinessError(
+              'NO_ENCONTRADO',
+              'No encontramos esa mesa.',
+              404,
+            );
+          await this.assertTableFree(tx, table);
+        }
+
+        const priced = await this.price(tx, body.lines);
+        const [{ next }] = (await tx
+          .select({
+            next: sql<number>`coalesce(max(${orders.number}), 0) + 1`.mapWith(
+              Number,
+            ),
+          })
+          .from(orders)
+          .where(eq(orders.tenantId, tenantId))) as [{ next: number }];
+        const orderId = newId();
+        await tx.insert(orders).values({
+          id: orderId,
+          tenantId,
+          branchId: await mainBranch(tx, tenantId),
+          number: next,
+          type: body.type,
+          waiterId: user.id,
+          customerName: body.customerName ?? null,
+          notes: body.notes ?? null,
+          totalCop: 0,
+          batches: 0,
+        });
+        if (table)
+          await tx
+            .insert(orderTables)
+            .values({ tenantId, orderId, tableId: table.id });
+        await this.insertBatch(tx, tenantId, orderId, 1, priced);
+        await tx
+          .insert(orderRequests)
+          .values({ tenantId, key, orderId, batch: 1 });
+        await this.event(tx, tenantId, orderId, user.id, 'PEDIDO_CREADO', {
+          number: next,
+          type: body.type,
+          table: table?.label ?? null,
+          lines: priced.length,
+        });
+        return this.read(tx, tenantId, orderId);
+      });
+    } catch (error) {
+      throw this.explain(error);
+    }
+  }
+
+  async addLines(
+    orderId: string,
+    key: string,
+    body: AddLines,
+  ): Promise<OrderView> {
+    return this.run(async (tx, tenantId, user) => {
+      await this.lock(tx, tenantId);
+      const seen = await this.seenKey(tx, tenantId, key);
+      if (seen) {
+        if (seen !== orderId)
+          throw new BusinessError(
+            'CLAVE_REPETIDA',
+            'Esa clave de envío ya se usó en otro pedido.',
+            409,
+          );
+        return this.read(tx, tenantId, orderId);
+      }
+      const order = await this.openOrder(tx, orderId);
+      const priced = await this.price(tx, body.lines);
+      const batch = order.batches + 1;
+      await this.insertBatch(tx, tenantId, orderId, batch, priced);
+      await tx.insert(orderRequests).values({ tenantId, key, orderId, batch });
+      await this.event(tx, tenantId, orderId, user.id, 'PLATOS_AGREGADOS', {
+        batch,
+        lines: priced.length,
+      });
+      return this.read(tx, tenantId, orderId);
+    });
+  }
+
+  async get(orderId: string): Promise<OrderView> {
+    return this.run((tx, tenantId) => this.read(tx, tenantId, orderId));
+  }
+
+  async listOpen(): Promise<OpenOrders> {
+    return this.run(async (tx) => {
+      const rows = await tx
+        .select({
+          id: orders.id,
+          number: orders.number,
+          type: orders.type,
+          waiterId: orders.waiterId,
+          waiterName: users.fullName,
+          customerName: orders.customerName,
+          totalCop: orders.totalCop,
+          billRequestedAt: orders.billRequestedAt,
+          openedAt: orders.openedAt,
+        })
+        .from(orders)
+        .innerJoin(users, eq(users.id, orders.waiterId))
+        .where(eq(orders.status, 'OPEN'))
+        .orderBy(asc(orders.number));
+      const ids = rows.map((r) => r.id);
+      const tables = await this.tablesOf(tx, ids);
+      const counts = ids.length
+        ? await tx
+            .select({
+              orderId: orderLines.orderId,
+              lineCount:
+                sql<number>`count(*) filter (where ${orderLines.status} <> 'ANULADO')`.mapWith(
+                  Number,
+                ),
+              readyCount:
+                sql<number>`count(*) filter (where ${orderLines.status} = 'LISTO')`.mapWith(
+                  Number,
+                ),
+            })
+            .from(orderLines)
+            .where(inArray(orderLines.orderId, ids))
+            .groupBy(orderLines.orderId)
+        : [];
+      const countOf = new Map(counts.map((c) => [c.orderId, c]));
+      return {
+        orders: rows.map((r) => ({
+          id: r.id,
+          number: r.number,
+          type: r.type as 'MESA' | 'LLEVAR',
+          tables: tables.get(r.id) ?? [],
+          waiter: { id: r.waiterId, name: r.waiterName },
+          customerName: r.customerName,
+          totalCop: r.totalCop,
+          billRequestedAt: r.billRequestedAt?.toISOString() ?? null,
+          openedAt: r.openedAt.toISOString(),
+          lineCount: countOf.get(r.id)?.lineCount ?? 0,
+          readyCount: countOf.get(r.id)?.readyCount ?? 0,
+        })),
+      };
+    });
+  }
+
+  async requestBill(orderId: string): Promise<OrderView> {
+    return this.run(async (tx, tenantId, user) => {
+      await this.openOrder(tx, orderId);
+      await tx
+        .update(orders)
+        .set({ billRequestedAt: new Date() })
+        .where(eq(orders.id, orderId));
+      await this.event(tx, tenantId, orderId, user.id, 'CUENTA_PEDIDA', null);
+      return this.read(tx, tenantId, orderId);
+    });
+  }
+
+  /** Anula un plato con motivo. Si la cocina ya lo había empezado queda marcado (merma). */
+  async voidLine(
+    orderId: string,
+    lineId: string,
+    body: VoidInput,
+  ): Promise<OrderView> {
+    return this.run(async (tx, tenantId, user) => {
+      await this.openOrder(tx, orderId);
+      const [line] = await tx
+        .select({ status: orderLines.status, name: orderLines.productName })
+        .from(orderLines)
+        .where(and(eq(orderLines.id, lineId), eq(orderLines.orderId, orderId)));
+      if (!line)
+        throw new BusinessError(
+          'NO_ENCONTRADO',
+          'No encontramos ese plato en el pedido.',
+          404,
+        );
+      if (line.status === 'ANULADO')
+        throw new BusinessError(
+          'YA_ANULADO',
+          'Ese plato ya estaba anulado.',
+          409,
+        );
+      await tx
+        .update(orderLines)
+        .set({
+          status: 'ANULADO',
+          voidedAt: new Date(),
+          voidedBy: user.id,
+          voidReason: body.reason,
+          voidedAfterStart: line.status !== 'PENDIENTE',
+        })
+        .where(eq(orderLines.id, lineId));
+      await this.recomputeTotal(tx, orderId);
+      await this.event(tx, tenantId, orderId, user.id, 'PLATO_ANULADO', {
+        lineId,
+        product: line.name,
+        reason: body.reason,
+        afterStart: line.status !== 'PENDIENTE',
+      });
+      return this.read(tx, tenantId, orderId);
+    });
+  }
+
+  /** Anula el pedido completo (caja o administración): libera la mesa. */
+  async voidOrder(orderId: string, body: VoidInput): Promise<OrderView> {
+    return this.run(async (tx, tenantId, user) => {
+      await this.openOrder(tx, orderId);
+      const now = new Date();
+      await tx
+        .update(orderLines)
+        .set({
+          status: 'ANULADO',
+          voidedAt: now,
+          voidedBy: user.id,
+          voidReason: body.reason,
+          voidedAfterStart: sql`${orderLines.status} <> 'PENDIENTE'`,
+        })
+        .where(
+          and(
+            eq(orderLines.orderId, orderId),
+            sql`${orderLines.status} <> 'ANULADO'`,
+          ),
+        );
+      await tx
+        .update(orderTables)
+        .set({ isOpen: false })
+        .where(eq(orderTables.orderId, orderId));
+      await tx
+        .update(orders)
+        .set({
+          status: 'VOIDED',
+          totalCop: 0,
+          voidedAt: now,
+          voidedBy: user.id,
+          voidReason: body.reason,
+          closedAt: now,
+        })
+        .where(eq(orders.id, orderId));
+      await this.event(tx, tenantId, orderId, user.id, 'PEDIDO_ANULADO', {
+        reason: body.reason,
+      });
+      return this.read(tx, tenantId, orderId);
+    });
+  }
+
+  /** "Salió": el plato llegó a la mesa. Caja, administración o el mesero dueño del pedido. */
+  async deliver(orderId: string, lineId: string): Promise<OrderView> {
+    return this.run(async (tx, tenantId, user) => {
+      const order = await this.openOrder(tx, orderId);
+      if (user.role === 'MESERO' && order.waiterId !== user.id)
+        throw new BusinessError(
+          'NO_ES_TU_PEDIDO',
+          'Ese pedido es de otro mesero: solo él, la caja o el administrador marcan que salió.',
+          403,
+        );
+      const [line] = await tx
+        .update(orderLines)
+        .set({
+          status: 'ENTREGADO',
+          deliveredAt: new Date(),
+          deliveredBy: user.id,
+        })
+        .where(
+          and(
+            eq(orderLines.id, lineId),
+            eq(orderLines.orderId, orderId),
+            inArray(orderLines.status, ['PENDIENTE', 'PREPARANDO', 'LISTO']),
+          ),
+        )
+        .returning({ name: orderLines.productName });
+      if (!line)
+        throw new BusinessError(
+          'PLATO_NO_DISPONIBLE',
+          'Ese plato ya salió o está anulado.',
+          409,
+        );
+      await this.event(tx, tenantId, orderId, user.id, 'PLATO_SALIO', {
+        lineId,
+        product: line.name,
+      });
+      return this.read(tx, tenantId, orderId);
+    });
+  }
+
+  // ---- Cocina -----------------------------------------------------------------------------------
+
+  async kitchenBoard(stationId?: string): Promise<KitchenBoard> {
+    return this.run(async (tx) => {
+      const stations = await tx
+        .select({ id: kitchenStations.id, name: kitchenStations.name })
+        .from(kitchenStations)
+        .where(eq(kitchenStations.isActive, true))
+        .orderBy(asc(kitchenStations.sort), asc(kitchenStations.name));
+      const lines = await tx
+        .select({
+          id: orderLines.id,
+          orderId: orderLines.orderId,
+          batch: orderLines.batch,
+          stationId: orderLines.stationId,
+          productName: orderLines.productName,
+          variantName: orderLines.variantName,
+          qty: orderLines.qty,
+          notes: orderLines.notes,
+          status: orderLines.status,
+          firedAt: orderLines.firedAt,
+          number: orders.number,
+          type: orders.type,
+          customerName: orders.customerName,
+        })
+        .from(orderLines)
+        .innerJoin(orders, eq(orders.id, orderLines.orderId))
+        .where(
+          and(
+            eq(orders.status, 'OPEN'),
+            inArray(orderLines.status, ['PENDIENTE', 'PREPARANDO', 'LISTO']),
+            stationId ? eq(orderLines.stationId, stationId) : undefined,
+          ),
+        )
+        .orderBy(asc(orderLines.firedAt), asc(orderLines.id));
+      const mods = await this.modsOf(
+        tx,
+        lines.map((l) => l.id),
+      );
+      const tables = await this.tablesOf(tx, [
+        ...new Set(lines.map((l) => l.orderId)),
+      ]);
+      const stationName = new Map(stations.map((s) => [s.id, s.name]));
+      const tickets = new Map<string, KitchenBoard['tickets'][number]>();
+      for (const l of lines) {
+        const k = `${l.orderId}:${l.stationId ?? '-'}:${l.batch}`;
+        let t = tickets.get(k);
+        if (!t) {
+          t = {
+            orderId: l.orderId,
+            number: l.number,
+            type: l.type as 'MESA' | 'LLEVAR',
+            tables: (tables.get(l.orderId) ?? []).map((x) => x.label),
+            customerName: l.customerName,
+            station: l.stationId
+              ? { id: l.stationId, name: stationName.get(l.stationId) ?? '' }
+              : null,
+            batch: l.batch,
+            firedAt: l.firedAt.toISOString(),
+            lines: [],
+          };
+          tickets.set(k, t);
+        }
+        t.lines.push({
+          id: l.id,
+          productName: l.productName,
+          variantName: l.variantName,
+          qty: l.qty,
+          notes: l.notes,
+          modifiers: (mods.get(l.id) ?? []).map((m) =>
+            m.qty > 1 ? `${m.qty}× ${m.name}` : m.name,
+          ),
+          status: l.status as 'PENDIENTE' | 'PREPARANDO' | 'LISTO',
+        });
+      }
+      return { tickets: [...tickets.values()], stations };
+    });
+  }
+
+  async setKitchenStatus(
+    lineId: string,
+    body: KitchenStatus,
+  ): Promise<{ updated: number }> {
+    return this.run(async (tx, tenantId, user) => {
+      const from =
+        body.status === 'PREPARANDO'
+          ? ['PENDIENTE']
+          : ['PENDIENTE', 'PREPARANDO'];
+      const now = new Date();
+      const [line] = await tx
+        .update(orderLines)
+        .set(
+          body.status === 'PREPARANDO'
+            ? { status: 'PREPARANDO', startedAt: now }
+            : { status: 'LISTO', readyAt: now },
+        )
+        .where(and(eq(orderLines.id, lineId), inArray(orderLines.status, from)))
+        .returning({
+          orderId: orderLines.orderId,
+          name: orderLines.productName,
+        });
+      if (!line)
+        throw new BusinessError(
+          'PLATO_NO_DISPONIBLE',
+          'Ese plato ya cambió de estado o fue anulado. Actualiza la pantalla.',
+          409,
+        );
+      await this.event(
+        tx,
+        tenantId,
+        line.orderId,
+        user.id,
+        body.status === 'LISTO' ? 'PLATO_LISTO' : 'PLATO_EN_PREPARACION',
+        { lineId, product: line.name },
+      );
+      return { updated: 1 };
+    });
+  }
+
+  // ---- Ayudantes --------------------------------------------------------------------------------
+
+  private async assertTableFree(tx: Tx, table: { id: string; label: string }) {
+    const [busy] = await tx
+      .select({ orderId: orders.id, number: orders.number })
+      .from(orderTables)
+      .innerJoin(orders, eq(orders.id, orderTables.orderId))
+      .where(
+        and(eq(orderTables.tableId, table.id), eq(orderTables.isOpen, true)),
+      );
+    if (busy)
+      throw new BusinessError(
+        'MESA_OCUPADA',
+        `La mesa ${table.label} ya tiene el pedido #${busy.number}. Agrega los platos a ese pedido.`,
+        409,
+        { orderId: busy.orderId, number: busy.number },
+      );
+  }
+
+  private async openOrder(tx: Tx, orderId: string) {
+    const [o] = await tx
+      .select({
+        status: orders.status,
+        batches: orders.batches,
+        waiterId: orders.waiterId,
+      })
+      .from(orders)
+      .where(eq(orders.id, orderId))
+      .for('update');
+    if (!o) throw notFound();
+    if (o.status !== 'OPEN')
+      throw new BusinessError(
+        'PEDIDO_CERRADO',
+        'Ese pedido ya está cerrado o anulado.',
+        409,
+      );
+    return o;
+  }
+
+  /** Precios desde la carta vigente; valida agotados y adicionales (mínimo y máximo por grupo). */
+  async price(tx: Tx, input: LineInput[]): Promise<PricedLine[]> {
+    const variantIds = [...new Set(input.map((l) => l.variantId))];
+    const variants = await tx
+      .select({
+        id: productVariants.id,
+        name: productVariants.name,
+        priceCop: productVariants.priceCop,
+        variantActive: productVariants.isActive,
+        productId: products.id,
+        productName: products.name,
+        productActive: products.isActive,
+        soldOut: products.isSoldOut,
+        categoryName: menuCategories.name,
+        categoryActive: menuCategories.isActive,
+        stationId: menuCategories.stationId,
+      })
+      .from(productVariants)
+      .innerJoin(products, eq(products.id, productVariants.productId))
+      .innerJoin(menuCategories, eq(menuCategories.id, products.categoryId))
+      .where(inArray(productVariants.id, variantIds));
+    const byId = new Map(variants.map((v) => [v.id, v]));
+    const productIds = [...new Set(variants.map((v) => v.productId))];
+    const allowed = productIds.length
+      ? await tx
+          .select({
+            productId: productModifierGroups.productId,
+            groupId: modifierGroups.id,
+            groupName: modifierGroups.name,
+            min: modifierGroups.minSelect,
+            max: modifierGroups.maxSelect,
+            modifierId: modifiers.id,
+            modifierName: modifiers.name,
+            priceDeltaCop: modifiers.priceDeltaCop,
+          })
+          .from(productModifierGroups)
+          .innerJoin(
+            modifierGroups,
+            eq(modifierGroups.id, productModifierGroups.groupId),
+          )
+          .innerJoin(modifiers, eq(modifiers.groupId, modifierGroups.id))
+          .where(
+            and(
+              inArray(productModifierGroups.productId, productIds),
+              eq(productModifierGroups.isActive, true),
+              eq(modifierGroups.isActive, true),
+              eq(modifiers.isActive, true),
+            ),
+          )
+      : [];
+
+    return input.map((line) => {
+      const v = byId.get(line.variantId);
+      if (!v || !v.variantActive || !v.productActive || !v.categoryActive)
+        throw new BusinessError(
+          'PLATO_NO_DISPONIBLE',
+          'Uno de los platos ya no está en la carta. Actualiza la carta e inténtalo de nuevo.',
+          422,
+          { variantId: line.variantId },
+        );
+      if (v.soldOut)
+        throw new BusinessError(
+          'AGOTADO',
+          `${v.productName} está agotado hoy.`,
+          422,
+          { variantId: line.variantId },
+        );
+      const options = allowed.filter((a) => a.productId === v.productId);
+      const mods = line.modifierIds.map((mid) => {
+        const m = options.find((o) => o.modifierId === mid);
+        if (!m)
+          throw new BusinessError(
+            'ADICIONAL_NO_PERMITIDO',
+            `Un adicional no se ofrece con ${v.productName}.`,
+            422,
+            { variantId: line.variantId, modifierId: mid },
+          );
+        return m;
+      });
+      const groups = new Map(options.map((o) => [o.groupId, o]));
+      for (const g of groups.values()) {
+        const n = mods.filter((m) => m.groupId === g.groupId).length;
+        if (n < g.min || n > g.max)
+          throw new BusinessError(
+            'ADICIONALES_INVALIDOS',
+            n < g.min
+              ? `${v.productName}: elige al menos ${g.min} en «${g.groupName}».`
+              : `${v.productName}: en «${g.groupName}» se eligen hasta ${g.max}.`,
+            422,
+            { variantId: line.variantId, groupId: g.groupId },
+          );
+      }
+      const modifiersCop = mods.reduce((s, m) => s + m.priceDeltaCop, 0);
+      return {
+        id: newId(),
+        input: line,
+        stationId: v.stationId,
+        productName: v.productName,
+        variantName: v.name,
+        categoryName: v.categoryName,
+        unitPriceCop: v.priceCop,
+        modifiersCop,
+        lineTotalCop: line.qty * (v.priceCop + modifiersCop),
+        mods: [...new Set(mods)].map((m) => ({
+          id: m.modifierId,
+          name: m.modifierName,
+          priceDeltaCop: m.priceDeltaCop,
+          qty: mods.filter((x) => x === m).length,
+        })),
+      };
+    });
+  }
+
+  private async insertBatch(
+    tx: Tx,
+    tenantId: string,
+    orderId: string,
+    batch: number,
+    priced: PricedLine[],
+  ) {
+    await tx.insert(orderLines).values(
+      priced.map((p) => ({
+        id: p.id,
+        tenantId,
+        orderId,
+        batch,
+        stationId: p.stationId,
+        variantId: p.input.variantId,
+        productName: p.productName,
+        variantName: p.variantName,
+        categoryName: p.categoryName,
+        qty: p.input.qty,
+        unitPriceCop: p.unitPriceCop,
+        modifiersCop: p.modifiersCop,
+        lineTotalCop: p.lineTotalCop,
+        notes: p.input.notes ?? null,
+      })),
+    );
+    const mods = priced.flatMap((p) =>
+      p.mods.map((m) => ({
+        tenantId,
+        lineId: p.id,
+        modifierId: m.id,
+        name: m.name,
+        priceDeltaCop: m.priceDeltaCop,
+        qty: m.qty,
+      })),
+    );
+    if (mods.length) await tx.insert(orderLineModifiers).values(mods);
+    await tx
+      .update(orders)
+      .set({ batches: batch })
+      .where(eq(orders.id, orderId));
+    await this.recomputeTotal(tx, orderId);
+  }
+
+  private async recomputeTotal(tx: Tx, orderId: string) {
+    await tx
+      .update(orders)
+      .set({
+        totalCop: sql`(select coalesce(sum(${orderLines.lineTotalCop}), 0) from ${orderLines}
+          where ${orderLines.orderId} = ${orderId} and ${orderLines.status} <> 'ANULADO')`,
+      })
+      .where(eq(orders.id, orderId));
+  }
+
+  private async event(
+    tx: Tx,
+    tenantId: string,
+    orderId: string,
+    actorId: string,
+    type: string,
+    payload: Record<string, unknown> | null,
+  ) {
+    await tx
+      .insert(orderEvents)
+      .values({ id: newId(), tenantId, orderId, actorId, type, payload });
+  }
+
+  private async tablesOf(tx: Tx, orderIds: string[]) {
+    const out = new Map<string, { id: string; label: string }[]>();
+    if (!orderIds.length) return out;
+    const rows = await tx
+      .select({
+        orderId: orderTables.orderId,
+        id: diningTables.id,
+        label: diningTables.label,
+      })
+      .from(orderTables)
+      .innerJoin(diningTables, eq(diningTables.id, orderTables.tableId))
+      .where(inArray(orderTables.orderId, orderIds));
+    for (const r of rows.sort((a, b) => natural.compare(a.label, b.label))) {
+      const list = out.get(r.orderId) ?? [];
+      list.push({ id: r.id, label: r.label });
+      out.set(r.orderId, list);
+    }
+    return out;
+  }
+
+  private async modsOf(tx: Tx, lineIds: string[]) {
+    const out = new Map<
+      string,
+      { id: string; name: string; priceDeltaCop: number; qty: number }[]
+    >();
+    if (!lineIds.length) return out;
+    const rows = await tx
+      .select({
+        lineId: orderLineModifiers.lineId,
+        id: orderLineModifiers.modifierId,
+        name: orderLineModifiers.name,
+        priceDeltaCop: orderLineModifiers.priceDeltaCop,
+        qty: orderLineModifiers.qty,
+      })
+      .from(orderLineModifiers)
+      .where(inArray(orderLineModifiers.lineId, lineIds));
+    for (const r of rows) {
+      const list = out.get(r.lineId) ?? [];
+      list.push({
+        id: r.id,
+        name: r.name,
+        priceDeltaCop: r.priceDeltaCop,
+        qty: r.qty,
+      });
+      out.set(r.lineId, list);
+    }
+    return out;
+  }
+
+  private async read(
+    tx: Tx,
+    _tenantId: string,
+    orderId: string,
+  ): Promise<OrderView> {
+    const [o] = await tx
+      .select({
+        id: orders.id,
+        number: orders.number,
+        type: orders.type,
+        status: orders.status,
+        waiterId: orders.waiterId,
+        waiterName: users.fullName,
+        customerName: orders.customerName,
+        notes: orders.notes,
+        totalCop: orders.totalCop,
+        billRequestedAt: orders.billRequestedAt,
+        openedAt: orders.openedAt,
+      })
+      .from(orders)
+      .innerJoin(users, eq(users.id, orders.waiterId))
+      .where(eq(orders.id, orderId));
+    if (!o) throw notFound();
+    const lines = await tx
+      .select()
+      .from(orderLines)
+      .where(eq(orderLines.orderId, orderId))
+      .orderBy(asc(orderLines.batch), asc(orderLines.id));
+    const mods = await this.modsOf(
+      tx,
+      lines.map((l) => l.id),
+    );
+    const tables = await this.tablesOf(tx, [orderId]);
+    return {
+      id: o.id,
+      number: o.number,
+      type: o.type as OrderView['type'],
+      status: o.status as OrderView['status'],
+      tables: tables.get(orderId) ?? [],
+      waiter: { id: o.waiterId, name: o.waiterName },
+      customerName: o.customerName,
+      notes: o.notes,
+      totalCop: o.totalCop,
+      billRequestedAt: o.billRequestedAt?.toISOString() ?? null,
+      openedAt: o.openedAt.toISOString(),
+      lines: lines.map((l) => ({
+        id: l.id,
+        batch: l.batch,
+        productName: l.productName,
+        variantName: l.variantName,
+        qty: l.qty,
+        unitPriceCop: l.unitPriceCop,
+        modifiersCop: l.modifiersCop,
+        lineTotalCop: l.lineTotalCop,
+        notes: l.notes,
+        status: l.status as OrderView['lines'][number]['status'],
+        modifiers: mods.get(l.id) ?? [],
+        firedAt: l.firedAt.toISOString(),
+        voidReason: l.voidReason,
+      })),
+    };
+  }
+
+  /** Dos envíos casi simultáneos a la misma mesa: el índice único lo frena; se explica igual. */
+  private explain(error: unknown): unknown {
+    if (
+      pgErrorCode(error) === '23505' &&
+      pgConstraint(error) === 'order_tables_open_uq'
+    )
+      return new BusinessError(
+        'MESA_OCUPADA',
+        'Esa mesa ya tiene un pedido abierto. Agrega los platos a ese pedido.',
+        409,
+      );
+    return error;
+  }
+}

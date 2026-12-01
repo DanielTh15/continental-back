@@ -1,1 +1,7 @@
+# El código usa LF (como espera Prettier) también en Windows.
 * text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

@@ -121,8 +121,8 @@ export async function seedDemo(
       const t = DEMO_TENANT_ID;
       await tx.insert(s.tenants).values({
         id: t,
-        name: 'FAST FOOD DEMO',
-        legalName: 'Fast Food Demo S.A.S.',
+        name: 'CONTINENTAL STREET FOOD',
+        legalName: 'Continental Street Food (demo)',
       });
       await tx.insert(s.branches).values({
         id: DEMO_BRANCH_ID,

@@ -1,0 +1,93 @@
+import { z } from 'zod';
+
+const id = z.string().uuid('Identificador inválido');
+
+/**
+ * Un plato que pide el mesero. Sin precios: los pone el servidor con la carta vigente.
+ * `modifierIds` puede repetir una adición para pedir varias unidades.
+ */
+export const lineInputSchema = z.strictObject({
+  variantId: id,
+  qty: z
+    .number({ message: 'Escribe la cantidad' })
+    .int('La cantidad va en números enteros')
+    .min(1, 'La cantidad mínima es 1')
+    .max(99, 'La cantidad máxima es 99'),
+  modifierIds: z
+    .array(id)
+    .max(20, 'Un plato admite hasta 20 adiciones')
+    // Repetir una adición pide más unidades (2× salchicha); hasta 10 de la misma.
+    .refine(
+      (ids) => ids.every((x) => ids.filter((y) => y === x).length <= 10),
+      {
+        message: 'Una adición admite hasta 10 unidades por plato',
+      },
+    )
+    .default([]),
+  notes: z
+    .string()
+    .trim()
+    .max(140, 'La nota del plato admite hasta 140 letras')
+    .transform((v) => v || null)
+    .nullish(),
+});
+export type LineInput = z.infer<typeof lineInputSchema>;
+
+const lines = z
+  .array(lineInputSchema, { message: 'Agrega al menos un plato' })
+  .min(1, 'Agrega al menos un plato')
+  .max(60, 'Un envío admite hasta 60 platos');
+
+export const createOrderSchema = z
+  .strictObject({
+    type: z.enum(['MESA', 'LLEVAR'], {
+      message: 'Elige si es para mesa o para llevar',
+    }),
+    tableId: id.nullish(),
+    customerName: z
+      .string()
+      .trim()
+      .max(60, 'El nombre admite hasta 60 letras')
+      .transform((v) => v || null)
+      .nullish(),
+    notes: z
+      .string()
+      .trim()
+      .max(200, 'La nota admite hasta 200 letras')
+      .transform((v) => v || null)
+      .nullish(),
+    lines,
+  })
+  .refine((o) => o.type !== 'MESA' || !!o.tableId, {
+    message: 'Elige la mesa',
+    path: ['tableId'],
+  })
+  .refine((o) => o.type !== 'LLEVAR' || !o.tableId, {
+    message: 'Un pedido para llevar no lleva mesa',
+    path: ['tableId'],
+  });
+export type CreateOrder = z.infer<typeof createOrderSchema>;
+
+export const addLinesSchema = z.strictObject({ lines });
+export type AddLines = z.infer<typeof addLinesSchema>;
+
+export const voidSchema = z.strictObject({
+  reason: z
+    .string({ message: 'Escribe el motivo' })
+    .trim()
+    .min(3, 'Escribe el motivo (al menos 3 letras)')
+    .max(140, 'El motivo admite hasta 140 letras'),
+});
+export type VoidInput = z.infer<typeof voidSchema>;
+
+/** Clave de idempotencia de un envío (cabecera Idempotency-Key): un uuid que genera el celular. */
+export const idempotencyKeySchema = z
+  .string({ message: 'Falta la cabecera Idempotency-Key' })
+  .uuid('La cabecera Idempotency-Key debe ser un uuid');
+
+export const kitchenStatusSchema = z.strictObject({
+  status: z.enum(['PREPARANDO', 'LISTO'], {
+    message: 'El estado debe ser PREPARANDO o LISTO',
+  }),
+});
+export type KitchenStatus = z.infer<typeof kitchenStatusSchema>;

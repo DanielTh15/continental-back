@@ -20,6 +20,7 @@ export const THEME_PRESETS = [
   'oceano',
   'grafito',
   'alto-contraste',
+  'continental',
 ] as const;
 export type ThemePreset = (typeof THEME_PRESETS)[number];
 /**
@@ -27,9 +28,23 @@ export type ThemePreset = (typeof THEME_PRESETS)[number];
  * valores de cada uno viven en pos-web/src/shared/theme/carta-presets.ts). Va aparte del tema del
  * personal: cambiar uno no toca las pantallas del otro. El color puede ser uno propio (#rrggbb).
  */
-export const CARTA_FONDOS = ['clara', 'gris', 'vainilla', 'oscura'] as const;
+/** "negra" es el fondo de Continental (negro con dorado). El de fábrica es "clara". */
+export const CARTA_FONDOS = [
+  'clara',
+  'gris',
+  'vainilla',
+  'oscura',
+  'negra',
+] as const;
 export type CartaFondo = (typeof CARTA_FONDOS)[number];
-export const CARTA_COLORES = ['tomate', 'naranja', 'verde', 'azul'] as const;
+/** "dorado" es el color de Continental. El de fábrica es "tomate". */
+export const CARTA_COLORES = [
+  'tomate',
+  'naranja',
+  'verde',
+  'azul',
+  'dorado',
+] as const;
 export type CartaColorId = (typeof CARTA_COLORES)[number];
 export const CARTA_HEX_RE = /^#[0-9a-f]{6}$/;
 export const THEME_MODES = ['light', 'dark', 'system'] as const;

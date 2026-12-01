@@ -1,0 +1,138 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Module,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
+import { Public } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
+import { Throttle } from '@nestjs/throttler';
+import { z } from 'zod';
+import {
+  orderSchema,
+  qrRequestPublicSchema,
+  qrRequestsSchema,
+  qrSettingsViewSchema,
+  qrTableSchema,
+  updatedSchema,
+} from '../../core/api/contract';
+import { Responde } from '../../core/api/responde';
+import { AccessPolicy } from '../../core/auth/access.policy';
+import { OrdersModule } from '../orders/orders.controller';
+import { uuidParam } from '../platform/platform.schemas';
+import { PublicMenuModule } from '../public-menu/public-menu';
+import {
+  type QrOrderInput,
+  qrOrderSchema,
+  type QrSettings,
+  qrSettingsSchema,
+  type RejectInput,
+  rejectSchema,
+} from './qr-orders.schemas';
+import { QrOrdersService } from './qr-orders.service';
+
+const tokenParam = z
+  .string()
+  .regex(/^[a-f0-9]{6,32}$/, 'Código de mesa inválido');
+
+/** Carta del cliente (sin sesión): la mesa del QR, enviar el pedido y ver cómo va. */
+@Public()
+@Controller('public/carta/:code')
+export class QrPublicController {
+  constructor(private readonly qr: QrOrdersService) {}
+
+  @Get('mesa/:token')
+  @Responde(qrTableSchema)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  table(
+    @Param('code') code: string,
+    @Param('token', { schema: tokenParam }) token: string,
+  ) {
+    return this.qr.table(code, token);
+  }
+
+  /**
+   * Enviar el pedido: queda por aprobar hasta que un mesero lo revise. Límite holgado por IP (todo
+   * el salón suele salir por el mismo WiFi); el tope real es `qrMaxPending` por restaurante.
+   */
+  @Post('pedidos')
+  @Responde(qrRequestPublicSchema, { status: 201 })
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  submit(
+    @Param('code') code: string,
+    @Body({ schema: qrOrderSchema }) body: QrOrderInput,
+  ) {
+    return this.qr.submit(code, body);
+  }
+
+  @Get('pedidos/:id')
+  @Responde(qrRequestPublicSchema)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  status(
+    @Param('code') code: string,
+    @Param('id', { schema: uuidParam }) id: string,
+  ) {
+    return this.qr.status(code, id);
+  }
+}
+
+/** Pedidos de la carta por aprobar: el mesero (y la caja o el administrador) los atiende. */
+@Controller('qr-requests')
+@Can(AccessPolicy, 'waiter')
+export class QrRequestsController {
+  constructor(private readonly qr: QrOrdersService) {}
+
+  @Get()
+  @Responde(qrRequestsSchema)
+  pending() {
+    return this.qr.pending();
+  }
+
+  /** Aprobar: pasa a cocina como pedido (o se suma al pedido abierto de la mesa). */
+  @Post(':id/approve')
+  @HttpCode(200)
+  @Responde(orderSchema)
+  approve(@Param('id', { schema: uuidParam }) id: string) {
+    return this.qr.approve(id);
+  }
+
+  @Post(':id/reject')
+  @HttpCode(200)
+  @Responde(updatedSchema)
+  reject(
+    @Param('id', { schema: uuidParam }) id: string,
+    @Body({ schema: rejectSchema }) body: RejectInput,
+  ) {
+    return this.qr.reject(id, body);
+  }
+}
+
+/** Administración → Pedidos desde la carta: encender, minutos para vencer y máximo por atender. */
+@Controller('qr/settings')
+@Can(AccessPolicy, 'tenantAdmin')
+export class QrSettingsController {
+  constructor(private readonly qr: QrOrdersService) {}
+
+  @Get()
+  @Responde(qrSettingsViewSchema)
+  get() {
+    return this.qr.getSettings();
+  }
+
+  @Put()
+  @Responde(qrSettingsViewSchema)
+  save(@Body({ schema: qrSettingsSchema }) body: QrSettings) {
+    return this.qr.saveSettings(body);
+  }
+}
+
+@Module({
+  imports: [OrdersModule, PublicMenuModule],
+  controllers: [QrPublicController, QrRequestsController, QrSettingsController],
+  providers: [QrOrdersService],
+})
+export class QrOrdersModule {}
