@@ -32,7 +32,7 @@ import {
  *    lo mismo sin crear nada.
  */
 
-export const ORDER_TYPES = ['MESA', 'LLEVAR'] as const;
+export const ORDER_TYPES = ['MESA', 'LLEVAR', 'DOMICILIO'] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];
 export const ORDER_STATUSES = ['OPEN', 'CLOSED', 'VOIDED'] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -69,6 +69,26 @@ export const orders = pos.table(
     /** Cuántos envíos a cocina lleva (cada envío es una comanda por estación). */
     batches: integer().notNull().default(0),
     billRequestedAt: timestamp({ withTimezone: true }),
+    // Caja (Fase 4). Lo que se cobra = totalCop − descuento + domicilio; la propina va aparte.
+    discountCop: cop().notNull().default(0),
+    discountReason: text(),
+    deliveryFeeCop: cop().notNull().default(0),
+    tipCop: cop().notNull().default(0),
+    /** Pagado sin contar propina (suma de pagos vigentes). */
+    paidCop: cop().notNull().default(0),
+    /** Origen: APP (mesero), QR (carta del cliente), MANUAL (comanda de papel, contingencia). */
+    source: text().notNull().default('APP'),
+    /** Hora escrita en la comanda de papel (contingencia). */
+    paperAt: timestamp({ withTimezone: true }),
+    paperRef: text(),
+    // Domicilio
+    deliveryPhone: text(),
+    deliveryAddress: text(),
+    deliveryReference: text(),
+    deliveryStatus: text(),
+    riderName: text(),
+    dispatchedAt: timestamp({ withTimezone: true }),
+    deliveredAt: timestamp({ withTimezone: true }),
     openedAt: createdAt(),
     closedAt: timestamp({ withTimezone: true }),
     voidedAt: timestamp({ withTimezone: true }),
@@ -90,6 +110,22 @@ export const orders = pos.table(
     check('orders_type', inList('type', ORDER_TYPES)),
     check('orders_status', inList('status', ORDER_STATUSES)),
     check('orders_total', sql`${t.totalCop} >= 0`),
+    check(
+      'orders_discount',
+      sql`${t.discountCop} >= 0 and ${t.discountCop} <= ${t.totalCop} + ${t.deliveryFeeCop} and (${t.discountCop} = 0 or ${t.discountReason} is not null)`,
+    ),
+    check('orders_source', sql`${t.source} in ('APP', 'QR', 'MANUAL')`),
+    check(
+      'orders_delivery_status',
+      sql`${t.deliveryStatus} in ('PENDIENTE', 'EN_CAMINO', 'ENTREGADO')`,
+    ),
+    check(
+      'orders_delivery_data',
+      sql`(${t.type} = 'DOMICILIO') = (${t.deliveryAddress} is not null and ${t.deliveryPhone} is not null and ${t.deliveryStatus} is not null)`,
+    ),
+    uniqueIndex('orders_paper_ref_uq')
+      .on(t.tenantId, t.paperRef)
+      .where(sql`${t.paperRef} is not null`),
     check(
       'orders_customer_len',
       sql`char_length(${t.customerName}) between 1 and 60`,

@@ -1,0 +1,2825 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a337cda3-f8c8-47d8-b941-f388692c923b",
+  "prevIds": [
+    "6d0c8b07-78b9-43a9-9df5-5a113ec55eba"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_counts"
+      ],
+      "writes": [
+        "s|tbl|pos.cash_counts",
+        "n|tbl|pos.cash_counts",
+        "e|tbl|pos.cash_counts",
+        "n|rel|pos.cash_counts",
+        "n|type|pos.cash_counts",
+        "n|rel|pos.cash_counts_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_movements"
+      ],
+      "writes": [
+        "s|tbl|pos.cash_movements",
+        "n|tbl|pos.cash_movements",
+        "e|tbl|pos.cash_movements",
+        "n|rel|pos.cash_movements",
+        "n|type|pos.cash_movements",
+        "n|rel|pos.cash_movements_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_shifts"
+      ],
+      "writes": [
+        "s|tbl|pos.cash_shifts",
+        "n|tbl|pos.cash_shifts",
+        "e|tbl|pos.cash_shifts",
+        "n|rel|pos.cash_shifts",
+        "n|type|pos.cash_shifts",
+        "n|rel|pos.cash_shifts_pkey",
+        "n|rel|pos.cash_shifts_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payments"
+      ],
+      "writes": [
+        "s|tbl|pos.payments",
+        "n|tbl|pos.payments",
+        "e|tbl|pos.payments",
+        "n|rel|pos.payments",
+        "n|type|pos.payments",
+        "n|rel|pos.payments_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "discount_cop"
+      ],
+      "writes": [
+        "s|col|pos.orders.discount_cop",
+        "n|col|pos.orders.discount_cop",
+        "e|col|pos.orders.discount_cop"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "discount_reason"
+      ],
+      "writes": [
+        "s|col|pos.orders.discount_reason",
+        "n|col|pos.orders.discount_reason",
+        "e|col|pos.orders.discount_reason"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "delivery_fee_cop"
+      ],
+      "writes": [
+        "s|col|pos.orders.delivery_fee_cop",
+        "n|col|pos.orders.delivery_fee_cop",
+        "e|col|pos.orders.delivery_fee_cop"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "tip_cop"
+      ],
+      "writes": [
+        "s|col|pos.orders.tip_cop",
+        "n|col|pos.orders.tip_cop",
+        "e|col|pos.orders.tip_cop"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "paid_cop"
+      ],
+      "writes": [
+        "s|col|pos.orders.paid_cop",
+        "n|col|pos.orders.paid_cop",
+        "e|col|pos.orders.paid_cop"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "source"
+      ],
+      "writes": [
+        "s|col|pos.orders.source",
+        "n|col|pos.orders.source",
+        "e|col|pos.orders.source"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "paper_at"
+      ],
+      "writes": [
+        "s|col|pos.orders.paper_at",
+        "n|col|pos.orders.paper_at",
+        "e|col|pos.orders.paper_at"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "paper_ref"
+      ],
+      "writes": [
+        "s|col|pos.orders.paper_ref",
+        "n|col|pos.orders.paper_ref",
+        "e|col|pos.orders.paper_ref"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "delivery_phone"
+      ],
+      "writes": [
+        "s|col|pos.orders.delivery_phone",
+        "n|col|pos.orders.delivery_phone",
+        "e|col|pos.orders.delivery_phone"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "delivery_address"
+      ],
+      "writes": [
+        "s|col|pos.orders.delivery_address",
+        "n|col|pos.orders.delivery_address",
+        "e|col|pos.orders.delivery_address"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "delivery_reference"
+      ],
+      "writes": [
+        "s|col|pos.orders.delivery_reference",
+        "n|col|pos.orders.delivery_reference",
+        "e|col|pos.orders.delivery_reference"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "delivery_status"
+      ],
+      "writes": [
+        "s|col|pos.orders.delivery_status",
+        "n|col|pos.orders.delivery_status",
+        "e|col|pos.orders.delivery_status"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "rider_name"
+      ],
+      "writes": [
+        "s|col|pos.orders.rider_name",
+        "n|col|pos.orders.rider_name",
+        "e|col|pos.orders.rider_name"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "dispatched_at"
+      ],
+      "writes": [
+        "s|col|pos.orders.dispatched_at",
+        "n|col|pos.orders.dispatched_at",
+        "e|col|pos.orders.dispatched_at"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "delivered_at"
+      ],
+      "writes": [
+        "s|col|pos.orders.delivered_at",
+        "n|col|pos.orders.delivered_at",
+        "e|col|pos.orders.delivered_at"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "orders",
+        "orders_paper_ref_uq"
+      ],
+      "writes": [
+        "s|idx|pos.orders_paper_ref_uq",
+        "n|idx|pos.orders_paper_ref_uq",
+        "e|idx|pos.orders_paper_ref_uq",
+        "n|rel|pos.orders_paper_ref_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.orders.tenant_id",
+        "n|col|pos.orders.paper_ref"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "cash_movements",
+        "cash_movements_shift_idx"
+      ],
+      "writes": [
+        "s|idx|pos.cash_movements_shift_idx",
+        "n|idx|pos.cash_movements_shift_idx",
+        "e|idx|pos.cash_movements_shift_idx",
+        "n|rel|pos.cash_movements_shift_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_movements",
+        "n|sch|pos",
+        "n|col|pos.cash_movements.shift_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "cash_shifts",
+        "cash_shifts_number_uq"
+      ],
+      "writes": [
+        "s|idx|pos.cash_shifts_number_uq",
+        "n|idx|pos.cash_shifts_number_uq",
+        "e|idx|pos.cash_shifts_number_uq",
+        "n|rel|pos.cash_shifts_number_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|col|pos.cash_shifts.tenant_id",
+        "n|col|pos.cash_shifts.number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "cash_shifts",
+        "cash_shifts_open_uq"
+      ],
+      "writes": [
+        "s|idx|pos.cash_shifts_open_uq",
+        "n|idx|pos.cash_shifts_open_uq",
+        "e|idx|pos.cash_shifts_open_uq",
+        "n|rel|pos.cash_shifts_open_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|col|pos.cash_shifts.branch_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "payments",
+        "payments_order_idx"
+      ],
+      "writes": [
+        "s|idx|pos.payments_order_idx",
+        "n|idx|pos.payments_order_idx",
+        "e|idx|pos.payments_order_idx",
+        "n|rel|pos.payments_order_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|col|pos.payments.order_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "payments",
+        "payments_shift_idx"
+      ],
+      "writes": [
+        "s|idx|pos.payments_shift_idx",
+        "n|idx|pos.payments_shift_idx",
+        "e|idx|pos.payments_shift_idx",
+        "n|rel|pos.payments_shift_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|col|pos.payments.shift_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "payments",
+        "payments_request_idx"
+      ],
+      "writes": [
+        "s|idx|pos.payments_request_idx",
+        "n|idx|pos.payments_request_idx",
+        "e|idx|pos.payments_request_idx",
+        "n|rel|pos.payments_request_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|col|pos.payments.tenant_id",
+        "n|col|pos.payments.request_key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_counts"
+      ],
+      "writes": [
+        "s|fk|pos.cash_counts.cash_counts_tenant_id_tenants_id_fkey",
+        "n|fk|pos.cash_counts.cash_counts_tenant_id_tenants_id_fkey",
+        "e|fk|pos.cash_counts.cash_counts_tenant_id_tenants_id_fkey",
+        "n|con|pos.cash_counts.cash_counts_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_counts",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.cash_counts.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_counts"
+      ],
+      "writes": [
+        "s|fk|pos.cash_counts.cash_counts_shift_id_fk",
+        "n|fk|pos.cash_counts.cash_counts_shift_id_fk",
+        "e|fk|pos.cash_counts.cash_counts_shift_id_fk",
+        "n|con|pos.cash_counts.cash_counts_shift_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_counts",
+        "n|sch|pos",
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|col|pos.cash_counts.shift_id",
+        "n|col|pos.cash_counts.tenant_id",
+        "n|col|pos.cash_shifts.id",
+        "n|col|pos.cash_shifts.tenant_id",
+        "e|uniqueness|pos.cash_shifts.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_movements"
+      ],
+      "writes": [
+        "s|fk|pos.cash_movements.cash_movements_tenant_id_tenants_id_fkey",
+        "n|fk|pos.cash_movements.cash_movements_tenant_id_tenants_id_fkey",
+        "e|fk|pos.cash_movements.cash_movements_tenant_id_tenants_id_fkey",
+        "n|con|pos.cash_movements.cash_movements_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_movements",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.cash_movements.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_movements"
+      ],
+      "writes": [
+        "s|fk|pos.cash_movements.cash_movements_created_by_users_id_fkey",
+        "n|fk|pos.cash_movements.cash_movements_created_by_users_id_fkey",
+        "e|fk|pos.cash_movements.cash_movements_created_by_users_id_fkey",
+        "n|con|pos.cash_movements.cash_movements_created_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_movements",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.cash_movements.created_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_movements"
+      ],
+      "writes": [
+        "s|fk|pos.cash_movements.cash_movements_shift_id_fk",
+        "n|fk|pos.cash_movements.cash_movements_shift_id_fk",
+        "e|fk|pos.cash_movements.cash_movements_shift_id_fk",
+        "n|con|pos.cash_movements.cash_movements_shift_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_movements",
+        "n|sch|pos",
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|col|pos.cash_movements.shift_id",
+        "n|col|pos.cash_movements.tenant_id",
+        "n|col|pos.cash_shifts.id",
+        "n|col|pos.cash_shifts.tenant_id",
+        "e|uniqueness|pos.cash_shifts.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_shifts"
+      ],
+      "writes": [
+        "s|fk|pos.cash_shifts.cash_shifts_tenant_id_tenants_id_fkey",
+        "n|fk|pos.cash_shifts.cash_shifts_tenant_id_tenants_id_fkey",
+        "e|fk|pos.cash_shifts.cash_shifts_tenant_id_tenants_id_fkey",
+        "n|con|pos.cash_shifts.cash_shifts_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.cash_shifts.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_shifts"
+      ],
+      "writes": [
+        "s|fk|pos.cash_shifts.cash_shifts_opened_by_users_id_fkey",
+        "n|fk|pos.cash_shifts.cash_shifts_opened_by_users_id_fkey",
+        "e|fk|pos.cash_shifts.cash_shifts_opened_by_users_id_fkey",
+        "n|con|pos.cash_shifts.cash_shifts_opened_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.cash_shifts.opened_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_shifts"
+      ],
+      "writes": [
+        "s|fk|pos.cash_shifts.cash_shifts_closed_by_users_id_fkey",
+        "n|fk|pos.cash_shifts.cash_shifts_closed_by_users_id_fkey",
+        "e|fk|pos.cash_shifts.cash_shifts_closed_by_users_id_fkey",
+        "n|con|pos.cash_shifts.cash_shifts_closed_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.cash_shifts.closed_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_shifts"
+      ],
+      "writes": [
+        "s|fk|pos.cash_shifts.cash_shifts_approved_by_users_id_fkey",
+        "n|fk|pos.cash_shifts.cash_shifts_approved_by_users_id_fkey",
+        "e|fk|pos.cash_shifts.cash_shifts_approved_by_users_id_fkey",
+        "n|con|pos.cash_shifts.cash_shifts_approved_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.cash_shifts.approved_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "cash_shifts"
+      ],
+      "writes": [
+        "s|fk|pos.cash_shifts.cash_shifts_branch_id_fk",
+        "n|fk|pos.cash_shifts.cash_shifts_branch_id_fk",
+        "e|fk|pos.cash_shifts.cash_shifts_branch_id_fk",
+        "n|con|pos.cash_shifts.cash_shifts_branch_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|tbl|pos.branches",
+        "n|sch|pos",
+        "n|col|pos.cash_shifts.branch_id",
+        "n|col|pos.cash_shifts.tenant_id",
+        "n|col|pos.branches.id",
+        "n|col|pos.branches.tenant_id",
+        "e|uniqueness|pos.branches.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|pos.payments.payments_tenant_id_tenants_id_fkey",
+        "n|fk|pos.payments.payments_tenant_id_tenants_id_fkey",
+        "e|fk|pos.payments.payments_tenant_id_tenants_id_fkey",
+        "n|con|pos.payments.payments_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.payments.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|pos.payments.payments_created_by_users_id_fkey",
+        "n|fk|pos.payments.payments_created_by_users_id_fkey",
+        "e|fk|pos.payments.payments_created_by_users_id_fkey",
+        "n|con|pos.payments.payments_created_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.payments.created_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|pos.payments.payments_voided_by_users_id_fkey",
+        "n|fk|pos.payments.payments_voided_by_users_id_fkey",
+        "e|fk|pos.payments.payments_voided_by_users_id_fkey",
+        "n|con|pos.payments.payments_voided_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.payments.voided_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|pos.payments.payments_authorized_by_users_id_fkey",
+        "n|fk|pos.payments.payments_authorized_by_users_id_fkey",
+        "e|fk|pos.payments.payments_authorized_by_users_id_fkey",
+        "n|con|pos.payments.payments_authorized_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.payments.authorized_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|pos.payments.payments_order_id_fk",
+        "n|fk|pos.payments.payments_order_id_fk",
+        "e|fk|pos.payments.payments_order_id_fk",
+        "n|con|pos.payments.payments_order_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.payments.order_id",
+        "n|col|pos.payments.tenant_id",
+        "n|col|pos.orders.id",
+        "n|col|pos.orders.tenant_id",
+        "e|uniqueness|pos.orders.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|pos.payments.payments_shift_id_fk",
+        "n|fk|pos.payments.payments_shift_id_fk",
+        "e|fk|pos.payments.payments_shift_id_fk",
+        "n|con|pos.payments.payments_shift_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos",
+        "n|col|pos.payments.shift_id",
+        "n|col|pos.payments.tenant_id",
+        "n|col|pos.cash_shifts.id",
+        "n|col|pos.cash_shifts.tenant_id",
+        "e|uniqueness|pos.cash_shifts.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|pos.payments.payments_method_id_fk",
+        "n|fk|pos.payments.payments_method_id_fk",
+        "e|fk|pos.payments.payments_method_id_fk",
+        "n|con|pos.payments.payments_method_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.payments",
+        "n|sch|pos",
+        "n|tbl|pos.payment_methods",
+        "n|sch|pos",
+        "n|col|pos.payments.method_id",
+        "n|col|pos.payments.tenant_id",
+        "n|col|pos.payment_methods.id",
+        "n|col|pos.payment_methods.tenant_id",
+        "e|uniqueness|pos.payment_methods.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|ck|pos.orders.orders_discount",
+        "n|ck|pos.orders.orders_discount",
+        "e|ck|pos.orders.orders_discount",
+        "n|con|pos.orders.orders_discount"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.orders.discount_cop",
+        "n|col|pos.orders.total_cop",
+        "n|col|pos.orders.delivery_fee_cop",
+        "n|col|pos.orders.discount_reason"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|ck|pos.orders.orders_source",
+        "n|ck|pos.orders.orders_source",
+        "e|ck|pos.orders.orders_source",
+        "n|con|pos.orders.orders_source"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.orders.source"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|ck|pos.orders.orders_delivery_status",
+        "n|ck|pos.orders.orders_delivery_status",
+        "e|ck|pos.orders.orders_delivery_status",
+        "n|con|pos.orders.orders_delivery_status"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.orders.delivery_status"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|ck|pos.orders.orders_delivery_data",
+        "n|ck|pos.orders.orders_delivery_data",
+        "e|ck|pos.orders.orders_delivery_data",
+        "n|con|pos.orders.orders_delivery_data"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.orders.type",
+        "n|col|pos.orders.delivery_address",
+        "n|col|pos.orders.delivery_phone",
+        "n|col|pos.orders.delivery_status"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "orders"
+      ],
+      "writes": [
+        "s|ck|pos.orders.orders_type"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos",
+        "n|col|pos.orders.type",
+        "e|col|pos.orders.type"
+      ],
+      "sqlHash": "d11c9eadeb174065"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "cash_counts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "cash_movements",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "cash_shifts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "payments",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "discount_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "discount_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "delivery_fee_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "tip_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "paid_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'APP'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "paper_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "paper_ref",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "delivery_phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "delivery_address",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "delivery_reference",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "delivery_status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "rider_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "dispatched_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "delivered_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_counts",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_counts",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_counts",
+        "name": "denomination_cop",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_counts",
+        "name": "qty",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "direction",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "amount_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'MANUAL'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "source_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'OPEN'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "opened_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "opened_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "opening_float_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "closed_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "closed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "counted_cash_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "expected_cash_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "difference_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "close_notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "approved_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "approved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "approval_notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "order_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "method_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "amount_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "tip_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "fee_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "tendered_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "change_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "reference",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "request_key",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "voided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "voided_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "authorized_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "void_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_paper_ref_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "paper_ref",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"paper_ref\" is not null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "cash_movements_shift_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "shift_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_number_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_open_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" = 'OPEN'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_shift_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "shift_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_request_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "request_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_counts",
+        "name": "cash_counts_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_counts",
+        "name": "cash_counts_shift_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "shift_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "cash_shifts",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "cash_movements_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "cash_movements_created_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "cash_movements_shift_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "shift_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "cash_shifts",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_opened_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "opened_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_closed_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "closed_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_approved_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "approved_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_branch_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "branch_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "branches",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_created_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_voided_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "voided_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_authorized_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "authorized_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_order_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "order_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "orders",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_shift_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "shift_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "cash_shifts",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_method_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "method_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "payment_methods",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_counts",
+        "name": "cash_counts_pkey",
+        "columns": [
+          "shift_id",
+          "denomination_cop"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "cash_movements_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_id_tenant",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "tenant_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_discount",
+        "value": "\"discount_cop\" >= 0 and \"discount_cop\" <= \"total_cop\" + \"delivery_fee_cop\" and (\"discount_cop\" = 0 or \"discount_reason\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_source",
+        "value": "\"source\" in ('APP', 'QR', 'MANUAL')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_delivery_status",
+        "value": "\"delivery_status\" in ('PENDIENTE', 'EN_CAMINO', 'ENTREGADO')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "orders_delivery_data",
+        "value": "(\"type\" = 'DOMICILIO') = (\"delivery_address\" is not null and \"delivery_phone\" is not null and \"delivery_status\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_counts",
+        "name": "cash_counts_values",
+        "value": "\"denomination_cop\" > 0 and \"qty\" between 0 and 100000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "cash_movements_direction",
+        "value": "\"direction\" in ('IN', 'OUT')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "cash_movements_amount",
+        "value": "\"amount_cop\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "cash_movements_source",
+        "value": "\"source\" in ('MANUAL', 'GASTO', 'NOMINA', 'ADELANTO')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_movements",
+        "name": "cash_movements_reason_len",
+        "value": "char_length(btrim(\"reason\")) between 3 and 140",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_status",
+        "value": "\"status\" in ('OPEN', 'PENDIENTE_APROBACION', 'CLOSED')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_float",
+        "value": "\"opening_float_cop\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "cash_shifts_closed_data",
+        "value": "(\"status\" = 'OPEN') = (\"closed_at\" is null) and (\"closed_at\" is null) = (\"counted_cash_cop\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_amounts",
+        "value": "\"amount_cop\" >= 0 and \"tip_cop\" >= 0 and \"amount_cop\" + \"tip_cop\" > 0 and \"fee_cop\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_cash",
+        "value": "\"change_cop\" is null or (\"tendered_cop\" is not null and \"tendered_cop\" = \"amount_cop\" + \"tip_cop\" + \"change_cop\" and \"change_cop\" >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "payments",
+        "name": "payments_void",
+        "value": "(\"voided_at\" is null) = (\"void_reason\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"pos\",\"orders\",\"orders_type\"]",
+      "set": {
+        "value": "type in ('MESA', 'LLEVAR', 'DOMICILIO')"
+      }
+    }
+  ]
+}

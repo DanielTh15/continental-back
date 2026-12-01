@@ -28,6 +28,7 @@ import { OrdersModule } from './modules/orders/orders.controller';
 import { QrOrdersModule } from './modules/qr-orders/qr-orders.controller';
 import { RealtimeModule } from './modules/realtime/realtime';
 import { SettingsModule } from './modules/settings/settings';
+import { CashModule } from './modules/cash/cash.controller';
 import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
 
 @Module({
@@ -69,6 +70,7 @@ import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
     QrOrdersModule,
     LoyaltyModule,
     SettingsModule,
+    CashModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

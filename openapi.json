@@ -196,6 +196,136 @@
         ],
         "type": "object"
       },
+      "CashMovement": {
+        "additionalProperties": false,
+        "properties": {
+          "amountCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "IN",
+              "OUT"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "direction",
+          "amountCop",
+          "reason",
+          "source",
+          "createdBy",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "CashMovements": {
+        "additionalProperties": false,
+        "properties": {
+          "movements": {
+            "items": {
+              "$ref": "#/components/schemas/CashMovement"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "movements"
+        ],
+        "type": "object"
+      },
+      "CashShift": {
+        "additionalProperties": false,
+        "description": "Turno de caja (sin lo esperado: cierre a ciegas).",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "number": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "openedAt": {
+            "type": "string"
+          },
+          "openedBy": {
+            "type": "string"
+          },
+          "openingFloatCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "paymentsCount": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "PENDIENTE_APROBACION",
+              "CLOSED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "openedAt",
+          "openedBy",
+          "openingFloatCop",
+          "paymentsCount"
+        ],
+        "type": "object"
+      },
+      "CloseResult": {
+        "additionalProperties": false,
+        "description": "Cierre a ciegas: el cajero no ve lo esperado.",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDIENTE_APROBACION",
+              "CLOSED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "type": "object"
+      },
       "CreatedAdmin": {
         "additionalProperties": false,
         "properties": {
@@ -245,6 +375,23 @@
         "required": [
           "tenantId",
           "admin"
+        ],
+        "type": "object"
+      },
+      "CurrentShift": {
+        "additionalProperties": false,
+        "properties": {
+          "shift": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashShift"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "shift"
         ],
         "type": "object"
       },
@@ -369,6 +516,145 @@
         "required": [
           "token",
           "me"
+        ],
+        "type": "object"
+      },
+      "Deliveries": {
+        "additionalProperties": false,
+        "properties": {
+          "deliveries": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "customerName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "deliveredAt": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "deliveryStatus": {
+                  "enum": [
+                    "PENDIENTE",
+                    "EN_CAMINO",
+                    "ENTREGADO"
+                  ],
+                  "type": "string"
+                },
+                "dispatchedAt": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "dueCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "lineCount": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "number": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "openedAt": {
+                  "type": "string"
+                },
+                "orderId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "readyCount": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "reference": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "riderName": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "OPEN",
+                    "CLOSED",
+                    "VOIDED"
+                  ],
+                  "type": "string"
+                },
+                "totalCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "orderId",
+                "number",
+                "status",
+                "customerName",
+                "phone",
+                "address",
+                "reference",
+                "deliveryStatus",
+                "riderName",
+                "totalCop",
+                "dueCop",
+                "readyCount",
+                "lineCount",
+                "openedAt",
+                "dispatchedAt",
+                "deliveredAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "deliveries"
+        ],
+        "type": "object"
+      },
+      "DeliveryCustomer": {
+        "additionalProperties": false,
+        "description": "Autocompletar el domicilio por celular.",
+        "properties": {
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "found": {
+            "type": "boolean"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reference": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "found",
+          "name",
+          "address",
+          "reference"
         ],
         "type": "object"
       },
@@ -701,7 +987,8 @@
           "type": {
             "enum": [
               "MESA",
-              "LLEVAR"
+              "LLEVAR",
+              "DOMICILIO"
             ],
             "type": "string"
           }
@@ -1225,6 +1512,21 @@
         ],
         "type": "object"
       },
+      "Ok": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "type": "object"
+      },
       "OpenOrder": {
         "additionalProperties": false,
         "properties": {
@@ -1235,6 +1537,20 @@
           "customerName": {
             "nullable": true,
             "type": "string"
+          },
+          "deliveryStatus": {
+            "enum": [
+              "PENDIENTE",
+              "EN_CAMINO",
+              "ENTREGADO"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "dueCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
           },
           "id": {
             "type": "string"
@@ -1271,7 +1587,8 @@
           "type": {
             "enum": [
               "MESA",
-              "LLEVAR"
+              "LLEVAR",
+              "DOMICILIO"
             ],
             "type": "string"
           },
@@ -1300,6 +1617,8 @@
           "waiter",
           "customerName",
           "totalCop",
+          "dueCop",
+          "deliveryStatus",
           "billRequestedAt",
           "openedAt",
           "lineCount",
@@ -1331,9 +1650,78 @@
             "nullable": true,
             "type": "string"
           },
+          "closedAt": {
+            "nullable": true,
+            "type": "string"
+          },
           "customerName": {
             "nullable": true,
             "type": "string"
+          },
+          "delivery": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "address": {
+                "type": "string"
+              },
+              "deliveredAt": {
+                "nullable": true,
+                "type": "string"
+              },
+              "dispatchedAt": {
+                "nullable": true,
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "reference": {
+                "nullable": true,
+                "type": "string"
+              },
+              "riderName": {
+                "nullable": true,
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "PENDIENTE",
+                  "EN_CAMINO",
+                  "ENTREGADO"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "phone",
+              "address",
+              "reference",
+              "status",
+              "riderName",
+              "dispatchedAt",
+              "deliveredAt"
+            ],
+            "type": "object"
+          },
+          "deliveryFeeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "discountCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "discountReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "dueCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
           },
           "id": {
             "type": "string"
@@ -1356,6 +1744,11 @@
           "openedAt": {
             "type": "string"
           },
+          "paidCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
           "status": {
             "enum": [
               "OPEN",
@@ -1370,6 +1763,11 @@
             },
             "type": "array"
           },
+          "tipCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
           "totalCop": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
@@ -1378,7 +1776,8 @@
           "type": {
             "enum": [
               "MESA",
-              "LLEVAR"
+              "LLEVAR",
+              "DOMICILIO"
             ],
             "type": "string"
           },
@@ -1409,8 +1808,16 @@
           "customerName",
           "notes",
           "totalCop",
+          "discountCop",
+          "discountReason",
+          "deliveryFeeCop",
+          "tipCop",
+          "paidCop",
+          "dueCop",
+          "delivery",
           "billRequestedAt",
           "openedAt",
+          "closedAt",
           "lines"
         ],
         "type": "object"
@@ -1541,6 +1948,102 @@
         ],
         "type": "object"
       },
+      "PayResult": {
+        "additionalProperties": false,
+        "description": "Pedido después de cobrar y la devuelta total.",
+        "properties": {
+          "changeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "order": {
+            "$ref": "#/components/schemas/Order"
+          }
+        },
+        "required": [
+          "changeCop",
+          "order"
+        ],
+        "type": "object"
+      },
+      "Payment": {
+        "additionalProperties": false,
+        "properties": {
+          "amountCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "changeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "feeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "isCash": {
+            "type": "boolean"
+          },
+          "method": {
+            "type": "string"
+          },
+          "reference": {
+            "nullable": true,
+            "type": "string"
+          },
+          "tenderedCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "tipCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "voidReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "voidedAt": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "isCash",
+          "amountCop",
+          "tipCop",
+          "feeCop",
+          "tenderedCop",
+          "changeCop",
+          "reference",
+          "createdAt",
+          "createdBy",
+          "voidedAt",
+          "voidReason"
+        ],
+        "type": "object"
+      },
       "PaymentMethod": {
         "additionalProperties": false,
         "properties": {
@@ -1574,6 +2077,21 @@
           "feeBp",
           "sort",
           "isActive"
+        ],
+        "type": "object"
+      },
+      "Payments": {
+        "additionalProperties": false,
+        "properties": {
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/Payment"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "payments"
         ],
         "type": "object"
       },
@@ -2135,6 +2653,291 @@
           "incRateBp",
           "deliveryFeeDefaultCop",
           "depleteOn"
+        ],
+        "type": "object"
+      },
+      "ShiftList": {
+        "additionalProperties": false,
+        "properties": {
+          "shifts": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "closedAt": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "countedCashCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "differenceCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "expectedCashCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "number": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "openedAt": {
+                  "type": "string"
+                },
+                "openedBy": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "OPEN",
+                    "PENDIENTE_APROBACION",
+                    "CLOSED"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "status",
+                "openedAt",
+                "openedBy",
+                "closedAt",
+                "expectedCashCop",
+                "countedCashCop",
+                "differenceCop"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "shifts"
+        ],
+        "type": "object"
+      },
+      "ShiftReport": {
+        "additionalProperties": false,
+        "description": "Informe X (turno abierto) o Z (cerrado).",
+        "properties": {
+          "byMethod": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "amountCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "count": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "feeCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "isCash": {
+                  "type": "boolean"
+                },
+                "method": {
+                  "type": "string"
+                },
+                "tipCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "method",
+                "isCash",
+                "count",
+                "amountCop",
+                "tipCop",
+                "feeCop"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "countedCashCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "deliveryFeesCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "differenceCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "discountsCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "expectedCashCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "feesCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "incCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "X",
+              "Z"
+            ],
+            "type": "string"
+          },
+          "movementsInCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "movementsOutCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "openingFloatCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "ordersClosed": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "salesCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "shift": {
+            "additionalProperties": false,
+            "properties": {
+              "approvalNotes": {
+                "nullable": true,
+                "type": "string"
+              },
+              "approvedBy": {
+                "nullable": true,
+                "type": "string"
+              },
+              "closeNotes": {
+                "nullable": true,
+                "type": "string"
+              },
+              "closedAt": {
+                "nullable": true,
+                "type": "string"
+              },
+              "closedBy": {
+                "nullable": true,
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "number": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "openedAt": {
+                "type": "string"
+              },
+              "openedBy": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "OPEN",
+                  "PENDIENTE_APROBACION",
+                  "CLOSED"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "number",
+              "status",
+              "openedAt",
+              "openedBy",
+              "closedAt",
+              "closedBy",
+              "approvedBy",
+              "closeNotes",
+              "approvalNotes"
+            ],
+            "type": "object"
+          },
+          "tipsCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "voidedPayments": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "shift",
+          "byMethod",
+          "ordersClosed",
+          "salesCop",
+          "discountsCop",
+          "deliveryFeesCop",
+          "tipsCop",
+          "feesCop",
+          "incCop",
+          "voidedPayments",
+          "movementsInCop",
+          "movementsOutCop",
+          "openingFloatCop",
+          "expectedCashCop",
+          "countedCashCop",
+          "differenceCop"
         ],
         "type": "object"
       },
@@ -2847,6 +3650,729 @@
         },
         "tags": [
           "Bootstrap"
+        ]
+      }
+    },
+    "/api/cash-admin/pin": {
+      "put": {
+        "operationId": "CashAdminController_pin",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "pin": {
+                    "pattern": "^\\d{4,6}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pin"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "CashAdmin"
+        ]
+      }
+    },
+    "/api/cash-admin/shifts": {
+      "get": {
+        "operationId": "CashAdminController_shifts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftList"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "CashAdmin"
+        ]
+      }
+    },
+    "/api/cash-admin/shifts/{id}/approve": {
+      "post": {
+        "operationId": "CashAdminController_approve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "notes": {
+                    "maxLength": 300,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "CashAdmin"
+        ]
+      }
+    },
+    "/api/cash-admin/shifts/{id}/report": {
+      "get": {
+        "operationId": "CashAdminController_report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftReport"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "CashAdmin"
+        ]
+      }
+    },
+    "/api/cash/deliveries": {
+      "get": {
+        "operationId": "CashController_deliveries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deliveries"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/deliveries/customer": {
+      "get": {
+        "operationId": "CashController_customer",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "phone",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryCustomer"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/deliveries/{id}/delivered": {
+      "post": {
+        "operationId": "CashController_delivered",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/deliveries/{id}/dispatch": {
+      "post": {
+        "operationId": "CashController_dispatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "riderName": {
+                    "maxLength": 40,
+                    "minLength": 2,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "riderName"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/movements": {
+      "get": {
+        "operationId": "CashController_movements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashMovements"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      },
+      "post": {
+        "operationId": "CashController_addMovement",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "amountCop": {
+                    "maximum": 50000000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "direction": {
+                    "enum": [
+                      "IN",
+                      "OUT"
+                    ],
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 140,
+                    "minLength": 3,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "direction",
+                  "amountCop",
+                  "reason"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashMovements"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/orders/{id}/discount": {
+      "post": {
+        "operationId": "CashController_discount",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "amountCop": {
+                    "maximum": 50000000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "reason": {
+                    "maxLength": 140,
+                    "minLength": 3,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amountCop"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/orders/{id}/pay": {
+      "post": {
+        "operationId": "CashController_pay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "payments": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "amountCop": {
+                          "maximum": 50000000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "methodId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "reference": {
+                          "maxLength": 60,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tenderedCop": {
+                          "maximum": 50000000,
+                          "minimum": 0,
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        "tipCop": {
+                          "default": 0,
+                          "maximum": 50000000,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "methodId",
+                        "amountCop"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 10,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "payments"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayResult"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/orders/{id}/payments": {
+      "get": {
+        "operationId": "CashController_payments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payments"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/payments/{id}/void": {
+      "post": {
+        "operationId": "CashController_voidPayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "pin": {
+                    "nullable": true,
+                    "pattern": "^\\d{4,6}$",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 140,
+                    "minLength": 3,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/shift": {
+      "get": {
+        "operationId": "CashController_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentShift"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/shift/close": {
+      "post": {
+        "operationId": "CashController_close",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "counts": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominationCop": {
+                          "maximum": 200000,
+                          "minimum": 50,
+                          "type": "integer"
+                        },
+                        "qty": {
+                          "maximum": 100000,
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "denominationCop",
+                        "qty"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
+                  },
+                  "notes": {
+                    "maxLength": 300,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "counts"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloseResult"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
+        ]
+      }
+    },
+    "/api/cash/shift/open": {
+      "post": {
+        "operationId": "CashController_open",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "openingFloatCop": {
+                    "maximum": 50000000,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "openingFloatCop"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentShift"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Cash"
         ]
       }
     },
@@ -4532,6 +6058,36 @@
                     "nullable": true,
                     "type": "string"
                   },
+                  "delivery": {
+                    "additionalProperties": false,
+                    "nullable": true,
+                    "properties": {
+                      "address": {
+                        "maxLength": 120,
+                        "minLength": 5,
+                        "type": "string"
+                      },
+                      "feeCop": {
+                        "maximum": 200000,
+                        "minimum": 0,
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "reference": {
+                        "maxLength": 120,
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "phone",
+                      "address"
+                    ],
+                    "type": "object"
+                  },
                   "lines": {
                     "items": {
                       "additionalProperties": false,
@@ -4586,7 +6142,8 @@
                   "type": {
                     "enum": [
                       "MESA",
-                      "LLEVAR"
+                      "LLEVAR",
+                      "DOMICILIO"
                     ],
                     "type": "string"
                   }

@@ -506,7 +506,7 @@ export const loyaltyCustomersSchema = obj({
 
 // ---- Pedidos (Fase 3) ---------------------------------------------------------------------------
 
-const orderTypeSchema = z.enum(['MESA', 'LLEVAR']);
+const orderTypeSchema = z.enum(['MESA', 'LLEVAR', 'DOMICILIO']);
 const orderStatusSchema = z.enum(['OPEN', 'CLOSED', 'VOIDED']);
 const lineStatusSchema = z.enum([
   'PENDIENTE',
@@ -553,8 +553,25 @@ export const orderSchema = obj({
   customerName: z.string().nullable(),
   notes: z.string().nullable(),
   totalCop: z.number().int(),
+  /** Caja: lo que se cobra = totalCop − discountCop + deliveryFeeCop; dueCop = eso − paidCop. */
+  discountCop: z.number().int(),
+  discountReason: z.string().nullable(),
+  deliveryFeeCop: z.number().int(),
+  tipCop: z.number().int(),
+  paidCop: z.number().int(),
+  dueCop: z.number().int(),
+  delivery: obj({
+    phone: z.string(),
+    address: z.string(),
+    reference: z.string().nullable(),
+    status: z.enum(['PENDIENTE', 'EN_CAMINO', 'ENTREGADO']),
+    riderName: z.string().nullable(),
+    dispatchedAt: isoDate.nullable(),
+    deliveredAt: isoDate.nullable(),
+  }).nullable(),
   billRequestedAt: isoDate.nullable(),
   openedAt: isoDate,
+  closedAt: isoDate.nullable(),
   lines: z.array(orderLineSchema),
 }).meta({ id: 'Order', description: 'Un pedido con sus platos.' });
 
@@ -566,6 +583,9 @@ export const openOrderSchema = obj({
   waiter: obj({ id, name: z.string() }),
   customerName: z.string().nullable(),
   totalCop: z.number().int(),
+  /** Lo que falta por cobrar (con descuento y domicilio, menos lo pagado). */
+  dueCop: z.number().int(),
+  deliveryStatus: z.enum(['PENDIENTE', 'EN_CAMINO', 'ENTREGADO']).nullable(),
   billRequestedAt: isoDate.nullable(),
   openedAt: isoDate,
   /** Platos sin anular. */

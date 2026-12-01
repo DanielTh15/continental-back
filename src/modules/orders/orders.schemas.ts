@@ -40,9 +40,35 @@ const lines = z
 
 export const createOrderSchema = z
   .strictObject({
-    type: z.enum(['MESA', 'LLEVAR'], {
-      message: 'Elige si es para mesa o para llevar',
+    type: z.enum(['MESA', 'LLEVAR', 'DOMICILIO'], {
+      message: 'Elige si es para mesa, para llevar o domicilio',
     }),
+    delivery: z
+      .strictObject({
+        phone: z
+          .string({ message: 'Escribe el celular' })
+          .trim()
+          .transform((v) => v.replace(/[\s().-]/g, ''))
+          .pipe(z.string().regex(/^\+?\d{7,13}$/, 'Escribe un celular válido')),
+        address: z
+          .string({ message: 'Escribe la dirección' })
+          .trim()
+          .min(5, 'Escribe la dirección completa')
+          .max(120, 'La dirección admite hasta 120 letras'),
+        reference: z
+          .string()
+          .trim()
+          .max(120, 'La referencia admite hasta 120 letras')
+          .transform((v) => v || null)
+          .nullish(),
+        feeCop: z
+          .number()
+          .int()
+          .min(0, 'El domicilio no puede ser negativo')
+          .max(200_000, 'El domicilio es demasiado alto')
+          .nullish(),
+      })
+      .nullish(),
     tableId: id.nullish(),
     customerName: z
       .string()
@@ -62,9 +88,13 @@ export const createOrderSchema = z
     message: 'Elige la mesa',
     path: ['tableId'],
   })
-  .refine((o) => o.type !== 'LLEVAR' || !o.tableId, {
-    message: 'Un pedido para llevar no lleva mesa',
+  .refine((o) => o.type === 'MESA' || !o.tableId, {
+    message: 'Un pedido para llevar o domicilio no lleva mesa',
     path: ['tableId'],
+  })
+  .refine((o) => (o.type === 'DOMICILIO') === !!o.delivery, {
+    message: 'El domicilio necesita celular y dirección',
+    path: ['delivery'],
   });
 export type CreateOrder = z.infer<typeof createOrderSchema>;
 

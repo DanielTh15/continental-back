@@ -42,6 +42,7 @@ import {
   users,
 } from '../../core/db/schema';
 import { inTenant, pgConstraint, pgErrorCode, type Tx } from '../../core/db/tx';
+import { readSettings } from '../settings/settings';
 import { BusinessError } from '../../core/errors/business-error';
 import { newId } from '../../core/ids';
 import type {
@@ -60,6 +61,18 @@ export type OpenOrders = z.infer<typeof openOrdersSchema>;
 export type KitchenBoard = z.infer<typeof kitchenBoardSchema>;
 type KitchenLineStatus =
   KitchenBoard['tickets'][number]['lines'][number]['status'];
+
+type DeliveryStatus = 'PENDIENTE' | 'EN_CAMINO' | 'ENTREGADO';
+
+/** Lo que falta por cobrar: platos − descuento + domicilio − pagado (nunca negativo). */
+export function dueOf(o: {
+  totalCop: number;
+  discountCop: number;
+  deliveryFeeCop: number;
+  paidCop: number;
+}): number {
+  return Math.max(0, o.totalCop - o.discountCop + o.deliveryFeeCop - o.paidCop);
+}
 
 const notFound = () =>
   new BusinessError('NO_ENCONTRADO', 'No encontramos ese pedido.', 404);
@@ -168,6 +181,17 @@ export class OrdersService {
           notes: body.notes ?? null,
           totalCop: 0,
           batches: 0,
+          ...(body.delivery
+            ? {
+                deliveryPhone: body.delivery.phone,
+                deliveryAddress: body.delivery.address,
+                deliveryReference: body.delivery.reference ?? null,
+                deliveryStatus: 'PENDIENTE',
+                deliveryFeeCop:
+                  body.delivery.feeCop ??
+                  (await readSettings(tx, tenantId)).deliveryFeeDefaultCop,
+              }
+            : {}),
         });
         if (table)
           await tx
@@ -235,6 +259,10 @@ export class OrdersService {
           waiterName: users.fullName,
           customerName: orders.customerName,
           totalCop: orders.totalCop,
+          discountCop: orders.discountCop,
+          deliveryFeeCop: orders.deliveryFeeCop,
+          paidCop: orders.paidCop,
+          deliveryStatus: orders.deliveryStatus,
           billRequestedAt: orders.billRequestedAt,
           openedAt: orders.openedAt,
         })
@@ -266,11 +294,13 @@ export class OrdersService {
         orders: rows.map((r) => ({
           id: r.id,
           number: r.number,
-          type: r.type as 'MESA' | 'LLEVAR',
+          type: r.type as OrderView['type'],
           tables: tables.get(r.id) ?? [],
           waiter: { id: r.waiterId, name: r.waiterName },
           customerName: r.customerName,
           totalCop: r.totalCop,
+          dueCop: dueOf(r),
+          deliveryStatus: r.deliveryStatus as DeliveryStatus | null,
           billRequestedAt: r.billRequestedAt?.toISOString() ?? null,
           openedAt: r.openedAt.toISOString(),
           lineCount: countOf.get(r.id)?.lineCount ?? 0,
@@ -340,7 +370,13 @@ export class OrdersService {
   /** Anula el pedido completo (caja o administración): libera la mesa. */
   async voidOrder(orderId: string, body: VoidInput): Promise<OrderView> {
     return this.run(async (tx, tenantId, user) => {
-      await this.openOrder(tx, orderId);
+      const o = await this.openOrder(tx, orderId);
+      if (o.paidCop > 0)
+        throw new BusinessError(
+          'PEDIDO_CON_PAGOS',
+          'Ese pedido ya tiene pagos: anula primero los pagos (con autorización) y después el pedido.',
+          409,
+        );
       const now = new Date();
       await tx
         .update(orderLines)
@@ -607,7 +643,7 @@ export class OrdersService {
           t = {
             orderId: l.orderId,
             number: l.number,
-            type: l.type as 'MESA' | 'LLEVAR',
+            type: l.type as OrderView['type'],
             tables: (tables.get(l.orderId) ?? []).map((x) => x.label),
             customerName: l.customerName,
             station: l.stationId
@@ -703,6 +739,7 @@ export class OrdersService {
         status: orders.status,
         batches: orders.batches,
         waiterId: orders.waiterId,
+        paidCop: orders.paidCop,
       })
       .from(orders)
       .where(eq(orders.id, orderId))
@@ -966,8 +1003,21 @@ export class OrdersService {
         customerName: orders.customerName,
         notes: orders.notes,
         totalCop: orders.totalCop,
+        discountCop: orders.discountCop,
+        discountReason: orders.discountReason,
+        deliveryFeeCop: orders.deliveryFeeCop,
+        tipCop: orders.tipCop,
+        paidCop: orders.paidCop,
+        deliveryPhone: orders.deliveryPhone,
+        deliveryAddress: orders.deliveryAddress,
+        deliveryReference: orders.deliveryReference,
+        deliveryStatus: orders.deliveryStatus,
+        riderName: orders.riderName,
+        dispatchedAt: orders.dispatchedAt,
+        deliveredAt: orders.deliveredAt,
         billRequestedAt: orders.billRequestedAt,
         openedAt: orders.openedAt,
+        closedAt: orders.closedAt,
       })
       .from(orders)
       .innerJoin(users, eq(users.id, orders.waiterId))
@@ -993,8 +1043,27 @@ export class OrdersService {
       customerName: o.customerName,
       notes: o.notes,
       totalCop: o.totalCop,
+      discountCop: o.discountCop,
+      discountReason: o.discountReason,
+      deliveryFeeCop: o.deliveryFeeCop,
+      tipCop: o.tipCop,
+      paidCop: o.paidCop,
+      dueCop: dueOf(o),
+      delivery:
+        o.deliveryAddress && o.deliveryPhone
+          ? {
+              phone: o.deliveryPhone,
+              address: o.deliveryAddress,
+              reference: o.deliveryReference,
+              status: (o.deliveryStatus ?? 'PENDIENTE') as DeliveryStatus,
+              riderName: o.riderName,
+              dispatchedAt: o.dispatchedAt?.toISOString() ?? null,
+              deliveredAt: o.deliveredAt?.toISOString() ?? null,
+            }
+          : null,
       billRequestedAt: o.billRequestedAt?.toISOString() ?? null,
       openedAt: o.openedAt.toISOString(),
+      closedAt: o.closedAt?.toISOString() ?? null,
       lines: lines.map((l) => ({
         id: l.id,
         batch: l.batch,
