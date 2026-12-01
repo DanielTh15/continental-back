@@ -1621,6 +1621,18 @@
         ],
         "type": "object"
       },
+      "QrOrdering": {
+        "additionalProperties": false,
+        "properties": {
+          "ordering": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ordering"
+        ],
+        "type": "object"
+      },
       "QrRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1666,6 +1678,12 @@
             ],
             "type": "object"
           },
+          "ticket": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
           "totalCop": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
@@ -1674,6 +1692,7 @@
         },
         "required": [
           "id",
+          "ticket",
           "table",
           "openOrderNumber",
           "customerName",
@@ -1736,6 +1755,12 @@
           "id": {
             "type": "string"
           },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QrRequestLine"
+            },
+            "type": "array"
+          },
           "orderNumber": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
@@ -1759,6 +1784,12 @@
             "nullable": true,
             "type": "string"
           },
+          "ticket": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
           "totalCop": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
@@ -1767,13 +1798,15 @@
         },
         "required": [
           "id",
+          "ticket",
           "status",
           "table",
           "totalCop",
           "orderNumber",
           "rejectReason",
           "createdAt",
-          "expiresAt"
+          "expiresAt",
+          "lines"
         ],
         "type": "object"
       },
@@ -5494,6 +5527,46 @@
         ]
       }
     },
+    "/api/public/carta/{code}/mesas/{numero}": {
+      "get": {
+        "operationId": "QrPublicController_tableByNumber",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "numero",
+            "required": true,
+            "schema": {
+              "maxLength": 20,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrTable"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "QrPublic"
+        ]
+      }
+    },
     "/api/public/carta/{code}/pedidos": {
       "post": {
         "operationId": "QrPublicController_submit",
@@ -5567,6 +5640,12 @@
                     "nullable": true,
                     "pattern": "^[a-f0-9]{6,32}$",
                     "type": "string"
+                  },
+                  "mesaNumero": {
+                    "maxLength": 20,
+                    "minLength": 1,
+                    "nullable": true,
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -5625,6 +5704,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QrRequestPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "QrPublic"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/pedir": {
+      "get": {
+        "operationId": "QrPublicController_ordering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrOrdering"
                 }
               }
             },

@@ -129,6 +129,51 @@ describe('Pedidos desde la carta (QR): el cliente pide, el mesero aprueba', () =
     expect(bad.body.code).toBe('MESA_NO_ENCONTRADA');
   });
 
+  it('QR único: el cliente escribe el número de su mesa, recibe un número corto y ve el detalle', async () => {
+    const off = await http().get(`/api/public/carta/${code}/pedir`).expect(200);
+    expect(off.body).toEqual({ ordering: expect.any(Boolean) });
+    await enable(true);
+    expect(
+      (await http().get(`/api/public/carta/${code}/pedir`).expect(200)).body,
+    ).toEqual({ ordering: true });
+
+    const table = await freshTable();
+    const label = (
+      await http().get(`/api/public/carta/${code}/mesa/${table.token}`)
+    ).body.label as string;
+    // «q-abc123», con otras mayúsculas o espacios, es la misma mesa.
+    const typed = ` ${label.toLowerCase()} `;
+    const info = await http()
+      .get(`/api/public/carta/${code}/mesas/${encodeURIComponent(typed)}`)
+      .expect(200);
+    expect(info.body).toEqual({ label, ordering: true });
+    const none = await http()
+      .get(`/api/public/carta/${code}/mesas/no-existe-99`)
+      .expect(404);
+    expect(none.body.message).toMatch(/No encontramos la mesa/);
+
+    const first = await ask({ mesaNumero: typed }).expect(201);
+    const second = await ask({ mesaNumero: label }).expect(201);
+    expect(first.body).toMatchObject({ table: label, status: 'PENDIENTE' });
+    expect(first.body.ticket).toBeGreaterThan(0);
+    expect(second.body.ticket).toBe(first.body.ticket + 1);
+    // El detalle trae cada plato con sus adiciones.
+    expect(first.body.lines).toEqual([
+      expect.objectContaining({ qty: 2, modifiers: [expect.any(String)] }),
+    ]);
+    // El mesero ve el mismo número corto.
+    const list = await http()
+      .get('/api/qr-requests')
+      .set(bearer(mesero))
+      .expect(200);
+    expect(
+      list.body.requests.find((r: { id: string }) => r.id === first.body.id)
+        ?.ticket,
+    ).toBe(first.body.ticket);
+    const bad = await ask({ mesaNumero: 'no-existe-99' }).expect(404);
+    expect(bad.body.code).toBe('MESA_NO_ENCONTRADA');
+  });
+
   it('el mesero lo ve, lo aprueba y pasa a cocina; el cliente ve el número de pedido', async () => {
     await enable(true);
     const table = await freshTable();

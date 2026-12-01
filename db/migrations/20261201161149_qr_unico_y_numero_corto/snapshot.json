@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e60c302f-deeb-488b-92dc-ea76e3068a68",
+  "prevIds": [
+    "5a145a9a-d7c5-4e3c-9015-8aa0d5a5892e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "qr_requests",
+        "ticket"
+      ],
+      "writes": [
+        "s|col|pos.qr_requests.ticket",
+        "n|col|pos.qr_requests.ticket",
+        "e|col|pos.qr_requests.ticket"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "ticket",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -44,6 +44,23 @@ export type PublicCarta = z.infer<typeof publicCartaSchema>;
 
 const bySort = <T extends { sort: number }>(a: T, b: T) => a.sort - b.sort;
 
+/**
+ * Bebidas (y jugos) y Adiciones van al final de la carta, en ese orden; las demás categorías
+ * siguen el orden de Administración. Decisión del restaurante (2026-12-01).
+ */
+export function cartaRank(name: string): number {
+  const n = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+  if (/^adicion/.test(n)) return 2;
+  if (/^(bebida|jugo|gaseosa|licor|cerveza)/.test(n)) return 1;
+  return 0;
+}
+const byCarta = <T extends { name: string; sort: number }>(a: T, b: T) =>
+  cartaRank(a.name) - cartaRank(b.name) || a.sort - b.sort;
+
 /** Igual que la columna: minúsculas, números y guiones sueltos (se acepta en mayúsculas). */
 export const publicCodeSchema = z
   .string()
@@ -205,7 +222,7 @@ export class PublicMenuService {
       const visibleGroups = new Set(groupList.map((g) => g.id));
 
       const categories = cats
-        .sort(bySort)
+        .sort(byCarta)
         .map((c) => ({
           id: c.id,
           name: c.name,

@@ -356,24 +356,7 @@ export const publicCartaSchema = obj({
 
 // ---- Pedidos desde la carta (QR) ------------------------------------------------------------
 
-/** Lo que ve el cliente de su pedido: espera al mesero, aprobado (en cocina), rechazado o vencido. */
-export const qrRequestPublicSchema = obj({
-  id,
-  status: z.enum(['PENDIENTE', 'APROBADO', 'RECHAZADO', 'VENCIDO']),
-  table: z.string().nullable(),
-  totalCop: z.number().int(),
-  orderNumber: z.number().int().nullable(),
-  rejectReason: z.string().nullable(),
-  createdAt: z.string(),
-  expiresAt: z.string(),
-}).meta({ id: 'QrRequestPublic' });
-
-/** Mesa de un QR (la carta muestra «Mesa 4» y sabe si se puede pedir). */
-export const qrTableSchema = obj({
-  label: z.string(),
-  ordering: z.boolean(),
-}).meta({ id: 'QrTable' });
-
+/** Un plato pedido desde la carta, con sus adiciones («2× Queso»). */
 const qrRequestLineSchema = obj({
   productName: z.string(),
   variantName: z.string(),
@@ -383,11 +366,39 @@ const qrRequestLineSchema = obj({
   lineTotalCop: z.number().int(),
 }).meta({ id: 'QrRequestLine' });
 
+/** Lo que ve el cliente de su pedido: espera al mesero, aprobado (en cocina), rechazado o vencido. */
+export const qrRequestPublicSchema = obj({
+  id,
+  /** Número corto del pedido (se reinicia cada día) para tenerlo a mano. */
+  ticket: z.number().int().nullable(),
+  status: z.enum(['PENDIENTE', 'APROBADO', 'RECHAZADO', 'VENCIDO']),
+  table: z.string().nullable(),
+  totalCop: z.number().int(),
+  orderNumber: z.number().int().nullable(),
+  rejectReason: z.string().nullable(),
+  createdAt: z.string(),
+  expiresAt: z.string(),
+  /** El detalle de lo pedido, con las adiciones de cada plato. */
+  lines: z.array(qrRequestLineSchema),
+}).meta({ id: 'QrRequestPublic' });
+
+/** Si el restaurante recibe pedidos desde la carta (QR único: la mesa la escribe el cliente). */
+export const qrOrderingSchema = obj({ ordering: z.boolean() }).meta({
+  id: 'QrOrdering',
+});
+
+/** Mesa de un QR o del número que escribió el cliente (la carta muestra «Mesa 4»). */
+export const qrTableSchema = obj({
+  label: z.string(),
+  ordering: z.boolean(),
+}).meta({ id: 'QrTable' });
+
 /** Solicitudes por atender, para el mesero (las vencidas no salen). */
 export const qrRequestsSchema = obj({
   requests: z.array(
     obj({
       id,
+      ticket: z.number().int().nullable(),
       table: obj({ id, label: z.string() }).nullable(),
       /** Pedido abierto de la mesa: al aprobar, los platos se agregan a ese pedido. */
       openOrderNumber: z.number().int().nullable(),
@@ -416,7 +427,10 @@ export const loyaltySettingsViewSchema = obj({
   minRedeemPoints: z.number().int(),
 }).meta({ id: 'LoyaltySettings' });
 
-const nextExpirySchema = obj({ points: z.number().int(), at: z.string() }).nullable();
+const nextExpirySchema = obj({
+  points: z.number().int(),
+  at: z.string(),
+}).nullable();
 
 /** Lo que ve el cliente en su panel. */
 export const customerMeSchema = obj({

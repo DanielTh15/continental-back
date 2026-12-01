@@ -269,6 +269,8 @@ export const qrRequests = pos.table(
     status: text().notNull().default('PENDIENTE'),
     /** Clave que manda el celular: reintentar el envío no duplica la solicitud. */
     clientKey: uuid().notNull(),
+    /** Número corto del día (1, 2, 3…) que ve el cliente al enviar y el mesero en su lista. */
+    ticket: integer(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     decidedBy: uuid(),
     decidedAt: timestamp({ withTimezone: true }),

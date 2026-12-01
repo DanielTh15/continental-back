@@ -1,15 +1,24 @@
 import { z } from 'zod';
 import { lineInputSchema } from '../orders/orders.schemas';
 
+/** «4», «Mesa 4» o «T2»: lo que el cliente escribe como número de su mesa. */
+export const mesaNumeroSchema = z
+  .string()
+  .trim()
+  .min(1, 'Escribe el número de tu mesa')
+  .max(20, 'El número de mesa admite hasta 20 letras');
+
 /** Lo que manda la carta del cliente. Sin precios: los pone el servidor. */
 export const qrOrderSchema = z.strictObject({
   /** Clave del celular (uuid): reintentar el envío devuelve la misma solicitud. */
   key: z.string().uuid('Clave de envío inválida'),
-  /** Código del QR de la mesa; sin él, el pedido es para llevar. */
+  /** Código del QR de una mesa (QR viejos, uno por mesa). */
   mesa: z
     .string()
     .regex(/^[a-f0-9]{6,32}$/, 'Código de mesa inválido')
     .nullish(),
+  /** Número de mesa que escribe el cliente (QR único). Sin mesa, el pedido es para llevar. */
+  mesaNumero: mesaNumeroSchema.nullish(),
   customerName: z
     .string()
     .trim()

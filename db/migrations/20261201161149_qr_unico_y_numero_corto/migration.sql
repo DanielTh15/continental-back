@@ -1,0 +1,1 @@
+ALTER TABLE "pos"."qr_requests" ADD COLUMN "ticket" integer;

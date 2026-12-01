@@ -35,6 +35,21 @@ export type QrRequests = z.infer<typeof qrRequestsSchema>;
 export type QrSettingsView = z.infer<typeof qrSettingsViewSchema>;
 export type QrTable = z.infer<typeof qrTableSchema>;
 
+/**
+ * Cómo se compara el número de mesa que escribe el cliente con el nombre de la mesa: sin tildes,
+ * mayúsculas, espacios ni la palabra «mesa», y sin ceros a la izquierda. «Mesa 4», «4» y «04» son
+ * la misma; «Terraza 2» se escribe «terraza 2».
+ */
+export function tableKey(label: string): string {
+  return label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/^\s*(mesa|mes|m)\b\.?/, '')
+    .replace(/[\s#nº°.-]+/g, '')
+    .replace(/^0+(?=\d)/, '');
+}
+
 /** Lo que se guarda de cada plato: lo pedido (para cobrarlo al aprobar) y lo que se muestra. */
 interface StoredLine extends LineInput {
   productName: string;
@@ -42,6 +57,17 @@ interface StoredLine extends LineInput {
   modifierNames: string[];
   lineTotalCop: number;
 }
+
+/** Los platos guardados, como los ven el cliente y el mesero (con sus adiciones). */
+const viewLines = (lines: unknown) =>
+  (lines as StoredLine[]).map((l) => ({
+    productName: l.productName,
+    variantName: l.variantName,
+    qty: l.qty,
+    modifiers: l.modifierNames,
+    notes: l.notes ?? null,
+    lineTotalCop: l.lineTotalCop,
+  }));
 
 const notFound = () =>
   new BusinessError(
@@ -65,6 +91,24 @@ export class QrOrdersService {
   ) {}
 
   // ---- Cliente (público) ----------------------------------------------------------------------
+
+  /** QR único: si el restaurante recibe pedidos desde la carta. */
+  async ordering(code: string): Promise<{ ordering: boolean }> {
+    const tenantId = await this.carta.tenantOf(code);
+    return inTenant(this.db, { tenantId }, async (tx) => ({
+      ordering: (await this.settings(tx, tenantId)).enabled,
+    }));
+  }
+
+  /** La mesa que escribió el cliente («4» → «Mesa 4»). */
+  async tableByNumber(code: string, numero: string): Promise<QrTable> {
+    const tenantId = await this.carta.tenantOf(code);
+    return inTenant(this.db, { tenantId }, async (tx) => {
+      const t = await this.tableByLabel(tx, numero);
+      const s = await this.settings(tx, tenantId);
+      return { label: t.label, ordering: s.enabled };
+    });
+  }
 
   async table(code: string, token: string): Promise<QrTable> {
     const tenantId = await this.carta.tenantOf(code);
@@ -95,7 +139,11 @@ export class QrOrdersService {
         .where(eq(qrRequests.clientKey, body.key));
       if (seen) return this.publicView(tx, seen.id);
 
-      const table = body.mesa ? await this.tableByToken(tx, body.mesa) : null;
+      const table = body.mesa
+        ? await this.tableByToken(tx, body.mesa)
+        : body.mesaNumero
+          ? await this.tableByLabel(tx, body.mesaNumero)
+          : null;
       if (!table && !body.customerName)
         throw new BusinessError(
           'NOMBRE_REQUERIDO',
@@ -131,10 +179,23 @@ export class QrOrdersService {
         ),
         lineTotalCop: p.lineTotalCop,
       }));
+      // Número corto del día (hora de Colombia); el candado de arriba evita repetirlo.
+      const [{ ticket }] = (await tx
+        .select({
+          ticket:
+            sql<number>`coalesce(max(${qrRequests.ticket}), 0) + 1`.mapWith(
+              Number,
+            ),
+        })
+        .from(qrRequests)
+        .where(
+          sql`${qrRequests.createdAt} >= date_trunc('day', now() at time zone 'America/Bogota') at time zone 'America/Bogota'`,
+        )) as [{ ticket: number }];
       const id = newId();
       await tx.insert(qrRequests).values({
         id,
         tenantId,
+        ticket,
         tableId: table?.id ?? null,
         customerName: body.customerName ?? null,
         lines,
@@ -159,6 +220,7 @@ export class QrOrdersService {
       const rows = await tx
         .select({
           id: qrRequests.id,
+          ticket: qrRequests.ticket,
           tableId: qrRequests.tableId,
           tableLabel: diningTables.label,
           customerName: qrRequests.customerName,
@@ -193,6 +255,7 @@ export class QrOrdersService {
       return {
         requests: rows.map((r) => ({
           id: r.id,
+          ticket: r.ticket,
           table: r.tableId
             ? { id: r.tableId, label: r.tableLabel ?? '' }
             : null,
@@ -201,14 +264,7 @@ export class QrOrdersService {
           totalCop: r.totalCop,
           createdAt: r.createdAt.toISOString(),
           expiresAt: r.expiresAt.toISOString(),
-          lines: (r.lines as StoredLine[]).map((l) => ({
-            productName: l.productName,
-            variantName: l.variantName,
-            qty: l.qty,
-            modifiers: l.modifierNames,
-            notes: l.notes ?? null,
-            lineTotalCop: l.lineTotalCop,
-          })),
+          lines: viewLines(r.lines),
         })),
       };
     });
@@ -378,10 +434,30 @@ export class QrOrdersService {
     return t;
   }
 
+  /** La mesa por el número que escribió el cliente (ver `tableKey`). */
+  private async tableByLabel(tx: Tx, numero: string) {
+    const want = tableKey(numero);
+    const all = await tx
+      .select({ id: diningTables.id, label: diningTables.label })
+      .from(diningTables)
+      .where(eq(diningTables.isActive, true));
+    const found = want ? all.filter((t) => tableKey(t.label) === want) : [];
+    if (found.length === 1) return found[0]!;
+    throw new BusinessError(
+      found.length ? 'MESA_AMBIGUA' : 'MESA_NO_ENCONTRADA',
+      found.length
+        ? `Hay varias mesas «${numero}». Escribe el nombre completo (ej. ${found[0]!.label}) o pregúntale al mesero.`
+        : `No encontramos la mesa «${numero}». Revisa el número que está en tu mesa o pregúntale al mesero.`,
+      found.length ? 409 : 404,
+    );
+  }
+
   private async publicView(tx: Tx, id: string): Promise<QrRequestPublic> {
     const [r] = await tx
       .select({
         id: qrRequests.id,
+        ticket: qrRequests.ticket,
+        lines: qrRequests.lines,
         status: qrRequests.status,
         expired: sql<boolean>`${qrRequests.expiresAt} <= now()`,
         table: diningTables.label,
@@ -402,6 +478,7 @@ export class QrOrdersService {
         : (r.status as QrRequestPublic['status']);
     return {
       id: r.id,
+      ticket: r.ticket,
       status,
       table: r.table,
       totalCop: r.totalCop,
@@ -409,6 +486,7 @@ export class QrOrdersService {
       rejectReason: r.rejectReason,
       createdAt: r.createdAt.toISOString(),
       expiresAt: r.expiresAt.toISOString(),
+      lines: viewLines(r.lines),
     };
   }
 }

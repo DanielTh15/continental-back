@@ -14,6 +14,7 @@ import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
 import {
   orderSchema,
+  qrOrderingSchema,
   qrRequestPublicSchema,
   qrRequestsSchema,
   qrSettingsViewSchema,
@@ -26,6 +27,7 @@ import { OrdersModule } from '../orders/orders.controller';
 import { uuidParam } from '../platform/platform.schemas';
 import { PublicMenuModule } from '../public-menu/public-menu';
 import {
+  mesaNumeroSchema,
   type QrOrderInput,
   qrOrderSchema,
   type QrSettings,
@@ -39,11 +41,30 @@ const tokenParam = z
   .string()
   .regex(/^[a-f0-9]{6,32}$/, 'Código de mesa inválido');
 
-/** Carta del cliente (sin sesión): la mesa del QR, enviar el pedido y ver cómo va. */
+/** Carta del cliente (sin sesión): su mesa, enviar el pedido y ver cómo va. */
 @Public()
 @Controller('public/carta/:code')
 export class QrPublicController {
   constructor(private readonly qr: QrOrdersService) {}
+
+  /** QR único: ¿se puede pedir desde la carta? (la mesa la escribe el cliente). */
+  @Get('pedir')
+  @Responde(qrOrderingSchema)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  ordering(@Param('code') code: string) {
+    return this.qr.ordering(code);
+  }
+
+  /** El número de mesa que escribió el cliente: «4» → «Mesa 4» (o un aviso si no existe). */
+  @Get('mesas/:numero')
+  @Responde(qrTableSchema)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  tableByNumber(
+    @Param('code') code: string,
+    @Param('numero', { schema: mesaNumeroSchema }) numero: string,
+  ) {
+    return this.qr.tableByNumber(code, numero);
+  }
 
   @Get('mesa/:token')
   @Responde(qrTableSchema)
