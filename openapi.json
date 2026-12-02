@@ -3434,6 +3434,369 @@
         ],
         "type": "object"
       },
+      "Reservation": {
+        "additionalProperties": false,
+        "properties": {
+          "arriveBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "people": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDIENTE",
+              "CONFIRMADA",
+              "LLEGO",
+              "CANCELADA",
+              "NO_VINO",
+              "LIBERADA"
+            ],
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "tableId": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "customerName",
+          "people",
+          "table",
+          "date",
+          "time",
+          "startsAt",
+          "endsAt",
+          "arriveBy",
+          "tableId",
+          "phone",
+          "notes",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "ReservationPublic": {
+        "additionalProperties": false,
+        "properties": {
+          "arriveBy": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "people": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDIENTE",
+              "CONFIRMADA",
+              "LLEGO",
+              "CANCELADA",
+              "NO_VINO",
+              "LIBERADA"
+            ],
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "customerName",
+          "people",
+          "table",
+          "date",
+          "time",
+          "startsAt",
+          "endsAt",
+          "arriveBy"
+        ],
+        "type": "object"
+      },
+      "ReservationSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "arriveBeforeMin": {
+            "maximum": 120,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "closeTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "days": {
+            "pattern": "^[0-6]*$",
+            "type": "string"
+          },
+          "durationMin": {
+            "maximum": 480,
+            "minimum": 30,
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "maxDays": {
+            "maximum": 180,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxParty": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minAdvanceMin": {
+            "maximum": 10080,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "openTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "slotMin": {
+            "maximum": 120,
+            "minimum": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "minAdvanceMin",
+          "durationMin",
+          "maxDays",
+          "openTime",
+          "closeTime",
+          "days",
+          "slotMin",
+          "maxParty",
+          "arriveBeforeMin"
+        ],
+        "type": "object"
+      },
+      "ReservationSettingsView": {
+        "additionalProperties": false,
+        "properties": {
+          "arriveBeforeMin": {
+            "maximum": 120,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "closeTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "days": {
+            "pattern": "^[0-6]*$",
+            "type": "string"
+          },
+          "durationMin": {
+            "maximum": 480,
+            "minimum": 30,
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "maxDays": {
+            "maximum": 180,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxParty": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minAdvanceMin": {
+            "maximum": 10080,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "openTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "slotMin": {
+            "maximum": 120,
+            "minimum": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "minAdvanceMin",
+          "durationMin",
+          "maxDays",
+          "openTime",
+          "closeTime",
+          "days",
+          "slotMin",
+          "maxParty",
+          "arriveBeforeMin"
+        ],
+        "type": "object"
+      },
+      "ReservationSlots": {
+        "additionalProperties": false,
+        "properties": {
+          "closedReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "slots": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "tables": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "time": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "time",
+                "tables"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "closedReason",
+          "slots"
+        ],
+        "type": "object"
+      },
+      "ReservationTables": {
+        "additionalProperties": false,
+        "properties": {
+          "tables": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "seats": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "zone": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "seats",
+                "zone"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "tables"
+        ],
+        "type": "object"
+      },
+      "Reservations": {
+        "additionalProperties": false,
+        "properties": {
+          "reservations": {
+            "items": {
+              "$ref": "#/components/schemas/Reservation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "reservations"
+        ],
+        "type": "object"
+      },
       "SessionResponse": {
         "additionalProperties": false,
         "properties": {
@@ -11657,6 +12020,269 @@
         ]
       }
     },
+    "/api/public/carta/{code}/reservas": {
+      "get": {
+        "operationId": "ReservationsPublicController_info",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationSettingsView"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      },
+      "post": {
+        "operationId": "ReservationsPublicController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "customerName": {
+                    "maxLength": 80,
+                    "minLength": 2,
+                    "type": "string"
+                  },
+                  "date": {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  "key": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "notes": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "people": {
+                    "maximum": 50,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "tableId": {
+                    "format": "uuid",
+                    "nullable": true,
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "time": {
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "date",
+                  "time",
+                  "people",
+                  "customerName",
+                  "phone"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/reservas/horarios": {
+      "get": {
+        "operationId": "ReservationsPublicController_slots",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fecha",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "personas",
+            "required": true,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationSlots"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/reservas/mesas": {
+      "get": {
+        "operationId": "ReservationsPublicController_tables",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fecha",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hora",
+            "required": true,
+            "schema": {
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "personas",
+            "required": true,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationTables"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/reservas/{id}": {
+      "get": {
+        "operationId": "ReservationsPublicController_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      }
+    },
     "/api/public/fotos/{file}": {
       "get": {
         "operationId": "MediaController_file",
@@ -12012,6 +12638,215 @@
         },
         "tags": [
           "Reports"
+        ]
+      }
+    },
+    "/api/reservations": {
+      "get": {
+        "operationId": "ReservationsController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fecha",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reservations"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
+        ]
+      }
+    },
+    "/api/reservations/settings": {
+      "get": {
+        "operationId": "ReservationSettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationSettingsView"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationSettings"
+        ]
+      },
+      "put": {
+        "operationId": "ReservationSettingsController_save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservationSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationSettingsView"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationSettings"
+        ]
+      }
+    },
+    "/api/reservations/{id}/arrived": {
+      "post": {
+        "operationId": "ReservationsController_arrived",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
+        ]
+      }
+    },
+    "/api/reservations/{id}/cancel": {
+      "post": {
+        "operationId": "ReservationsController_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
+        ]
+      }
+    },
+    "/api/reservations/{id}/confirm": {
+      "post": {
+        "operationId": "ReservationsController_confirm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
+        ]
+      }
+    },
+    "/api/reservations/{id}/no-show": {
+      "post": {
+        "operationId": "ReservationsController_noShow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
         ]
       }
     },

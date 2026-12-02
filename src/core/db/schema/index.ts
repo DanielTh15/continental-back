@@ -9,3 +9,4 @@ export * from './cash';
 export * from './inventory';
 export * from './backoffice';
 export * from './contingency';
+export * from './reservations';

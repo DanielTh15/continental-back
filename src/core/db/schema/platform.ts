@@ -196,6 +196,27 @@ export const tenantSettings = pos.table(
     deliveryMinOrderCop: cop().notNull().default(0),
     /** Barrios o zonas con su costo de domicilio; vacío: se cobra `deliveryFeeDefaultCop`. */
     deliveryZones: jsonb().notNull().default([]),
+    /** Reservas desde la carta (experimental). */
+    reservationsEnabled: boolean().notNull().default(false),
+    /** Con cuánta anticipación mínima se reserva (minutos). */
+    reservationMinAdvanceMin: integer().notNull().default(120),
+    /** Cuánto tiempo queda apartada la mesa (minutos). */
+    reservationDurationMin: integer().notNull().default(120),
+    /** Hasta cuántos días antes se puede reservar. */
+    reservationMaxDays: integer().notNull().default(30),
+    /** Horario en que se reciben reservas (hora de Colombia, «HH:MM»). */
+    reservationOpenTime: text().notNull().default('12:00'),
+    reservationCloseTime: text().notNull().default('21:00'),
+    /** Días de la semana con reservas: dígitos 0 (domingo) a 6 (sábado). */
+    reservationDays: text().notNull().default('0123456'),
+    /** Cada cuántos minutos hay una hora para elegir (12:00, 12:30…). */
+    reservationSlotMin: integer().notNull().default(30),
+    reservationMaxParty: integer().notNull().default(12),
+    /**
+     * El cliente debe llegar estos minutos antes de la hora; si no ha llegado, la reserva se libera
+     * y la mesa queda disponible.
+     */
+    reservationArriveBeforeMin: integer().notNull().default(15),
     // Pedido por QR (Fase 8)
     qrEnabled: boolean().notNull().default(false),
     qrTtlMin: integer().notNull().default(20),
@@ -239,6 +260,10 @@ export const tenantSettings = pos.table(
     check(
       'settings_delivery_web',
       sql`${t.deliveryMinOrderCop} between 0 and 2000000 and (${t.deliveryWhatsapp} is null or ${t.deliveryWhatsapp} ~ '^[0-9]{10,15}$')`,
+    ),
+    check(
+      'settings_reservations',
+      sql`${t.reservationMinAdvanceMin} between 0 and 10080 and ${t.reservationDurationMin} between 30 and 480 and ${t.reservationMaxDays} between 1 and 180 and ${t.reservationOpenTime} ~ '^[0-2][0-9]:[0-5][0-9]$' and ${t.reservationCloseTime} ~ '^[0-2][0-9]:[0-5][0-9]$' and ${t.reservationCloseTime} > ${t.reservationOpenTime} and ${t.reservationDays} ~ '^[0-6]*$' and ${t.reservationSlotMin} between 10 and 120 and ${t.reservationMaxParty} between 1 and 50 and ${t.reservationArriveBeforeMin} between 0 and 120`,
     ),
     check(
       'settings_qr',
