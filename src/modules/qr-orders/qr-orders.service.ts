@@ -4,6 +4,9 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import type {
+  deliveryInfoSchema,
+  deliveryRequestPublicSchema,
+  deliveryRequestsSchema,
   qrRequestPublicSchema,
   qrRequestsSchema,
   qrSettingsViewSchema,
@@ -26,6 +29,8 @@ import type { LineInput } from '../orders/orders.schemas';
 import { type OrderView, OrdersService } from '../orders/orders.service';
 import { PublicMenuService } from '../public-menu/public-menu';
 import type {
+  DeliveryOrderInput,
+  DeliverySettings,
   QrOrderInput,
   QrSettings,
   RejectInput,
@@ -35,6 +40,57 @@ export type QrRequestPublic = z.infer<typeof qrRequestPublicSchema>;
 export type QrRequests = z.infer<typeof qrRequestsSchema>;
 export type QrSettingsView = z.infer<typeof qrSettingsViewSchema>;
 export type QrTable = z.infer<typeof qrTableSchema>;
+export type DeliveryInfo = z.infer<typeof deliveryInfoSchema>;
+export type DeliveryRequestPublic = z.infer<typeof deliveryRequestPublicSchema>;
+export type DeliveryRequests = z.infer<typeof deliveryRequestsSchema>;
+
+/** Datos del domicilio guardados con la solicitud. */
+interface StoredDelivery {
+  phone: string;
+  address: string;
+  zone: string | null;
+  reference: string | null;
+  payment: 'EFECTIVO' | 'TRANSFERENCIA' | 'TARJETA';
+  cashForCop: number | null;
+}
+
+/** Un domicilio espera más que un pedido de mesa: la caja lo confirma por WhatsApp. */
+export const DELIVERY_TTL_MIN = 120;
+/** Domicilios esperando a la vez desde un mismo celular (freno al abuso). */
+export const MAX_PENDING_PER_PHONE = 3;
+
+const PAYMENT_LABEL: Record<StoredDelivery['payment'], string> = {
+  EFECTIVO: 'Efectivo',
+  TRANSFERENCIA: 'Transferencia',
+  TARJETA: 'Tarjeta (datáfono)',
+};
+
+/** «Efectivo, paga con $50.000» o «Transferencia»: la nota del pedido para la caja. */
+export function paymentNote(d: StoredDelivery): string {
+  const cop = (v: number) => `$${new Intl.NumberFormat('es-CO').format(v)}`;
+  return d.payment === 'EFECTIVO' && d.cashForCop
+    ? `Pago: efectivo, paga con ${cop(d.cashForCop)}`
+    : `Pago: ${PAYMENT_LABEL[d.payment].toLowerCase()}`;
+}
+
+/** Busca el barrio en la lista del restaurante (sin tildes ni mayúsculas). */
+export function zoneFee(
+  zones: { name: string; feeCop: number }[],
+  zone: string | null | undefined,
+  defaultFee: number,
+): { name: string | null; feeCop: number } {
+  const key = (v: string) =>
+    v
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  const found = zone ? zones.find((z) => key(z.name) === key(zone)) : undefined;
+  return found
+    ? { name: found.name, feeCop: found.feeCop }
+    : { name: zone?.trim() || null, feeCop: defaultFee };
+}
 
 /**
  * Cómo se compara el número de mesa que escribe el cliente con el nombre de la mesa: sin tildes,
@@ -166,6 +222,7 @@ export class QrOrdersService {
         .from(qrRequests)
         .where(
           and(
+            eq(qrRequests.kind, 'MESA'),
             eq(qrRequests.status, 'PENDIENTE'),
             gt(qrRequests.expiresAt, sql`now()`),
           ),
@@ -196,31 +253,8 @@ export class QrOrdersService {
           );
       }
 
-      const priced = await this.orders.price(tx, body.lines);
-      const lines: StoredLine[] = priced.map((p) => ({
-        variantId: p.input.variantId,
-        qty: p.input.qty,
-        modifierIds: p.input.modifierIds,
-        notes: p.input.notes ?? null,
-        productName: p.productName,
-        variantName: p.variantName,
-        modifierNames: p.mods.map((m) =>
-          m.qty > 1 ? `${m.qty}× ${m.name}` : m.name,
-        ),
-        lineTotalCop: p.lineTotalCop,
-      }));
-      // Número corto del día (hora de Colombia); el candado de arriba evita repetirlo.
-      const [{ ticket }] = (await tx
-        .select({
-          ticket:
-            sql<number>`coalesce(max(${qrRequests.ticket}), 0) + 1`.mapWith(
-              Number,
-            ),
-        })
-        .from(qrRequests)
-        .where(
-          sql`${qrRequests.createdAt} >= date_trunc('day', now() at time zone 'America/Bogota') at time zone 'America/Bogota'`,
-        )) as [{ ticket: number }];
+      const lines = await this.storedLines(tx, body.lines);
+      const ticket = await this.nextTicket(tx);
       const id = newId();
       await tx.insert(qrRequests).values({
         id,
@@ -243,6 +277,166 @@ export class QrOrdersService {
     return inTenant(this.db, { tenantId }, (tx) => this.publicView(tx, id));
   }
 
+  // ---- Domicilios por link (experimental) -----------------------------------------------------
+
+  /** Lo que necesita el link de domicilios: si está encendido, el WhatsApp, costos y barrios. */
+  async deliveryInfo(code: string): Promise<DeliveryInfo> {
+    const tenantId = await this.carta.tenantOf(code);
+    return inTenant(this.db, { tenantId }, (tx) =>
+      this.deliverySettings(tx, tenantId),
+    );
+  }
+
+  async submitDelivery(
+    code: string,
+    body: DeliveryOrderInput,
+  ): Promise<DeliveryRequestPublic> {
+    const tenantId = await this.carta.tenantOf(code);
+    const view = await inTenant(this.db, { tenantId }, async (tx) => {
+      const s = await this.deliverySettings(tx, tenantId);
+      if (!s.enabled || !s.whatsapp)
+        throw new BusinessError(
+          'DOMICILIOS_APAGADOS',
+          'Este restaurante no está recibiendo domicilios por aquí en este momento. Escríbenos por WhatsApp.',
+          403,
+        );
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${tenantId}, 42))`,
+      );
+      const [seen] = await tx
+        .select({ id: qrRequests.id })
+        .from(qrRequests)
+        .where(eq(qrRequests.clientKey, body.key));
+      if (seen) return this.deliveryPublicView(tx, tenantId, seen.id);
+
+      const live = and(
+        eq(qrRequests.kind, 'DOMICILIO'),
+        eq(qrRequests.status, 'PENDIENTE'),
+        gt(qrRequests.expiresAt, sql`now()`),
+      );
+      const [{ pending }] = (await tx
+        .select({ pending: sql<number>`count(*)`.mapWith(Number) })
+        .from(qrRequests)
+        .where(live)) as [{ pending: number }];
+      const { maxPending } = await this.settings(tx, tenantId);
+      if (pending >= Math.max(maxPending, 10))
+        throw new BusinessError(
+          'DEMASIADOS_PEDIDOS',
+          'Tenemos muchos domicilios por confirmar en este momento. Escríbenos por WhatsApp.',
+          429,
+        );
+      const [{ mine }] = (await tx
+        .select({ mine: sql<number>`count(*)`.mapWith(Number) })
+        .from(qrRequests)
+        .where(
+          and(live, sql`${qrRequests.delivery} ->> 'phone' = ${body.phone}`),
+        )) as [{ mine: number }];
+      if (mine >= MAX_PENDING_PER_PHONE)
+        throw new BusinessError(
+          'CELULAR_CON_PEDIDOS_PENDIENTES',
+          'Ya tienes domicilios esperando confirmación. Escríbenos por WhatsApp.',
+          429,
+        );
+
+      const lines = await this.storedLines(tx, body.lines);
+      const subtotal = lines.reduce((sum, l) => sum + l.lineTotalCop, 0);
+      if (subtotal < s.minOrderCop)
+        throw new BusinessError(
+          'PEDIDO_MINIMO',
+          `El pedido mínimo para domicilio es $${new Intl.NumberFormat('es-CO').format(s.minOrderCop)}.`,
+          422,
+        );
+      const zone = zoneFee(s.zones, body.zone, s.feeCop);
+      const delivery: StoredDelivery = {
+        phone: body.phone,
+        address: body.address,
+        zone: zone.name,
+        reference: body.reference ?? null,
+        payment: body.payment,
+        cashForCop:
+          body.payment === 'EFECTIVO' ? (body.cashForCop ?? null) : null,
+      };
+      const id = newId();
+      await tx.insert(qrRequests).values({
+        id,
+        tenantId,
+        ticket: await this.nextTicket(tx),
+        kind: 'DOMICILIO',
+        customerName: body.customerName,
+        lines,
+        totalCop: subtotal,
+        delivery,
+        deliveryFeeCop: zone.feeCop,
+        clientKey: body.key,
+        expiresAt: sql`now() + make_interval(mins => ${DELIVERY_TTL_MIN})`,
+      });
+      return this.deliveryPublicView(tx, tenantId, id);
+    });
+    this.rt.emit(tenantId, 'qr');
+    return view;
+  }
+
+  /** Domicilios por confirmar (caja). */
+  deliveryPending(): Promise<DeliveryRequests> {
+    return this.run(async (tx) => {
+      const rows = await tx
+        .select({
+          id: qrRequests.id,
+          ticket: qrRequests.ticket,
+          customerName: qrRequests.customerName,
+          delivery: qrRequests.delivery,
+          totalCop: qrRequests.totalCop,
+          deliveryFeeCop: qrRequests.deliveryFeeCop,
+          lines: qrRequests.lines,
+          createdAt: qrRequests.createdAt,
+          expiresAt: qrRequests.expiresAt,
+        })
+        .from(qrRequests)
+        .where(
+          and(
+            eq(qrRequests.kind, 'DOMICILIO'),
+            eq(qrRequests.status, 'PENDIENTE'),
+            gt(qrRequests.expiresAt, sql`now()`),
+          ),
+        )
+        .orderBy(asc(qrRequests.createdAt));
+      return {
+        requests: rows.map((r) => ({
+          id: r.id,
+          ticket: r.ticket,
+          customerName: r.customerName,
+          delivery: r.delivery as StoredDelivery,
+          totalCop: r.totalCop,
+          deliveryFeeCop: r.deliveryFeeCop,
+          grandTotalCop: r.totalCop + r.deliveryFeeCop,
+          createdAt: r.createdAt.toISOString(),
+          expiresAt: r.expiresAt.toISOString(),
+          lines: viewLines(r.lines),
+        })),
+      };
+    });
+  }
+
+  getDeliverySettings(): Promise<DeliveryInfo> {
+    return this.run((tx, _u, tenantId) => this.deliverySettings(tx, tenantId));
+  }
+
+  saveDeliverySettings(body: DeliverySettings): Promise<DeliveryInfo> {
+    return this.run(async (tx, _u, tenantId) => {
+      await tx
+        .update(tenantSettings)
+        .set({
+          deliveryWebEnabled: body.enabled,
+          deliveryWhatsapp: body.whatsapp,
+          deliveryFeeDefaultCop: body.feeCop,
+          deliveryMinOrderCop: body.minOrderCop,
+          deliveryZones: body.zones,
+        })
+        .where(eq(tenantSettings.tenantId, tenantId));
+      return this.deliverySettings(tx, tenantId);
+    });
+  }
+
   // ---- Mesero ---------------------------------------------------------------------------------
 
   async pending(): Promise<QrRequests> {
@@ -263,6 +457,7 @@ export class QrOrdersService {
         .leftJoin(diningTables, eq(diningTables.id, qrRequests.tableId))
         .where(
           and(
+            eq(qrRequests.kind, 'MESA'),
             eq(qrRequests.status, 'PENDIENTE'),
             gt(qrRequests.expiresAt, sql`now()`),
           ),
@@ -315,6 +510,9 @@ export class QrOrdersService {
           customerName: qrRequests.customerName,
           lines: qrRequests.lines,
           orderId: qrRequests.orderId,
+          kind: qrRequests.kind,
+          delivery: qrRequests.delivery,
+          deliveryFeeCop: qrRequests.deliveryFeeCop,
         })
         .from(qrRequests)
         .where(eq(qrRequests.id, id));
@@ -342,7 +540,24 @@ export class QrOrdersService {
       }),
     );
     let order: OrderView;
-    if (req.tableId) {
+    if (req.kind === 'DOMICILIO') {
+      const d = req.delivery as StoredDelivery;
+      const ref = [d.zone ? `Barrio ${d.zone}` : null, d.reference]
+        .filter(Boolean)
+        .join(' · ');
+      order = await this.orders.create(id, {
+        type: 'DOMICILIO',
+        customerName: req.customerName?.slice(0, 60) ?? undefined,
+        delivery: {
+          phone: d.phone,
+          address: d.address,
+          reference: ref ? ref.slice(0, 120) : null,
+          feeCop: req.deliveryFeeCop,
+        },
+        notes: paymentNote(d),
+        lines,
+      });
+    } else if (req.tableId) {
       try {
         order = await this.orders.create(id, {
           type: 'MESA',
@@ -434,6 +649,90 @@ export class QrOrdersService {
     const user = this.auth.requireUser();
     const scope = tenantScopeOf(user);
     return inTenant(this.db, scope, (tx) => fn(tx, user.id, scope.tenantId));
+  }
+
+  /** Los platos con nombre y precio de la carta vigente (lo que se guarda en la solicitud). */
+  private async storedLines(tx: Tx, input: LineInput[]): Promise<StoredLine[]> {
+    const priced = await this.orders.price(tx, input);
+    return priced.map((p) => ({
+      variantId: p.input.variantId,
+      qty: p.input.qty,
+      modifierIds: p.input.modifierIds,
+      notes: p.input.notes ?? null,
+      productName: p.productName,
+      variantName: p.variantName,
+      modifierNames: p.mods.map((m) =>
+        m.qty > 1 ? `${m.qty}× ${m.name}` : m.name,
+      ),
+      lineTotalCop: p.lineTotalCop,
+    }));
+  }
+
+  /** Número corto del día (hora de Colombia); el candado del envío evita repetirlo. */
+  private async nextTicket(tx: Tx): Promise<number> {
+    const [{ ticket }] = (await tx
+      .select({
+        ticket: sql<number>`coalesce(max(${qrRequests.ticket}), 0) + 1`.mapWith(
+          Number,
+        ),
+      })
+      .from(qrRequests)
+      .where(
+        sql`${qrRequests.createdAt} >= date_trunc('day', now() at time zone 'America/Bogota') at time zone 'America/Bogota'`,
+      )) as [{ ticket: number }];
+    return ticket;
+  }
+
+  private async deliverySettings(
+    tx: Tx,
+    tenantId: string,
+  ): Promise<DeliveryInfo> {
+    const [s] = await tx
+      .select({
+        enabled: tenantSettings.deliveryWebEnabled,
+        whatsapp: tenantSettings.deliveryWhatsapp,
+        feeCop: tenantSettings.deliveryFeeDefaultCop,
+        minOrderCop: tenantSettings.deliveryMinOrderCop,
+        zones: tenantSettings.deliveryZones,
+      })
+      .from(tenantSettings)
+      .where(eq(tenantSettings.tenantId, tenantId));
+    if (!s)
+      return {
+        enabled: false,
+        whatsapp: null,
+        feeCop: 0,
+        minOrderCop: 0,
+        zones: [],
+      };
+    return { ...s, zones: s.zones as DeliveryInfo['zones'] };
+  }
+
+  private async deliveryPublicView(
+    tx: Tx,
+    tenantId: string,
+    id: string,
+  ): Promise<DeliveryRequestPublic> {
+    const base = await this.publicView(tx, id);
+    const [r] = await tx
+      .select({
+        kind: qrRequests.kind,
+        customerName: qrRequests.customerName,
+        delivery: qrRequests.delivery,
+        deliveryFeeCop: qrRequests.deliveryFeeCop,
+      })
+      .from(qrRequests)
+      .where(eq(qrRequests.id, id));
+    if (r?.kind !== 'DOMICILIO') throw notFound();
+    const { whatsapp } = await this.deliverySettings(tx, tenantId);
+    return {
+      ...base,
+      customerName: r.customerName,
+      delivery: r.delivery as StoredDelivery,
+      deliveryFeeCop: r.deliveryFeeCop,
+      grandTotalCop: base.totalCop + r.deliveryFeeCop,
+      whatsapp,
+    };
   }
 
   private async settings(tx: Tx, tenantId: string): Promise<QrSettingsView> {

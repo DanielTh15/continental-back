@@ -13,6 +13,10 @@ import { Can } from '@nestjs/authorization';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
 import {
+  deliveryInfoSchema,
+  deliveryRequestPublicSchema,
+  deliveryRequestsSchema,
+  deliverySettingsViewSchema,
   orderSchema,
   qrOrderingSchema,
   qrRequestPublicSchema,
@@ -27,6 +31,10 @@ import { OrdersModule } from '../orders/orders.controller';
 import { uuidParam } from '../platform/platform.schemas';
 import { PublicMenuModule } from '../public-menu/public-menu';
 import {
+  type DeliveryOrderInput,
+  deliveryOrderSchema,
+  type DeliverySettings,
+  deliverySettingsSchema,
   mesaNumeroSchema,
   type QrOrderInput,
   qrOrderSchema,
@@ -91,6 +99,25 @@ export class QrPublicController {
     return this.qr.submit(code, body);
   }
 
+  /** Domicilios por link (experimental): si está encendido, WhatsApp, costos y barrios. */
+  @Get('domicilios')
+  @Responde(deliveryInfoSchema)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  deliveryInfo(@Param('code') code: string) {
+    return this.qr.deliveryInfo(code);
+  }
+
+  /** El cliente envía su domicilio: queda por confirmar en la caja y él lo manda por WhatsApp. */
+  @Post('domicilios')
+  @Responde(deliveryRequestPublicSchema, { status: 201 })
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  submitDelivery(
+    @Param('code') code: string,
+    @Body({ schema: deliveryOrderSchema }) body: DeliveryOrderInput,
+  ) {
+    return this.qr.submitDelivery(code, body);
+  }
+
   @Get('pedidos/:id')
   @Responde(qrRequestPublicSchema)
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
@@ -112,6 +139,13 @@ export class QrRequestsController {
   @Responde(qrRequestsSchema)
   pending() {
     return this.qr.pending();
+  }
+
+  /** Domicilios por link por confirmar (la caja los ve en «Domicilios»). */
+  @Get('domicilios')
+  @Responde(deliveryRequestsSchema)
+  deliveries() {
+    return this.qr.deliveryPending();
   }
 
   /** Aprobar: pasa a cocina como pedido (o se suma al pedido abierto de la mesa). */
@@ -154,9 +188,34 @@ export class QrSettingsController {
   }
 }
 
+/** Administración → Domicilios por link (experimental). */
+@Controller('delivery/settings')
+@Can(AccessPolicy, 'tenantAdmin')
+export class DeliverySettingsController {
+  constructor(private readonly qr: QrOrdersService) {}
+
+  @Get()
+  @Responde(deliverySettingsViewSchema)
+  get() {
+    return this.qr.getDeliverySettings();
+  }
+
+  @Put()
+  @Avisa('ajustes')
+  @Responde(deliverySettingsViewSchema)
+  save(@Body({ schema: deliverySettingsSchema }) body: DeliverySettings) {
+    return this.qr.saveDeliverySettings(body);
+  }
+}
+
 @Module({
   imports: [OrdersModule, PublicMenuModule],
-  controllers: [QrPublicController, QrRequestsController, QrSettingsController],
+  controllers: [
+    QrPublicController,
+    QrRequestsController,
+    QrSettingsController,
+    DeliverySettingsController,
+  ],
   providers: [QrOrdersService],
 })
 export class QrOrdersModule {}

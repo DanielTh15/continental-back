@@ -320,6 +320,11 @@ export const qrRequests = pos.table(
     decidedAt: timestamp({ withTimezone: true }),
     orderId: uuid(),
     rejectReason: text(),
+    /** MESA: pedido desde la mesa (o para llevar). DOMICILIO: pedido por el link de domicilios. */
+    kind: text().notNull().default('MESA'),
+    /** Datos del domicilio: celular, dirección, barrio, indicaciones y forma de pago. */
+    delivery: jsonb(),
+    deliveryFeeCop: cop().notNull().default(0),
     createdAt: createdAt(),
   },
   (t) => [
@@ -338,6 +343,10 @@ export const qrRequests = pos.table(
     }),
     check('qr_requests_status', inList('status', QR_REQUEST_STATUSES)),
     check('qr_requests_total', sql`${t.totalCop} >= 0`),
+    check(
+      'qr_requests_kind',
+      sql`${t.kind} in ('MESA', 'DOMICILIO') and (${t.kind} = 'DOMICILIO') = (${t.delivery} is not null) and ${t.deliveryFeeCop} >= 0`,
+    ),
     check(
       'qr_requests_customer_len',
       sql`char_length(${t.customerName}) <= 80`,

@@ -6,6 +6,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   primaryKey,
   text,
   timestamp,
@@ -188,6 +189,13 @@ export const tenantSettings = pos.table(
     maxRecipeDepth: integer().notNull().default(5),
     // Domicilios
     deliveryFeeDefaultCop: cop().notNull().default(0),
+    /** Domicilios por link (experimental): el cliente arma el pedido y lo manda por WhatsApp. */
+    deliveryWebEnabled: boolean().notNull().default(false),
+    /** WhatsApp del restaurante para los domicilios (solo números, con indicativo: 573001234567). */
+    deliveryWhatsapp: text(),
+    deliveryMinOrderCop: cop().notNull().default(0),
+    /** Barrios o zonas con su costo de domicilio; vacío: se cobra `deliveryFeeDefaultCop`. */
+    deliveryZones: jsonb().notNull().default([]),
     // Pedido por QR (Fase 8)
     qrEnabled: boolean().notNull().default(false),
     qrTtlMin: integer().notNull().default(20),
@@ -227,6 +235,10 @@ export const tenantSettings = pos.table(
     check(
       'settings_delivery_fee',
       sql`${t.deliveryFeeDefaultCop} between 0 and 200000`,
+    ),
+    check(
+      'settings_delivery_web',
+      sql`${t.deliveryMinOrderCop} between 0 and 2000000 and (${t.deliveryWhatsapp} is null or ${t.deliveryWhatsapp} ~ '^[0-9]{10,15}$')`,
     ),
     check(
       'settings_qr',

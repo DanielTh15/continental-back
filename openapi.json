@@ -971,6 +971,272 @@
         ],
         "type": "object"
       },
+      "DeliveryData": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "cashForCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "payment": {
+            "enum": [
+              "EFECTIVO",
+              "TRANSFERENCIA",
+              "TARJETA"
+            ],
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "reference": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "address",
+          "zone",
+          "reference",
+          "payment",
+          "cashForCop"
+        ],
+        "type": "object"
+      },
+      "DeliveryInfo": {
+        "additionalProperties": false,
+        "description": "Domicilios por link (experimental).",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "feeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "minOrderCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "whatsapp": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryZone"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "whatsapp",
+          "feeCop",
+          "minOrderCop",
+          "zones"
+        ],
+        "type": "object"
+      },
+      "DeliveryRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "type": "string"
+          },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryData"
+          },
+          "deliveryFeeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "grandTotalCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QrRequestLine"
+            },
+            "type": "array"
+          },
+          "ticket": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "totalCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "customerName",
+          "delivery",
+          "totalCop",
+          "deliveryFeeCop",
+          "grandTotalCop",
+          "createdAt",
+          "expiresAt",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "DeliveryRequestPublic": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "type": "string"
+          },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryData"
+          },
+          "deliveryFeeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "grandTotalCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QrRequestLine"
+            },
+            "type": "array"
+          },
+          "orderNumber": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "rejectReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDIENTE",
+              "APROBADO",
+              "RECHAZADO",
+              "VENCIDO"
+            ],
+            "type": "string"
+          },
+          "table": {
+            "nullable": true,
+            "type": "string"
+          },
+          "ticket": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "totalCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "whatsapp": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "status",
+          "table",
+          "totalCop",
+          "orderNumber",
+          "rejectReason",
+          "createdAt",
+          "expiresAt",
+          "lines",
+          "customerName",
+          "delivery",
+          "deliveryFeeCop",
+          "grandTotalCop",
+          "whatsapp"
+        ],
+        "type": "object"
+      },
+      "DeliveryRequests": {
+        "additionalProperties": false,
+        "properties": {
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryRequest"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "requests"
+        ],
+        "type": "object"
+      },
+      "DeliveryZone": {
+        "additionalProperties": false,
+        "properties": {
+          "feeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "feeCop"
+        ],
+        "type": "object"
+      },
       "DisplayRole": {
         "enum": [
           "SUPER_ADMIN",
@@ -6793,6 +7059,107 @@
         ]
       }
     },
+    "/api/delivery/settings": {
+      "get": {
+        "operationId": "DeliverySettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryInfo"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "DeliverySettings"
+        ]
+      },
+      "put": {
+        "operationId": "DeliverySettingsController_save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "feeCop": {
+                    "maximum": 200000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "minOrderCop": {
+                    "maximum": 2000000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "whatsapp": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "zones": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "feeCop": {
+                          "maximum": 200000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "name": {
+                          "maxLength": 60,
+                          "minLength": 2,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "feeCop"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 80,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "enabled",
+                  "whatsapp",
+                  "feeCop",
+                  "minOrderCop",
+                  "zones"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryInfo"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "DeliverySettings"
+        ]
+      }
+    },
     "/api/events": {
       "get": {
         "operationId": "RealtimeController_events",
@@ -10872,6 +11239,167 @@
         ]
       }
     },
+    "/api/public/carta/{code}/domicilios": {
+      "get": {
+        "operationId": "QrPublicController_deliveryInfo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryInfo"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "QrPublic"
+        ]
+      },
+      "post": {
+        "operationId": "QrPublicController_submitDelivery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "maxLength": 120,
+                    "minLength": 5,
+                    "type": "string"
+                  },
+                  "cashForCop": {
+                    "maximum": 5000000,
+                    "minimum": 0,
+                    "nullable": true,
+                    "type": "integer"
+                  },
+                  "customerName": {
+                    "maxLength": 80,
+                    "minLength": 2,
+                    "type": "string"
+                  },
+                  "key": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "lines": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "modifierIds": {
+                          "default": [],
+                          "items": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        },
+                        "notes": {
+                          "maxLength": 140,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "qty": {
+                          "maximum": 99,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "variantId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "variantId",
+                        "qty"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 30,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "payment": {
+                    "enum": [
+                      "EFECTIVO",
+                      "TRANSFERENCIA",
+                      "TARJETA"
+                    ],
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "reference": {
+                    "maxLength": 120,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "zone": {
+                    "maxLength": 60,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "customerName",
+                  "phone",
+                  "address",
+                  "payment",
+                  "lines"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryRequestPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "QrPublic"
+        ]
+      }
+    },
     "/api/public/carta/{code}/mesa/{token}": {
       "get": {
         "operationId": "QrPublicController_table",
@@ -11191,6 +11719,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QrRequests"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "QrRequests"
+        ]
+      }
+    },
+    "/api/qr-requests/domicilios": {
+      "get": {
+        "operationId": "QrRequestsController_deliveries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryRequests"
                 }
               }
             },

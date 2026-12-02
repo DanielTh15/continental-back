@@ -453,6 +453,67 @@ export const qrSettingsViewSchema = obj({
   maxPending: z.number().int(),
 }).meta({ id: 'QrSettings' });
 
+// ---- Domicilios por link (experimental) -------------------------------------------------------
+
+const deliveryZoneSchema = obj({
+  name: z.string(),
+  feeCop: z.number().int(),
+}).meta({ id: 'DeliveryZone' });
+
+/** Lo que ve el cliente al abrir el link de domicilios (null en whatsapp si no está configurado). */
+export const deliveryInfoSchema = obj({
+  enabled: z.boolean(),
+  whatsapp: z.string().nullable(),
+  /** Costo del domicilio cuando no hay barrios configurados (o el barrio no está en la lista). */
+  feeCop: z.number().int(),
+  minOrderCop: z.number().int(),
+  zones: z.array(deliveryZoneSchema),
+}).meta({
+  id: 'DeliveryInfo',
+  description: 'Domicilios por link (experimental).',
+});
+
+/** Ajustes de Administración (lo mismo que ve el cliente). */
+export const deliverySettingsViewSchema = deliveryInfoSchema;
+
+const deliveryDataSchema = obj({
+  phone: z.string(),
+  address: z.string(),
+  zone: z.string().nullable(),
+  reference: z.string().nullable(),
+  payment: z.enum(['EFECTIVO', 'TRANSFERENCIA', 'TARJETA']),
+  cashForCop: z.number().int().nullable(),
+}).meta({ id: 'DeliveryData' });
+
+/** El domicilio enviado: lo que el cliente ve y lo que va en el mensaje de WhatsApp. */
+export const deliveryRequestPublicSchema = obj({
+  ...qrRequestPublicSchema.shape,
+  customerName: z.string().nullable(),
+  delivery: deliveryDataSchema,
+  /** `totalCop` son los platos; aquí el domicilio y el total a pagar. */
+  deliveryFeeCop: z.number().int(),
+  grandTotalCop: z.number().int(),
+  whatsapp: z.string().nullable(),
+}).meta({ id: 'DeliveryRequestPublic' });
+
+/** Domicilios por confirmar, para la caja. */
+export const deliveryRequestsSchema = obj({
+  requests: z.array(
+    obj({
+      id,
+      ticket: z.number().int().nullable(),
+      customerName: z.string().nullable(),
+      delivery: deliveryDataSchema,
+      totalCop: z.number().int(),
+      deliveryFeeCop: z.number().int(),
+      grandTotalCop: z.number().int(),
+      createdAt: z.string(),
+      expiresAt: z.string(),
+      lines: z.array(qrRequestLineSchema),
+    }).meta({ id: 'DeliveryRequest' }),
+  ),
+}).meta({ id: 'DeliveryRequests' });
+
 // ---- Puntos Continental ---------------------------------------------------------------------
 
 export const loyaltySettingsViewSchema = obj({
