@@ -17,6 +17,7 @@ async function bootstrap() {
   configureApp(app, {
     CORS_ORIGINS: config.get('CORS_ORIGINS', { infer: true }),
     NODE_ENV: config.get('NODE_ENV', { infer: true }),
+    TRUST_PROXY: config.get('TRUST_PROXY', { infer: true }),
   });
   await app.listen(config.get('PORT', { infer: true }));
 }

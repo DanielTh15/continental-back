@@ -38,6 +38,16 @@ export const envSchema = z.object({
     .toLowerCase()
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Código de carta inválido')
     .optional(),
+  /**
+   * Proxies en los que se confía para leer la IP real del cliente (X-Forwarded-For): un número de saltos
+   * o una lista de Express (`loopback`, `uniquelocal`…). Sin él, solo localhost. Detrás de Caddy en
+   * Docker o Railway: `loopback,linklocal,uniquelocal`.
+   */
+  TRUST_PROXY: z
+    .string()
+    .trim()
+    .default('loopback')
+    .transform((v) => (/^\d+$/.test(v) ? Number(v) : v)),
   /** Orígenes permitidos para el navegador, separados por coma. */
   CORS_ORIGINS: z
     .string()

@@ -757,6 +757,8 @@ Carta pública ligera (segunda app), solicitudes que valida la mesera, límites 
 ### Después (fuera de este plan)
 Despliegue en la nube, facturación electrónica DIAN y varias sedes con interfaz propia. No se migran datos de Supabase: se arranca limpio (decisión 8).
 
+> **Despliegue (adelantado 2026-12-02, pedido del usuario; elegido Railway):** `Dockerfile` + `railway.json` en los dos repos. La web es Caddy (`continental-front/despliegue/Caddyfile`): sirve pos-web y la carta (`/c/*` → `carta.html`) en el mismo origen y pasa `/api` a la API (SSE sin búfer, compresión, caché larga solo para archivos con huella). La API arranca con `db/tools/produccion.ts`: crea `pos_owner`/`pos_app` con `ADMIN_DATABASE_URL`, migra, y si la base está vacía crea el restaurante real (carta del Excel, logo de la marca, salón de `MESAS_INICIALES`, usuarios «super» y «admin» con `ADMIN_CLAVE_INICIAL` y cambio de clave obligatorio). `TRUST_PROXY` nuevo para la IP real detrás de proxies. `despliegue/docker-compose.yml` sirve para un servidor propio o para probar en un PC. Probado aquí con Docker (base vacía → carta y login en navegador; reinicio sin cambios). Pendiente: fotos en un bucket (hoy volumen en `/data/media`), respaldo automático de la base en Railway, decidir si los domicilios entran.
+
 ---
 
 ## 7. Pruebas automáticas

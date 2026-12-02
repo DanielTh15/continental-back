@@ -40,4 +40,12 @@ describe('configuración (.env)', () => {
       validateEnv({ DATABASE_URL: 'mysql://x@localhost/db' }),
     ).toThrow(/postgresql/);
   });
+  it('TRUST_PROXY: solo localhost por defecto; acepta saltos o una lista de Express', () => {
+    expect(validateEnv(base).TRUST_PROXY).toBe('loopback');
+    expect(validateEnv({ ...base, TRUST_PROXY: '2' }).TRUST_PROXY).toBe(2);
+    expect(
+      validateEnv({ ...base, TRUST_PROXY: 'loopback,linklocal,uniquelocal' })
+        .TRUST_PROXY,
+    ).toBe('loopback,linklocal,uniquelocal');
+  });
 });

@@ -1,0 +1,15 @@
+# Copia este archivo como .env (no se sube a git) y cambia TODAS las claves.
+# Genera claves al azar con:  openssl rand -base64 36
+CLAVE_POSTGRES=cambia-esta-clave-larga-1
+CLAVE_OWNER=cambia-esta-clave-larga-2
+CLAVE_APP=cambia-esta-clave-larga-3
+# Firma de las sesiones: 32 caracteres o más, al azar.
+JWT_SECRET=cambia-este-secreto-por-uno-al-azar-de-48-caracteres
+# Clave del primer ingreso de «super» y «admin» (la piden cambiar al entrar).
+ADMIN_CLAVE_INICIAL=cambia-esta-clave
+# Código de la carta pública (/c/continental) y pantalla de inicio sin sesión.
+CARTA_PRINCIPAL=continental
+MESAS_INICIALES=10
+# Con dominio: SITE_ADDRESS=tudominio.com y CORS_ORIGINS=https://tudominio.com
+SITE_ADDRESS=:8080
+CORS_ORIGINS=http://localhost:8080

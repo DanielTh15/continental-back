@@ -19,11 +19,12 @@ export const API_PREFIX = 'api';
  */
 export function configureApp(
   app: INestApplication,
-  env: Pick<Env, 'CORS_ORIGINS' | 'NODE_ENV'>,
+  env: Pick<Env, 'CORS_ORIGINS' | 'NODE_ENV'> &
+    Partial<Pick<Env, 'TRUST_PROXY'>>,
 ) {
   const express = app as NestExpressApplication;
   express.disable('x-powered-by');
-  express.set('trust proxy', 'loopback');
+  express.set('trust proxy', env.TRUST_PROXY ?? 'loopback');
   express.useBodyParser('json', { limit: '64kb' });
   app.use(cookieParser());
   // La documentación (Swagger UI) usa scripts propios: la CSP estricta solo en producción, donde no se publica.

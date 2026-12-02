@@ -1,0 +1,64 @@
+# Todo Continental en un servidor propio (o para probar en un PC): base de datos, API y web.
+# Requisitos: Docker, y los dos repos uno al lado del otro:
+#   carpeta/continental-back   (este)
+#   carpeta/continental-front
+# Uso (desde continental-back/despliegue):
+#   cp variables.ejemplo .env   y cambia TODAS las claves
+#   docker compose up -d --build
+# Con un dominio: pon SITE_ADDRESS=tudominio.com en .env, apunta el dominio a la IP del servidor y
+# Caddy saca el certificado HTTPS solo (puertos 80 y 443 abiertos).
+name: continental
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: continental
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${CLAVE_POSTGRES:?Falta CLAVE_POSTGRES en .env}
+      TZ: America/Bogota
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d continental']
+      interval: 5s
+      retries: 20
+
+  api:
+    build: ..
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMIN_DATABASE_URL: postgresql://postgres:${CLAVE_POSTGRES}@db:5432/continental
+      CLAVE_OWNER: ${CLAVE_OWNER:?Falta CLAVE_OWNER en .env}
+      CLAVE_APP: ${CLAVE_APP:?Falta CLAVE_APP en .env}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env}
+      ADMIN_CLAVE_INICIAL: ${ADMIN_CLAVE_INICIAL:?Falta ADMIN_CLAVE_INICIAL en .env}
+      CARTA_PRINCIPAL: ${CARTA_PRINCIPAL:-continental}
+      MESAS_INICIALES: ${MESAS_INICIALES:-10}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    volumes:
+      - fotos:/data/media
+
+  web:
+    build: ../../continental-front
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:8080}
+      API_URL: api:3000
+    ports:
+      - '${PUERTO_HTTP:-8080}:8080'
+      - '80:80'
+      - '443:443'
+    volumes:
+      - caddy:/data
+
+volumes:
+  datos:
+  fotos:
+  caddy:

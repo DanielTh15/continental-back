@@ -12,10 +12,10 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { eq } from 'drizzle-orm';
 import { createDatabase } from '../../src/core/db/database';
 import * as s from '../../src/core/db/schema';
-import { newId } from '../../src/core/ids';
 import { assertLocalDatabase, loadDotEnv, requireEnv } from '../tools/env';
 import { type CartaFile, readCartaJson } from './carta/load-carta';
 import { applyDemoShowcase } from './demo-showcase';
+import { sembrarRestaurante } from './restaurante';
 
 export const DEMO_TENANT_ID = '10000000-0000-4000-8000-000000000001';
 export const DEMO_BRANCH_ID = '20000000-0000-4000-8000-000000000001';
@@ -57,24 +57,6 @@ export const DEMO_USERS = [
   role: s.Role | null;
   platformAdmin: boolean;
 }>;
-
-/** Reparto de categorías por estación: es un SUPUESTO para probar (se ajusta en Administración). */
-const STATIONS = [
-  { name: 'Plancha', categories: null },
-  {
-    name: 'Fritos',
-    categories: ['SALCHIPAPAS', 'PICADAS', 'PATACONES', 'MAICITOS'],
-  },
-  { name: 'Bebidas', categories: ['BEBIDAS', 'JUGOS NATURALES'] },
-] as const;
-
-const PAYMENT_METHODS = [
-  { name: 'Efectivo', isCash: true },
-  { name: 'Nequi', isCash: false },
-  { name: 'Daviplata', isCash: false },
-  { name: 'Tarjeta', isCash: false },
-  { name: 'Transferencia', isCash: false },
-];
 
 export interface SeedSummary {
   skipped: boolean;
@@ -118,185 +100,24 @@ export async function seedDemo(
     const passwordHash = await hasher.hash(options.password);
 
     return await db.transaction(async (tx) => {
-      const t = DEMO_TENANT_ID;
-      await tx.insert(s.tenants).values({
-        id: t,
+      const creado = await sembrarRestaurante(tx, {
+        tenantId: DEMO_TENANT_ID,
+        branchId: DEMO_BRANCH_ID,
         name: 'CONTINENTAL STREET FOOD',
         legalName: 'Continental Street Food (demo)',
+        personas: DEMO_USERS,
+        passwordHash,
+        mustChangePassword: false,
+        carta,
+        // Salón ficticio: 12 mesas en 2 zonas (Salón 1-8, Terraza 9-12).
+        zonas: [
+          { name: 'Salón', mesas: [1, 2, 3, 4, 5, 6, 7, 8] },
+          { name: 'Terraza', mesas: [9, 10, 11, 12] },
+        ],
+        mesasDeDos: [1, 2, 9],
       });
-      await tx.insert(s.branches).values({
-        id: DEMO_BRANCH_ID,
-        tenantId: t,
-        code: 'PRINCIPAL',
-        name: 'Sede principal',
-      });
-      await tx.insert(s.tenantSettings).values({ tenantId: t });
-      await tx.insert(s.tenantThemes).values({
-        tenantId: t,
-        preset: 'continental',
-        defaultMode: 'dark',
-      });
-
-      // Personas: el super administrador es de plataforma (sin restaurante); el resto, uno por rol.
-      for (const u of DEMO_USERS) {
-        const userId = newId();
-        await tx.insert(s.users).values({
-          id: userId,
-          username: u.username,
-          fullName: u.fullName,
-          passwordHash,
-          isPlatformAdmin: u.platformAdmin,
-        });
-        if (u.role)
-          await tx.insert(s.memberships).values({
-            userId,
-            tenantId: t,
-            branchId: DEMO_BRANCH_ID,
-            role: u.role,
-          });
-      }
-
-      const stationIds = new Map<string, string>();
-      await tx.insert(s.kitchenStations).values(
-        STATIONS.map((st, sort) => {
-          const id = newId();
-          stationIds.set(st.name, id);
-          return {
-            id,
-            tenantId: t,
-            branchId: DEMO_BRANCH_ID,
-            name: st.name,
-            sort,
-          };
-        }),
-      );
-      const stationFor = (category: string) =>
-        stationIds.get(
-          STATIONS.find((st) => st.categories?.some((c) => c === category))
-            ?.name ?? 'Plancha',
-        );
-
-      // Carta
-      const products: (typeof s.products.$inferInsert)[] = [];
-      const variants: (typeof s.productVariants.$inferInsert)[] = [];
-      const categories = carta.categories.map((c) => {
-        const categoryId = newId();
-        for (const p of c.products) {
-          const productId = newId();
-          products.push({
-            id: productId,
-            tenantId: t,
-            categoryId,
-            name: p.name,
-            sort: p.sort,
-          });
-          for (const v of p.variants)
-            variants.push({
-              id: newId(),
-              tenantId: t,
-              productId,
-              name: v.name,
-              priceCop: v.priceCop,
-              sort: v.sort,
-            });
-        }
-        return {
-          id: categoryId,
-          tenantId: t,
-          name: c.name,
-          color: c.color,
-          sort: c.sort,
-          stationId: stationFor(c.name),
-        };
-      });
-      await tx.insert(s.menuCategories).values(categories);
-      await tx.insert(s.products).values(products);
-      await tx.insert(s.productVariants).values(variants);
-
-      // Adicionales: un grupo para todos los platos (no para bebidas ni jugos).
-      const groupId = newId();
-      await tx.insert(s.modifierGroups).values({
-        id: groupId,
-        tenantId: t,
-        name: 'Adicionales',
-        minSelect: 0,
-        maxSelect: 10,
-      });
-      await tx.insert(s.modifiers).values(
-        carta.addons.map((a) => ({
-          id: newId(),
-          tenantId: t,
-          groupId,
-          name: a.name,
-          priceDeltaCop: a.priceCop,
-          sort: a.sort,
-        })),
-      );
-      const noAddon = new Set(carta.noAddonCategories);
-      const withAddons = products.filter(
-        (p) =>
-          !noAddon.has(
-            categories.find((c) => c.id === p.categoryId)?.name ?? '',
-          ),
-      );
-      await tx
-        .insert(s.productModifierGroups)
-        .values(
-          withAddons.map((p) => ({ tenantId: t, productId: p.id!, groupId })),
-        );
-
-      // Salón ficticio: 12 mesas en 2 zonas (Salón 1-8, Terraza 9-12).
-      const salon = newId();
-      const terraza = newId();
-      await tx.insert(s.zones).values([
-        {
-          id: salon,
-          tenantId: t,
-          branchId: DEMO_BRANCH_ID,
-          name: 'Salón',
-          sort: 0,
-        },
-        {
-          id: terraza,
-          tenantId: t,
-          branchId: DEMO_BRANCH_ID,
-          name: 'Terraza',
-          sort: 1,
-        },
-      ]);
-      const tables = Array.from({ length: 12 }, (_, i) => i + 1).map((n) => ({
-        id: newId(),
-        tenantId: t,
-        branchId: DEMO_BRANCH_ID,
-        zoneId: n <= 8 ? salon : terraza,
-        label: `Mesa ${n}`,
-        seats: [1, 2, 9].includes(n) ? 2 : 4,
-        sort: n,
-      }));
-      await tx.insert(s.diningTables).values(tables);
-
-      // Medios de pago: comisiones en 0 % hasta poner las reales en Configuración.
-      await tx.insert(s.paymentMethods).values(
-        PAYMENT_METHODS.map((m, sort) => ({
-          id: newId(),
-          tenantId: t,
-          name: m.name,
-          isCash: m.isCash,
-          sort,
-        })),
-      );
-
-      const showcase = await applyDemoShowcase(tx, t);
-      return {
-        showcase,
-        skipped: false,
-        categories: categories.length,
-        products: products.length,
-        variants: variants.length,
-        addons: carta.addons.length,
-        tables: tables.length,
-        users: DEMO_USERS.length,
-      };
+      const showcase = await applyDemoShowcase(tx, DEMO_TENANT_ID);
+      return { showcase, skipped: false, ...creado };
     });
   } finally {
     await pool.end();
