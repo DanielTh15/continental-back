@@ -730,6 +730,7 @@ Pedida para mostrarle al jefe antes de seguir con la Fase 2. Solo la parte que v
 **Entrega**
 - Gastos con categorías y anulación; empleados, pago diario, bonos, adelantos y préstamos con saldo.
 - Resumen del negocio con alertas; informe de control; auditoría de anulaciones por persona y cambios de medio; informe de cocina (tiempos); exportar CSV.
+> **Adelantado 2026-12-02 (pedido del usuario): Modo contingencia del administrador** (`/admin/contingencia`). Formatos en hoja carta para imprimir (pedidos, carta con precios, inventario, ingresos y egresos, cierre de caja) y «jornadas en papel»: borrador que se corrige, revisión que ensaya la carga sin guardar y carga en una transacción con la hora del papel (turno cerrado con conteo y diferencia, pedidos cobrados con inventario por receta, entradas, gastos, compras/mermas/conteos; todo marcado con `contingency_day_id`). Pendiente: cobro mixto por pedido, adiciones en los pedidos de papel, nómina desde la jornada y jornadas que pasen de un día al otro más allá de medianoche.
 - **Contingencia**: imprimir el formato y la carta con precios; cargar comandas de papel (`MANUAL`, hora del papel, sin cocina, con inventario y pago en el turno); evitar duplicado de la misma hoja; corregir con motivo mientras el turno siga abierto; conteo rápido y varianza.
 - Salud del sistema (estaciones, fallos de inventario).
 - **Simulador completo** = paridad con `auditoria-dia.mjs` (las 83 comprobaciones).
