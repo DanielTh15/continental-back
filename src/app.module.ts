@@ -32,6 +32,7 @@ import { CashModule } from './modules/cash/cash.controller';
 import { InventoryModule } from './modules/inventory/inventory';
 import { BackofficeModule } from './modules/backoffice/backoffice';
 import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
+import { ContingencyModule } from './modules/contingency/contingency';
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { LoyaltyModule } from './modules/loyalty/loyalty.controller';
     OrdersModule,
     QrOrdersModule,
     LoyaltyModule,
+    ContingencyModule,
     SettingsModule,
     CashModule,
     InventoryModule,

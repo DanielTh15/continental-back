@@ -81,6 +81,8 @@ export const orders = pos.table(
     /** Hora escrita en la comanda de papel (contingencia). */
     paperAt: timestamp({ withTimezone: true }),
     paperRef: text(),
+    /** Jornada en papel (modo contingencia) que creó este registro. */
+    contingencyDayId: uuid(),
     // Domicilio
     deliveryPhone: text(),
     deliveryAddress: text(),

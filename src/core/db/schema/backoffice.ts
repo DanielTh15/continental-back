@@ -44,6 +44,8 @@ export const expenses = pos.table(
     voidedAt: timestamp({ withTimezone: true }),
     voidedBy: uuid().references(() => users.id),
     voidReason: text(),
+    /** Jornada en papel (modo contingencia) que creó este registro. */
+    contingencyDayId: uuid(),
   },
   (t) => [
     index('expenses_created_idx').on(t.tenantId, t.createdAt),

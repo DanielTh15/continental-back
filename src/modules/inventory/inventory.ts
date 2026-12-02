@@ -137,9 +137,9 @@ export const recipeSchema = z.object({
 });
 type CreateIngredient = z.infer<typeof createIngredientSchema>;
 type UpdateIngredient = z.infer<typeof updateIngredientSchema>;
-type Purchase = z.infer<typeof purchaseSchema>;
-type Waste = z.infer<typeof wasteSchema>;
-type Count = z.infer<typeof countSchema>;
+export type Purchase = z.infer<typeof purchaseSchema>;
+export type Waste = z.infer<typeof wasteSchema>;
+export type Count = z.infer<typeof countSchema>;
 type Recipe = z.infer<typeof recipeSchema>;
 
 const unitSchema = z.enum(INGREDIENT_UNITS);
@@ -221,6 +221,16 @@ export const recipeViewSchema = z
 /** milésimas de peso → pesos, redondeado. */
 const toCop = (milli: number) => Math.round(milli / 1000);
 
+/** Contingencia: los movimientos digitados del papel llevan su hora original y la jornada. */
+export interface PaperStamp {
+  at: Date;
+  contingencyDayId: string;
+}
+const stamp = (extra?: PaperStamp) =>
+  extra
+    ? { createdAt: extra.at, contingencyDayId: extra.contingencyDayId }
+    : {};
+
 /**
  * Descuenta el inventario de esos platos según su receta. Un plato que ya descontó no vuelve a
  * hacerlo; uno sin receta no descuenta (aparece en «vendidos sin receta").
@@ -230,6 +240,7 @@ export async function depleteLines(
   tenantId: string,
   lineIds: string[],
   userId: string | null,
+  extra?: PaperStamp,
 ) {
   if (!lineIds.length) return;
   const rows = await tx
@@ -269,6 +280,7 @@ export async function depleteLines(
         costMilli: q * r.unitCostMilli,
         orderLineId: r.lineId,
         createdBy: userId,
+        ...stamp(extra),
       };
     }),
   );
@@ -461,111 +473,144 @@ export class InventoryService {
 
   /** Compra: entra al libro y recalcula el costo promedio ponderado. */
   purchase(body: Purchase) {
-    return this.run(async (tx, tenantId, userId) => {
-      // Bloquea el insumo: dos compras a la vez no pierden el promedio.
-      await tx
-        .select({ id: ingredients.id })
-        .from(ingredients)
-        .where(eq(ingredients.id, body.ingredientId))
-        .for('update');
-      const cur = await this.one(tx, tenantId, body.ingredientId);
-      const costMilli = body.totalCop * 1000;
-      const stock = Math.max(0, cur.stockQty);
-      const avg = Math.round(
-        (stock * cur.unitCostMilli + costMilli) / (stock + body.qty),
-      );
-      await tx.insert(inventoryMoves).values({
-        id: newId(),
-        tenantId,
-        ingredientId: body.ingredientId,
-        kind: 'COMPRA',
-        qty: body.qty,
-        costMilli,
-        note: body.note ?? null,
-        expiresAt: body.expiresAt ? new Date(body.expiresAt) : null,
-        createdBy: userId,
-      });
-      await tx
-        .update(ingredients)
-        .set({ unitCostMilli: avg })
-        .where(eq(ingredients.id, body.ingredientId));
-      return this.one(tx, tenantId, body.ingredientId);
+    return this.run((tx, tenantId, userId) =>
+      this.purchaseIn(tx, tenantId, userId, body),
+    );
+  }
+
+  async purchaseIn(
+    tx: Tx,
+    tenantId: string,
+    userId: string,
+    body: Purchase,
+    extra?: PaperStamp,
+  ) {
+    // Bloquea el insumo: dos compras a la vez no pierden el promedio.
+    await tx
+      .select({ id: ingredients.id })
+      .from(ingredients)
+      .where(eq(ingredients.id, body.ingredientId))
+      .for('update');
+    const cur = await this.one(tx, tenantId, body.ingredientId);
+    const costMilli = body.totalCop * 1000;
+    const stock = Math.max(0, cur.stockQty);
+    const avg = Math.round(
+      (stock * cur.unitCostMilli + costMilli) / (stock + body.qty),
+    );
+    await tx.insert(inventoryMoves).values({
+      id: newId(),
+      tenantId,
+      ingredientId: body.ingredientId,
+      kind: 'COMPRA',
+      qty: body.qty,
+      costMilli,
+      note: body.note ?? null,
+      expiresAt: body.expiresAt ? new Date(body.expiresAt) : null,
+      createdBy: userId,
+      ...stamp(extra),
     });
+    await tx
+      .update(ingredients)
+      .set({ unitCostMilli: avg })
+      .where(eq(ingredients.id, body.ingredientId));
+    return this.one(tx, tenantId, body.ingredientId);
   }
 
   waste(body: Waste) {
-    return this.run(async (tx, tenantId, userId) => {
-      const cur = await this.one(tx, tenantId, body.ingredientId);
-      await tx.insert(inventoryMoves).values({
-        id: newId(),
-        tenantId,
-        ingredientId: body.ingredientId,
-        kind: 'MERMA',
-        qty: -body.qty,
-        costMilli: body.qty * cur.unitCostMilli,
-        note: body.reason,
-        createdBy: userId,
-      });
-      return this.one(tx, tenantId, body.ingredientId);
+    return this.run((tx, tenantId, userId) =>
+      this.wasteIn(tx, tenantId, userId, body),
+    );
+  }
+
+  async wasteIn(
+    tx: Tx,
+    tenantId: string,
+    userId: string,
+    body: Waste,
+    extra?: PaperStamp,
+  ) {
+    const cur = await this.one(tx, tenantId, body.ingredientId);
+    await tx.insert(inventoryMoves).values({
+      id: newId(),
+      tenantId,
+      ingredientId: body.ingredientId,
+      kind: 'MERMA',
+      qty: -body.qty,
+      costMilli: body.qty * cur.unitCostMilli,
+      note: body.reason,
+      createdBy: userId,
+      ...stamp(extra),
     });
+    return this.one(tx, tenantId, body.ingredientId);
   }
 
   /** Conteo físico: ajusta el libro a lo contado y devuelve la varianza (lo que faltó o sobró). */
   count(body: Count) {
-    return this.run(async (tx, tenantId, userId) => {
-      const ids = body.items.map((i) => i.ingredientId);
-      const current = await this.ingredientsOf(tx, tenantId, ids);
-      if (current.length !== ids.length)
-        throw new BusinessError(
-          'NO_ENCONTRADO',
-          'Alguno de los insumos no existe.',
-          404,
-        );
-      const byId = new Map(current.map((c) => [c.id, c]));
-      const variance = body.items.map((i) => {
-        const c = byId.get(i.ingredientId)!;
-        const diffQty = i.countedQty - c.stockQty;
-        return {
-          ingredientId: c.id,
-          name: c.name,
-          unit: c.unit,
-          expectedQty: c.stockQty,
-          countedQty: i.countedQty,
-          diffQty,
-          diffCop: toCop(diffQty * c.unitCostMilli),
-          unitCostMilli: c.unitCostMilli,
-        };
-      });
-      const adjust = variance.filter((v) => v.diffQty !== 0);
-      if (adjust.length)
-        await tx.insert(inventoryMoves).values(
-          adjust.map((v) => ({
-            id: newId(),
-            tenantId,
-            ingredientId: v.ingredientId,
-            kind: 'AJUSTE',
-            qty: v.diffQty,
-            costMilli: Math.abs(v.diffQty) * v.unitCostMilli,
-            note:
-              (body.note ? `${body.note} · ` : '') +
-              (v.expectedQty < 0
-                ? 'Conteo (venía en negativo: ¿faltaron compras por registrar?)'
-                : 'Conteo'),
-            createdBy: userId,
-          })),
-        );
+    return this.run((tx, tenantId, userId) =>
+      this.countIn(tx, tenantId, userId, body),
+    );
+  }
+
+  async countIn(
+    tx: Tx,
+    tenantId: string,
+    userId: string,
+    body: Count,
+    extra?: PaperStamp,
+  ) {
+    const ids = body.items.map((i) => i.ingredientId);
+    const current = await this.ingredientsOf(tx, tenantId, ids);
+    if (current.length !== ids.length)
+      throw new BusinessError(
+        'NO_ENCONTRADO',
+        'Alguno de los insumos no existe.',
+        404,
+      );
+    const byId = new Map(current.map((c) => [c.id, c]));
+    const variance = body.items.map((i) => {
+      const c = byId.get(i.ingredientId)!;
+      const diffQty = i.countedQty - c.stockQty;
       return {
-        variance: variance.map((v) => ({
-          ingredientId: v.ingredientId,
-          name: v.name,
-          unit: v.unit,
-          expectedQty: v.expectedQty,
-          countedQty: v.countedQty,
-          diffQty: v.diffQty,
-          diffCop: v.diffCop,
-        })),
+        ingredientId: c.id,
+        name: c.name,
+        unit: c.unit,
+        expectedQty: c.stockQty,
+        countedQty: i.countedQty,
+        diffQty,
+        diffCop: toCop(diffQty * c.unitCostMilli),
+        unitCostMilli: c.unitCostMilli,
       };
     });
+    const adjust = variance.filter((v) => v.diffQty !== 0);
+    if (adjust.length)
+      await tx.insert(inventoryMoves).values(
+        adjust.map((v) => ({
+          id: newId(),
+          tenantId,
+          ingredientId: v.ingredientId,
+          kind: 'AJUSTE',
+          qty: v.diffQty,
+          costMilli: Math.abs(v.diffQty) * v.unitCostMilli,
+          note:
+            (body.note ? `${body.note} · ` : '') +
+            (v.expectedQty < 0
+              ? 'Conteo (venía en negativo: ¿faltaron compras por registrar?)'
+              : 'Conteo'),
+          createdBy: userId,
+          ...stamp(extra),
+        })),
+      );
+    return {
+      variance: variance.map((v) => ({
+        ingredientId: v.ingredientId,
+        name: v.name,
+        unit: v.unit,
+        expectedQty: v.expectedQty,
+        countedQty: v.countedQty,
+        diffQty: v.diffQty,
+        diffCop: v.diffCop,
+      })),
+    };
   }
 
   moves(ingredientId?: string) {
@@ -801,5 +846,6 @@ export class InventoryController {
 @Module({
   controllers: [InventoryController],
   providers: [InventoryService],
+  exports: [InventoryService],
 })
 export class InventoryModule {}

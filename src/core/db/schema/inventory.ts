@@ -107,6 +107,8 @@ export const inventoryMoves = pos.table(
     expiresAt: timestamp({ withTimezone: true }),
     createdBy: uuid().references(() => users.id),
     createdAt: createdAt(),
+    /** Jornada en papel (modo contingencia) que creó este registro. */
+    contingencyDayId: uuid(),
   },
   (t) => [
     index('inventory_moves_ingredient_idx').on(t.ingredientId, t.createdAt),

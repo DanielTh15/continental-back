@@ -52,6 +52,8 @@ export const cashShifts = pos.table(
     approvedBy: uuid().references(() => users.id),
     approvedAt: timestamp({ withTimezone: true }),
     approvalNotes: text(),
+    /** Jornada en papel (modo contingencia) que creó este registro. */
+    contingencyDayId: uuid(),
   },
   (t) => [
     unique('cash_shifts_id_tenant').on(t.id, t.tenantId),

@@ -1,0 +1,682 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "fb4e13fa-7f47-42d0-823c-5facb31c6cc3",
+  "prevIds": [
+    "ccc1b471-1d5e-4078-96ed-07d0e5619887"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "contingency_days"
+      ],
+      "writes": [
+        "s|tbl|pos.contingency_days",
+        "n|tbl|pos.contingency_days",
+        "e|tbl|pos.contingency_days",
+        "n|rel|pos.contingency_days",
+        "n|type|pos.contingency_days",
+        "n|rel|pos.contingency_days_pkey"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "orders",
+        "contingency_day_id"
+      ],
+      "writes": [
+        "s|col|pos.orders.contingency_day_id",
+        "n|col|pos.orders.contingency_day_id",
+        "e|col|pos.orders.contingency_day_id"
+      ],
+      "reads": [
+        "n|tbl|pos.orders",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "cash_shifts",
+        "contingency_day_id"
+      ],
+      "writes": [
+        "s|col|pos.cash_shifts.contingency_day_id",
+        "n|col|pos.cash_shifts.contingency_day_id",
+        "e|col|pos.cash_shifts.contingency_day_id"
+      ],
+      "reads": [
+        "n|tbl|pos.cash_shifts",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "inventory_moves",
+        "contingency_day_id"
+      ],
+      "writes": [
+        "s|col|pos.inventory_moves.contingency_day_id",
+        "n|col|pos.inventory_moves.contingency_day_id",
+        "e|col|pos.inventory_moves.contingency_day_id"
+      ],
+      "reads": [
+        "n|tbl|pos.inventory_moves",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "expenses",
+        "contingency_day_id"
+      ],
+      "writes": [
+        "s|col|pos.expenses.contingency_day_id",
+        "n|col|pos.expenses.contingency_day_id",
+        "e|col|pos.expenses.contingency_day_id"
+      ],
+      "reads": [
+        "n|tbl|pos.expenses",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "contingency_days",
+        "contingency_days_day_idx"
+      ],
+      "writes": [
+        "s|idx|pos.contingency_days_day_idx",
+        "n|idx|pos.contingency_days_day_idx",
+        "e|idx|pos.contingency_days_day_idx",
+        "n|rel|pos.contingency_days_day_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.contingency_days",
+        "n|sch|pos",
+        "n|col|pos.contingency_days.tenant_id",
+        "n|col|pos.contingency_days.day"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "contingency_days"
+      ],
+      "writes": [
+        "s|fk|pos.contingency_days.contingency_days_tenant_id_tenants_id_fkey",
+        "n|fk|pos.contingency_days.contingency_days_tenant_id_tenants_id_fkey",
+        "e|fk|pos.contingency_days.contingency_days_tenant_id_tenants_id_fkey",
+        "n|con|pos.contingency_days.contingency_days_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.contingency_days",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.contingency_days.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "contingency_days"
+      ],
+      "writes": [
+        "s|fk|pos.contingency_days.contingency_days_created_by_users_id_fkey",
+        "n|fk|pos.contingency_days.contingency_days_created_by_users_id_fkey",
+        "e|fk|pos.contingency_days.contingency_days_created_by_users_id_fkey",
+        "n|con|pos.contingency_days.contingency_days_created_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.contingency_days",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.contingency_days.created_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "contingency_days"
+      ],
+      "writes": [
+        "s|fk|pos.contingency_days.contingency_days_loaded_by_users_id_fkey",
+        "n|fk|pos.contingency_days.contingency_days_loaded_by_users_id_fkey",
+        "e|fk|pos.contingency_days.contingency_days_loaded_by_users_id_fkey",
+        "n|con|pos.contingency_days.contingency_days_loaded_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.contingency_days",
+        "n|sch|pos",
+        "n|tbl|pos.users",
+        "n|sch|pos",
+        "n|col|pos.contingency_days.loaded_by",
+        "n|col|pos.users.id",
+        "e|uniqueness|pos.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "contingency_days",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "orders",
+        "name": "contingency_day_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "cash_shifts",
+        "name": "contingency_day_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "inventory_moves",
+        "name": "contingency_day_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "expenses",
+        "name": "contingency_day_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'BORRADOR'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "opened_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "closed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "opening_float_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "counted_cash_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "data",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "loaded_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "loaded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "contingency_days_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "contingency_days_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "contingency_days_created_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "contingency_days_loaded_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "loaded_by"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "contingency_days_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "contingency_days_status",
+        "value": "\"status\" in ('BORRADOR', 'CARGADA', 'DESCARTADA')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "contingency_days_loaded",
+        "value": "(\"status\" = 'CARGADA') = (\"loaded_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "contingency_days_hours",
+        "value": "\"closed_at\" >= \"opened_at\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "contingency_days",
+        "name": "contingency_days_float",
+        "value": "\"opening_float_cop\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

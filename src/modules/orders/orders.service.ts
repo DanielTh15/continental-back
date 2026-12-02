@@ -238,88 +238,108 @@ export class OrdersService {
       );
     try {
       return await this.run(async (tx, tenantId, user) => {
-        await this.lock(tx, tenantId);
-        let table: { id: string; label: string } | undefined;
-        if (body.type === 'MESA') {
-          if (!body.tableId)
-            throw new BusinessError(
-              'SIN_MESA',
-              'Elige la mesa de la hoja.',
-              422,
-            );
-          [table] = await tx
-            .select({ id: diningTables.id, label: diningTables.label })
-            .from(diningTables)
-            .where(eq(diningTables.id, body.tableId));
-          if (!table)
-            throw new BusinessError(
-              'NO_ENCONTRADO',
-              'No encontramos esa mesa.',
-              404,
-            );
-        }
-        const priced = await this.price(tx, body.lines);
-        const [{ next }] = (await tx
-          .select({
-            next: sql<number>`coalesce(max(${orders.number}), 0) + 1`.mapWith(
-              Number,
-            ),
-          })
-          .from(orders)
-          .where(eq(orders.tenantId, tenantId))) as [{ next: number }];
-        const orderId = newId();
-        await tx.insert(orders).values({
-          id: orderId,
-          tenantId,
-          branchId: await mainBranch(tx, tenantId),
-          number: next,
-          type: body.type,
-          waiterId: user.id,
-          customerName: body.customerName ?? null,
-          totalCop: 0,
-          batches: 0,
-          source: 'MANUAL',
-          paperAt: at,
-          paperRef: body.paperRef,
-          openedAt: at,
-        });
-        // La mesa queda anotada pero no ocupada: el papel es de un momento que ya pasó.
-        if (table)
-          await tx
-            .insert(orderTables)
-            .values({ tenantId, orderId, tableId: table.id, isOpen: false });
-        await this.insertBatch(tx, tenantId, orderId, 1, priced, user.id);
-        await tx
-          .update(orderLines)
-          .set({ status: 'ENTREGADO', firedAt: at })
-          .where(eq(orderLines.orderId, orderId));
-        await depleteLines(
-          tx,
-          tenantId,
-          priced.map((p) => p.id),
-          user.id,
-        );
-        await this.event(tx, tenantId, orderId, user.id, 'PEDIDO_CREADO', {
-          number: next,
-          type: body.type,
-          table: table?.label ?? null,
-          lines: priced.length,
-          paperRef: body.paperRef,
-        });
+        const orderId = await this.paperIn(tx, tenantId, user.id, body);
         return this.read(tx, tenantId, orderId);
       });
     } catch (error) {
-      if (
-        pgErrorCode(error) === '23505' &&
-        pgConstraint(error) === 'orders_paper_ref_uq'
-      )
-        throw new BusinessError(
-          'HOJA_REPETIDA',
-          `La hoja ${body.paperRef} ya se cargó.`,
-          409,
-        );
-      throw this.explain(error);
+      throw this.paperError(error, body.paperRef);
     }
+  }
+
+  /** Traduce la hoja repetida a un mensaje claro. */
+  paperError(error: unknown, paperRef: string) {
+    if (
+      pgErrorCode(error) === '23505' &&
+      pgConstraint(error) === 'orders_paper_ref_uq'
+    )
+      return new BusinessError(
+        'HOJA_REPETIDA',
+        `La hoja ${paperRef} ya se cargó.`,
+        409,
+      );
+    return this.explain(error);
+  }
+
+  /**
+   * Crea la comanda de papel dentro de la transacción dada y devuelve su id. El modo contingencia
+   * la usa con `contingencyDayId` para cargar una jornada completa de una vez.
+   */
+  async paperIn(
+    tx: Tx,
+    tenantId: string,
+    userId: string,
+    body: PaperOrder,
+    contingencyDayId?: string,
+  ): Promise<string> {
+    const at = new Date(body.paperAt);
+    const user = { id: userId };
+    await this.lock(tx, tenantId);
+    let table: { id: string; label: string } | undefined;
+    if (body.type === 'MESA') {
+      if (!body.tableId)
+        throw new BusinessError('SIN_MESA', 'Elige la mesa de la hoja.', 422);
+      [table] = await tx
+        .select({ id: diningTables.id, label: diningTables.label })
+        .from(diningTables)
+        .where(eq(diningTables.id, body.tableId));
+      if (!table)
+        throw new BusinessError(
+          'NO_ENCONTRADO',
+          'No encontramos esa mesa.',
+          404,
+        );
+    }
+    const priced = await this.price(tx, body.lines);
+    const [{ next }] = (await tx
+      .select({
+        next: sql<number>`coalesce(max(${orders.number}), 0) + 1`.mapWith(
+          Number,
+        ),
+      })
+      .from(orders)
+      .where(eq(orders.tenantId, tenantId))) as [{ next: number }];
+    const orderId = newId();
+    await tx.insert(orders).values({
+      id: orderId,
+      tenantId,
+      branchId: await mainBranch(tx, tenantId),
+      number: next,
+      type: body.type,
+      waiterId: user.id,
+      customerName: body.customerName ?? null,
+      totalCop: 0,
+      batches: 0,
+      source: 'MANUAL',
+      paperAt: at,
+      paperRef: body.paperRef,
+      openedAt: at,
+      contingencyDayId: contingencyDayId ?? null,
+    });
+    // La mesa queda anotada pero no ocupada: el papel es de un momento que ya pasó.
+    if (table)
+      await tx
+        .insert(orderTables)
+        .values({ tenantId, orderId, tableId: table.id, isOpen: false });
+    await this.insertBatch(tx, tenantId, orderId, 1, priced, user.id);
+    await tx
+      .update(orderLines)
+      .set({ status: 'ENTREGADO', firedAt: at })
+      .where(eq(orderLines.orderId, orderId));
+    await depleteLines(
+      tx,
+      tenantId,
+      priced.map((p) => p.id),
+      user.id,
+      contingencyDayId ? { at, contingencyDayId } : undefined,
+    );
+    await this.event(tx, tenantId, orderId, user.id, 'PEDIDO_CREADO', {
+      number: next,
+      type: body.type,
+      table: table?.label ?? null,
+      lines: priced.length,
+      paperRef: body.paperRef,
+    });
+    return orderId;
   }
 
   async addLines(

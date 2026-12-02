@@ -8,3 +8,4 @@ export * from './loyalty';
 export * from './cash';
 export * from './inventory';
 export * from './backoffice';
+export * from './contingency';
