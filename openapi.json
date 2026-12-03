@@ -332,6 +332,9 @@
             ],
             "nullable": true
           },
+          "promo": {
+            "$ref": "#/components/schemas/ProductPromo"
+          },
           "variants": {
             "items": {
               "additionalProperties": false,
@@ -346,12 +349,19 @@
                   "maximum": 9007199254740991,
                   "minimum": -9007199254740991,
                   "type": "integer"
+                },
+                "regularPriceCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "nullable": true,
+                  "type": "integer"
                 }
               },
               "required": [
                 "id",
                 "name",
-                "priceCop"
+                "priceCop",
+                "regularPriceCop"
               ],
               "type": "object"
             },
@@ -364,6 +374,7 @@
           "description",
           "photo",
           "isSoldOut",
+          "promo",
           "variants",
           "modifierGroupIds"
         ],
@@ -1068,6 +1079,9 @@
             "minimum": -9007199254740991,
             "type": "integer"
           },
+          "discount": {
+            "$ref": "#/components/schemas/RequestDiscount"
+          },
           "expiresAt": {
             "type": "string"
           },
@@ -1104,6 +1118,7 @@
           "delivery",
           "totalCop",
           "deliveryFeeCop",
+          "discount",
           "grandTotalCop",
           "createdAt",
           "expiresAt",
@@ -1128,6 +1143,9 @@
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
             "type": "integer"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/RequestDiscount"
           },
           "expiresAt": {
             "type": "string"
@@ -1193,6 +1211,7 @@
           "totalCop",
           "orderNumber",
           "rejectReason",
+          "discount",
           "createdAt",
           "expiresAt",
           "lines",
@@ -1234,6 +1253,90 @@
         "required": [
           "name",
           "feeCop"
+        ],
+        "type": "object"
+      },
+      "DiscountCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "percent": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "percent"
+        ],
+        "type": "object"
+      },
+      "DiscountCode": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "maxUses": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "percent": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "ACTIVO",
+              "AGOTADO",
+              "APAGADO"
+            ],
+            "type": "string"
+          },
+          "usedCount": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "percent",
+          "maxUses",
+          "usedCount",
+          "isActive",
+          "state",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "DiscountCodes": {
+        "additionalProperties": false,
+        "properties": {
+          "codes": {
+            "items": {
+              "$ref": "#/components/schemas/DiscountCode"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "codes"
         ],
         "type": "object"
       },
@@ -2259,6 +2362,9 @@
             ],
             "nullable": true
           },
+          "promo": {
+            "$ref": "#/components/schemas/ProductPromo"
+          },
           "sort": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
@@ -2281,6 +2387,7 @@
           "isActive",
           "isSoldOut",
           "featuredRank",
+          "promo",
           "variants",
           "modifierGroupIds"
         ],
@@ -2980,6 +3087,31 @@
         ],
         "type": "object"
       },
+      "ProductPromo": {
+        "additionalProperties": false,
+        "nullable": true,
+        "properties": {
+          "kind": {
+            "enum": [
+              "DOS_X_UNO",
+              "DESCUENTO",
+              "COMBO"
+            ],
+            "type": "string"
+          },
+          "percent": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "percent"
+        ],
+        "type": "object"
+      },
       "PublicCarta": {
         "additionalProperties": false,
         "properties": {
@@ -3103,6 +3235,9 @@
             "nullable": true,
             "type": "string"
           },
+          "discount": {
+            "$ref": "#/components/schemas/RequestDiscount"
+          },
           "expiresAt": {
             "type": "string"
           },
@@ -3157,6 +3292,7 @@
           "openOrderNumber",
           "customerName",
           "totalCop",
+          "discount",
           "createdAt",
           "expiresAt",
           "lines"
@@ -3208,6 +3344,9 @@
         "properties": {
           "createdAt": {
             "type": "string"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/RequestDiscount"
           },
           "expiresAt": {
             "type": "string"
@@ -3264,6 +3403,7 @@
           "totalCop",
           "orderNumber",
           "rejectReason",
+          "discount",
           "createdAt",
           "expiresAt",
           "lines"
@@ -3431,6 +3571,31 @@
           "costCop",
           "marginBp",
           "items"
+        ],
+        "type": "object"
+      },
+      "RequestDiscount": {
+        "additionalProperties": false,
+        "nullable": true,
+        "properties": {
+          "amountCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "percent": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "percent",
+          "amountCop"
         ],
         "type": "object"
       },
@@ -4789,6 +4954,9 @@
           "name": {
             "type": "string"
           },
+          "promo": {
+            "$ref": "#/components/schemas/ProductPromo"
+          },
           "variants": {
             "items": {
               "additionalProperties": false,
@@ -4803,12 +4971,19 @@
                   "maximum": 9007199254740991,
                   "minimum": -9007199254740991,
                   "type": "integer"
+                },
+                "regularPriceCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "nullable": true,
+                  "type": "integer"
                 }
               },
               "required": [
                 "id",
                 "name",
-                "priceCop"
+                "priceCop",
+                "regularPriceCop"
               ],
               "type": "object"
             },
@@ -4820,6 +4995,7 @@
           "name",
           "description",
           "isSoldOut",
+          "promo",
           "variants",
           "modifierGroupIds"
         ],
@@ -7523,6 +7699,133 @@
         ]
       }
     },
+    "/api/discount-codes": {
+      "get": {
+        "operationId": "DiscountsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCodes"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      },
+      "post": {
+        "operationId": "DiscountsController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "maxUses": {
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "percent": {
+                    "maximum": 100,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "code",
+                  "percent",
+                  "maxUses"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCode"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      }
+    },
+    "/api/discount-codes/{id}": {
+      "put": {
+        "operationId": "DiscountsController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "isActive": {
+                    "type": "boolean"
+                  },
+                  "maxUses": {
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "isActive"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCode"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      }
+    },
     "/api/events": {
       "get": {
         "operationId": "RealtimeController_events",
@@ -9544,6 +9847,30 @@
                     "maxLength": 80,
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "promo": {
+                    "additionalProperties": false,
+                    "nullable": true,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "DOS_X_UNO",
+                          "DESCUENTO",
+                          "COMBO"
+                        ],
+                        "type": "string"
+                      },
+                      "percent": {
+                        "maximum": 90,
+                        "minimum": 1,
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
                   }
                 },
                 "type": "object"
@@ -11602,6 +11929,44 @@
         ]
       }
     },
+    "/api/public/carta/{code}/descuentos/{codigo}": {
+      "get": {
+        "operationId": "DiscountsPublicController_check",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCheck"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "DiscountsPublic"
+        ]
+      }
+    },
     "/api/public/carta/{code}/domicilios": {
       "get": {
         "operationId": "QrPublicController_deliveryInfo",
@@ -11663,6 +12028,11 @@
                   "customerName": {
                     "maxLength": 80,
                     "minLength": 2,
+                    "type": "string"
+                  },
+                  "discountCode": {
+                    "maxLength": 30,
+                    "nullable": true,
                     "type": "string"
                   },
                   "key": {
@@ -11863,6 +12233,11 @@
                 "properties": {
                   "customerName": {
                     "maxLength": 80,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "discountCode": {
+                    "maxLength": 30,
                     "nullable": true,
                     "type": "string"
                   },

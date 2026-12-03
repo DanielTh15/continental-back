@@ -28,6 +28,7 @@ import { newId } from '../../core/ids';
 import type { LineInput } from '../orders/orders.schemas';
 import { type OrderView, OrdersService } from '../orders/orders.service';
 import { PublicMenuService } from '../public-menu/public-menu';
+import { releaseDiscount, takeDiscount } from '../discounts/discounts';
 import type {
   DeliveryOrderInput,
   DeliverySettings,
@@ -113,6 +114,41 @@ interface StoredLine extends LineInput {
   variantName: string;
   modifierNames: string[];
   lineTotalCop: number;
+  /** En promoción: el código de descuento no le aplica. */
+  promo?: boolean;
+}
+
+/** El código de descuento de una solicitud, como lo ven el cliente y el personal. */
+const discountView = (r: {
+  discountCode: string | null;
+  discountPct: number;
+  discountCop: number;
+}) =>
+  r.discountCode
+    ? { code: r.discountCode, percent: r.discountPct, amountCop: r.discountCop }
+    : null;
+
+/**
+ * Gasta un cupo del código, si el cliente escribió uno. Solo descuenta los platos normales: los
+ * que están en promoción (2x1, descuento, combo) no tienen descuento con código.
+ */
+async function applyCode(
+  tx: Tx,
+  raw: string | null | undefined,
+  lines: StoredLine[],
+) {
+  if (!raw) return null;
+  const base = lines
+    .filter((l) => !l.promo)
+    .reduce((sum, l) => sum + l.lineTotalCop, 0);
+  if (base === 0)
+    throw new BusinessError(
+      'CODIGO_SOLO_PRODUCTOS_NORMALES',
+      'El código de descuento no aplica a productos en promoción o combo. Agrega un producto normal de la carta o quita el código.',
+      422,
+      { fieldErrors: { discountCode: 'No aplica a productos en promoción' } },
+    );
+  return takeDiscount(tx, raw, base);
 }
 
 /** Los platos guardados, como los ven el cliente y el mesero (con sus adiciones). */
@@ -254,6 +290,7 @@ export class QrOrdersService {
       }
 
       const lines = await this.storedLines(tx, body.lines);
+      const discount = await applyCode(tx, body.discountCode, lines);
       const ticket = await this.nextTicket(tx);
       const id = newId();
       await tx.insert(qrRequests).values({
@@ -264,6 +301,10 @@ export class QrOrdersService {
         customerName: body.customerName ?? null,
         lines,
         totalCop: lines.reduce((sum, l) => sum + l.lineTotalCop, 0),
+        discountCodeId: discount?.id ?? null,
+        discountCode: discount?.code ?? null,
+        discountPct: discount?.percent ?? 0,
+        discountCop: discount?.amountCop ?? 0,
         clientKey: body.key,
         expiresAt: sql`now() + make_interval(mins => ${s.ttlMin})`,
       });
@@ -347,6 +388,7 @@ export class QrOrdersService {
           422,
         );
       const zone = zoneFee(s.zones, body.zone, s.feeCop);
+      const discount = await applyCode(tx, body.discountCode, lines);
       const delivery: StoredDelivery = {
         phone: body.phone,
         address: body.address,
@@ -367,6 +409,10 @@ export class QrOrdersService {
         totalCop: subtotal,
         delivery,
         deliveryFeeCop: zone.feeCop,
+        discountCodeId: discount?.id ?? null,
+        discountCode: discount?.code ?? null,
+        discountPct: discount?.percent ?? 0,
+        discountCop: discount?.amountCop ?? 0,
         clientKey: body.key,
         expiresAt: sql`now() + make_interval(mins => ${DELIVERY_TTL_MIN})`,
       });
@@ -387,6 +433,9 @@ export class QrOrdersService {
           delivery: qrRequests.delivery,
           totalCop: qrRequests.totalCop,
           deliveryFeeCop: qrRequests.deliveryFeeCop,
+          discountCode: qrRequests.discountCode,
+          discountPct: qrRequests.discountPct,
+          discountCop: qrRequests.discountCop,
           lines: qrRequests.lines,
           createdAt: qrRequests.createdAt,
           expiresAt: qrRequests.expiresAt,
@@ -408,7 +457,8 @@ export class QrOrdersService {
           delivery: r.delivery as StoredDelivery,
           totalCop: r.totalCop,
           deliveryFeeCop: r.deliveryFeeCop,
-          grandTotalCop: r.totalCop + r.deliveryFeeCop,
+          discount: discountView(r),
+          grandTotalCop: r.totalCop - r.discountCop + r.deliveryFeeCop,
           createdAt: r.createdAt.toISOString(),
           expiresAt: r.expiresAt.toISOString(),
           lines: viewLines(r.lines),
@@ -449,6 +499,9 @@ export class QrOrdersService {
           tableLabel: diningTables.label,
           customerName: qrRequests.customerName,
           totalCop: qrRequests.totalCop,
+          discountCode: qrRequests.discountCode,
+          discountPct: qrRequests.discountPct,
+          discountCop: qrRequests.discountCop,
           lines: qrRequests.lines,
           createdAt: qrRequests.createdAt,
           expiresAt: qrRequests.expiresAt,
@@ -487,6 +540,7 @@ export class QrOrdersService {
           openOrderNumber: r.tableId ? (openBy.get(r.tableId) ?? null) : null,
           customerName: r.customerName,
           totalCop: r.totalCop,
+          discount: discountView(r),
           createdAt: r.createdAt.toISOString(),
           expiresAt: r.expiresAt.toISOString(),
           lines: viewLines(r.lines),
@@ -513,6 +567,9 @@ export class QrOrdersService {
           kind: qrRequests.kind,
           delivery: qrRequests.delivery,
           deliveryFeeCop: qrRequests.deliveryFeeCop,
+          discountCode: qrRequests.discountCode,
+          discountPct: qrRequests.discountPct,
+          discountCop: qrRequests.discountCop,
         })
         .from(qrRequests)
         .where(eq(qrRequests.id, id));
@@ -579,8 +636,8 @@ export class QrOrdersService {
         lines,
       });
     }
-    await this.run((tx, userId) =>
-      tx
+    const discounted = await this.run(async (tx, userId) => {
+      const [changed] = await tx
         .update(qrRequests)
         .set({
           status: 'APROBADO',
@@ -588,9 +645,21 @@ export class QrOrdersService {
           decidedBy: userId,
           decidedAt: sql`now()`,
         })
-        .where(and(eq(qrRequests.id, id), eq(qrRequests.status, 'PENDIENTE'))),
-    );
-    return order;
+        .where(and(eq(qrRequests.id, id), eq(qrRequests.status, 'PENDIENTE')))
+        .returning({ id: qrRequests.id });
+      // El descuento del código pasa al pedido una sola vez (aprobar dos veces no lo repite).
+      if (!changed || !req.discountCode || req.discountCop <= 0) return false;
+      const reason = `Código ${req.discountCode} (${req.discountPct} %)`;
+      await tx
+        .update(orders)
+        .set({
+          discountCop: sql`least(${orders.discountCop} + ${req.discountCop}, ${orders.totalCop} + ${orders.deliveryFeeCop})`,
+          discountReason: sql`left(case when ${orders.discountReason} is null then ${reason} else ${orders.discountReason} || ' + ' || ${reason} end, 200)`,
+        })
+        .where(eq(orders.id, order.id));
+      return true;
+    });
+    return discounted ? this.orders.get(order.id) : order;
   }
 
   async reject(id: string, body: RejectInput): Promise<{ updated: number }> {
@@ -604,7 +673,11 @@ export class QrOrdersService {
           decidedAt: sql`now()`,
         })
         .where(and(eq(qrRequests.id, id), eq(qrRequests.status, 'PENDIENTE')))
-        .returning({ id: qrRequests.id });
+        .returning({
+          id: qrRequests.id,
+          discountCodeId: qrRequests.discountCodeId,
+        });
+      if (r?.discountCodeId) await releaseDiscount(tx, r.discountCodeId);
       if (!r) {
         const [exists] = await tx
           .select({ status: qrRequests.status })
@@ -665,6 +738,7 @@ export class QrOrdersService {
         m.qty > 1 ? `${m.qty}× ${m.name}` : m.name,
       ),
       lineTotalCop: p.lineTotalCop,
+      promo: p.promo,
     }));
   }
 
@@ -730,7 +804,8 @@ export class QrOrdersService {
       customerName: r.customerName,
       delivery: r.delivery as StoredDelivery,
       deliveryFeeCop: r.deliveryFeeCop,
-      grandTotalCop: base.totalCop + r.deliveryFeeCop,
+      grandTotalCop:
+        base.totalCop - (base.discount?.amountCop ?? 0) + r.deliveryFeeCop,
       whatsapp,
     };
   }
@@ -793,6 +868,9 @@ export class QrOrdersService {
         totalCop: qrRequests.totalCop,
         orderNumber: orders.number,
         rejectReason: qrRequests.rejectReason,
+        discountCode: qrRequests.discountCode,
+        discountPct: qrRequests.discountPct,
+        discountCop: qrRequests.discountCop,
         createdAt: qrRequests.createdAt,
         expiresAt: qrRequests.expiresAt,
       })
@@ -813,6 +891,7 @@ export class QrOrdersService {
       totalCop: r.totalCop,
       orderNumber: r.orderNumber,
       rejectReason: r.rejectReason,
+      discount: discountView(r),
       createdAt: r.createdAt.toISOString(),
       expiresAt: r.expiresAt.toISOString(),
       lines: viewLines(r.lines),

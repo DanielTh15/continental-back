@@ -113,6 +113,12 @@ export const products = pos.table(
     isSoldOut: boolean().notNull().default(false),
     /** Destacado en la carta pública: su puesto en el carrusel (1 a 5), o null si no lo está. */
     featuredRank: smallint(),
+    /**
+     * Promoción (experimental): DOS_X_UNO (por el precio de uno van dos), DESCUENTO (el precio
+     * baja `promoPct` %) o COMBO. Los códigos de descuento no aplican a productos en promoción.
+     */
+    promoKind: text(),
+    promoPct: smallint(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -135,6 +141,10 @@ export const products = pos.table(
     check(
       'products_name_len',
       sql`char_length(btrim(${t.name})) between 1 and 80`,
+    ),
+    check(
+      'products_promo',
+      sql`(${t.promoKind} is null and ${t.promoPct} is null) or (${t.promoKind} in ('DOS_X_UNO', 'COMBO') and ${t.promoPct} is null) or (${t.promoKind} = 'DESCUENTO' and ${t.promoPct} between 1 and 90)`,
     ),
     check('products_photo_key', sql`${t.photoKey} ~ ${sql.raw(UUID_RE)}`),
   ],

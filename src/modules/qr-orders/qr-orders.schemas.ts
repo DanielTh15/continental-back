@@ -8,6 +8,13 @@ export const mesaNumeroSchema = z
   .min(1, 'Escribe el número de tu mesa')
   .max(20, 'El número de mesa admite hasta 20 letras');
 
+const discountCodeField = z
+  .string()
+  .trim()
+  .max(30, 'El código admite hasta 30 letras')
+  .transform((v) => v || null)
+  .nullish();
+
 /** Lo que manda la carta del cliente. Sin precios: los pone el servidor. */
 export const qrOrderSchema = z.strictObject({
   /** Clave del celular (uuid): reintentar el envío devuelve la misma solicitud. */
@@ -28,7 +35,11 @@ export const qrOrderSchema = z.strictObject({
   lines: z
     .array(lineInputSchema, { message: 'Agrega al menos un plato' })
     .min(1, 'Agrega al menos un plato')
-    .max(30, 'Un pedido desde la carta admite hasta 30 platos'),
+    .max(
+      30,
+      'Un pedido desde la carta admite hasta 30 platos',
+    ) /** Código de descuento que escribió el cliente (opcional). */,
+  discountCode: discountCodeField,
 });
 export type QrOrderInput = z.infer<typeof qrOrderSchema>;
 
@@ -97,6 +108,7 @@ export const deliveryOrderSchema = z.strictObject({
     .array(lineInputSchema, { message: 'Agrega al menos un plato' })
     .min(1, 'Agrega al menos un plato')
     .max(30, 'Un domicilio admite hasta 30 platos'),
+  discountCode: discountCodeField,
 });
 export type DeliveryOrderInput = z.infer<typeof deliveryOrderSchema>;
 

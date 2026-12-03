@@ -93,6 +93,23 @@ export const createProductSchema = z.object({
 });
 export type CreateProduct = z.infer<typeof createProductSchema>;
 
+const promoSchema = z
+  .strictObject({
+    kind: z.enum(['DOS_X_UNO', 'DESCUENTO', 'COMBO'], {
+      message: 'Elige el tipo de promoción',
+    }),
+    percent: z
+      .number({ message: 'Escribe el porcentaje' })
+      .int('Solo números enteros')
+      .min(1, 'Mínimo 1 %')
+      .max(90, 'Máximo 90 %')
+      .nullish(),
+  })
+  .refine((p) => p.kind !== 'DESCUENTO' || !!p.percent, {
+    message: 'Escribe el porcentaje del descuento',
+    path: ['percent'],
+  });
+
 export const updateProductSchema = z
   .object({
     categoryId: id.optional(),
@@ -100,6 +117,8 @@ export const updateProductSchema = z
     description: description.optional(),
     isActive: z.boolean().optional(),
     modifierGroupIds: groupIds.optional(),
+    /** Promoción: 2x1, descuento (1 a 90 %) o combo; null la quita. */
+    promo: promoSchema.nullable().optional(),
   })
   .refine(atLeastOne, NO_CHANGES);
 export type UpdateProduct = z.infer<typeof updateProductSchema>;

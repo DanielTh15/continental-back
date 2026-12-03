@@ -27,6 +27,7 @@ import { UsersModule } from './modules/users/users.module';
 import { OrdersModule } from './modules/orders/orders.controller';
 import { QrOrdersModule } from './modules/qr-orders/qr-orders.controller';
 import { ReservationsModule } from './modules/reservations/reservations';
+import { DiscountsModule } from './modules/discounts/discounts';
 import { RealtimeModule } from './modules/realtime/realtime';
 import { SettingsModule } from './modules/settings/settings';
 import { CashModule } from './modules/cash/cash.controller';
@@ -73,6 +74,7 @@ import { ContingencyModule } from './modules/contingency/contingency';
     OrdersModule,
     QrOrdersModule,
     ReservationsModule,
+    DiscountsModule,
     LoyaltyModule,
     ContingencyModule,
     SettingsModule,
