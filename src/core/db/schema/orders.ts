@@ -15,6 +15,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { cop, createdAt, id, pos, tenantRef, updatedAt } from './common';
 import { branches, tenants, users } from './platform';
+import { discountCodes } from './discounts';
 import {
   diningTables,
   kitchenStations,
@@ -320,6 +321,17 @@ export const qrRequests = pos.table(
     decidedAt: timestamp({ withTimezone: true }),
     orderId: uuid(),
     rejectReason: text(),
+    /** MESA: pedido desde la mesa (o para llevar). DOMICILIO: pedido por el link de domicilios. */
+    kind: text().notNull().default('MESA'),
+    /** Datos del domicilio: celular, dirección, barrio, indicaciones y forma de pago. */
+    delivery: jsonb(),
+    deliveryFeeCop: cop().notNull().default(0),
+    /** Código de descuento que escribió el cliente (gasta un cupo; vuelve si se rechaza). */
+    discountCodeId: uuid(),
+    discountCode: text(),
+    discountPct: integer().notNull().default(0),
+    /** Lo que se descuenta de los platos (el domicilio no se descuenta). */
+    discountCop: cop().notNull().default(0),
     createdAt: createdAt(),
   },
   (t) => [
@@ -336,8 +348,21 @@ export const qrRequests = pos.table(
       columns: [t.orderId, t.tenantId],
       foreignColumns: [orders.id, orders.tenantId],
     }),
+    foreignKey({
+      name: 'qr_requests_discount_code_fk',
+      columns: [t.discountCodeId, t.tenantId],
+      foreignColumns: [discountCodes.id, discountCodes.tenantId],
+    }),
+    check(
+      'qr_requests_discount',
+      sql`${t.discountPct} between 0 and 100 and ${t.discountCop} >= 0 and ${t.discountCop} <= ${t.totalCop} and (${t.discountCodeId} is null) = (${t.discountPct} = 0)`,
+    ),
     check('qr_requests_status', inList('status', QR_REQUEST_STATUSES)),
     check('qr_requests_total', sql`${t.totalCop} >= 0`),
+    check(
+      'qr_requests_kind',
+      sql`${t.kind} in ('MESA', 'DOMICILIO') and (${t.kind} = 'DOMICILIO') = (${t.delivery} is not null) and ${t.deliveryFeeCop} >= 0`,
+    ),
     check(
       'qr_requests_customer_len',
       sql`char_length(${t.customerName}) <= 80`,

@@ -1,0 +1,312 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "550888b8-1d9d-4673-b773-b1ac8f829d47",
+  "prevIds": [
+    "fb4e13fa-7f47-42d0-823c-5facb31c6cc3"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "delivery_web_enabled"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.delivery_web_enabled",
+        "n|col|pos.tenant_settings.delivery_web_enabled",
+        "e|col|pos.tenant_settings.delivery_web_enabled"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "delivery_whatsapp"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.delivery_whatsapp",
+        "n|col|pos.tenant_settings.delivery_whatsapp",
+        "e|col|pos.tenant_settings.delivery_whatsapp"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "delivery_min_order_cop"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.delivery_min_order_cop",
+        "n|col|pos.tenant_settings.delivery_min_order_cop",
+        "e|col|pos.tenant_settings.delivery_min_order_cop"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "delivery_zones"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.delivery_zones",
+        "n|col|pos.tenant_settings.delivery_zones",
+        "e|col|pos.tenant_settings.delivery_zones"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "qr_requests",
+        "kind"
+      ],
+      "writes": [
+        "s|col|pos.qr_requests.kind",
+        "n|col|pos.qr_requests.kind",
+        "e|col|pos.qr_requests.kind"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "qr_requests",
+        "delivery"
+      ],
+      "writes": [
+        "s|col|pos.qr_requests.delivery",
+        "n|col|pos.qr_requests.delivery",
+        "e|col|pos.qr_requests.delivery"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "qr_requests",
+        "delivery_fee_cop"
+      ],
+      "writes": [
+        "s|col|pos.qr_requests.delivery_fee_cop",
+        "n|col|pos.qr_requests.delivery_fee_cop",
+        "e|col|pos.qr_requests.delivery_fee_cop"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_settings"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_settings.settings_delivery_web",
+        "n|ck|pos.tenant_settings.settings_delivery_web",
+        "e|ck|pos.tenant_settings.settings_delivery_web",
+        "n|con|pos.tenant_settings.settings_delivery_web"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos",
+        "n|col|pos.tenant_settings.delivery_min_order_cop",
+        "n|col|pos.tenant_settings.delivery_whatsapp"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "qr_requests"
+      ],
+      "writes": [
+        "s|ck|pos.qr_requests.qr_requests_kind",
+        "n|ck|pos.qr_requests.qr_requests_kind",
+        "e|ck|pos.qr_requests.qr_requests_kind",
+        "n|con|pos.qr_requests.qr_requests_kind"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos",
+        "n|col|pos.qr_requests.kind",
+        "n|col|pos.qr_requests.delivery",
+        "n|col|pos.qr_requests.delivery_fee_cop"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "delivery_web_enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "delivery_whatsapp",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "delivery_min_order_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "delivery_zones",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'MESA'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "delivery",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "delivery_fee_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "settings_delivery_web",
+        "value": "\"delivery_min_order_cop\" between 0 and 2000000 and (\"delivery_whatsapp\" is null or \"delivery_whatsapp\" ~ '^[0-9]{10,15}$')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_kind",
+        "value": "\"kind\" in ('MESA', 'DOMICILIO') and (\"kind\" = 'DOMICILIO') = (\"delivery\" is not null) and \"delivery_fee_cop\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

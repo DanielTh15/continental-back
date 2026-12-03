@@ -332,6 +332,9 @@
             ],
             "nullable": true
           },
+          "promo": {
+            "$ref": "#/components/schemas/ProductPromo"
+          },
           "variants": {
             "items": {
               "additionalProperties": false,
@@ -346,12 +349,19 @@
                   "maximum": 9007199254740991,
                   "minimum": -9007199254740991,
                   "type": "integer"
+                },
+                "regularPriceCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "nullable": true,
+                  "type": "integer"
                 }
               },
               "required": [
                 "id",
                 "name",
-                "priceCop"
+                "priceCop",
+                "regularPriceCop"
               ],
               "type": "object"
             },
@@ -364,6 +374,7 @@
           "description",
           "photo",
           "isSoldOut",
+          "promo",
           "variants",
           "modifierGroupIds"
         ],
@@ -968,6 +979,364 @@
           "name",
           "address",
           "reference"
+        ],
+        "type": "object"
+      },
+      "DeliveryData": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "cashForCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "payment": {
+            "enum": [
+              "EFECTIVO",
+              "TRANSFERENCIA",
+              "TARJETA"
+            ],
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "reference": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zone": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "address",
+          "zone",
+          "reference",
+          "payment",
+          "cashForCop"
+        ],
+        "type": "object"
+      },
+      "DeliveryInfo": {
+        "additionalProperties": false,
+        "description": "Domicilios por link (experimental).",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "feeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "minOrderCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "whatsapp": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryZone"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "whatsapp",
+          "feeCop",
+          "minOrderCop",
+          "zones"
+        ],
+        "type": "object"
+      },
+      "DeliveryRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "type": "string"
+          },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryData"
+          },
+          "deliveryFeeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/RequestDiscount"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "grandTotalCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QrRequestLine"
+            },
+            "type": "array"
+          },
+          "ticket": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "totalCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "customerName",
+          "delivery",
+          "totalCop",
+          "deliveryFeeCop",
+          "discount",
+          "grandTotalCop",
+          "createdAt",
+          "expiresAt",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "DeliveryRequestPublic": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "type": "string"
+          },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryData"
+          },
+          "deliveryFeeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/RequestDiscount"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "grandTotalCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QrRequestLine"
+            },
+            "type": "array"
+          },
+          "orderNumber": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "rejectReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDIENTE",
+              "APROBADO",
+              "RECHAZADO",
+              "VENCIDO"
+            ],
+            "type": "string"
+          },
+          "table": {
+            "nullable": true,
+            "type": "string"
+          },
+          "ticket": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          },
+          "totalCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "whatsapp": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "status",
+          "table",
+          "totalCop",
+          "orderNumber",
+          "rejectReason",
+          "discount",
+          "createdAt",
+          "expiresAt",
+          "lines",
+          "customerName",
+          "delivery",
+          "deliveryFeeCop",
+          "grandTotalCop",
+          "whatsapp"
+        ],
+        "type": "object"
+      },
+      "DeliveryRequests": {
+        "additionalProperties": false,
+        "properties": {
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryRequest"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "requests"
+        ],
+        "type": "object"
+      },
+      "DeliveryZone": {
+        "additionalProperties": false,
+        "properties": {
+          "feeCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "feeCop"
+        ],
+        "type": "object"
+      },
+      "DiscountCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "percent": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "percent"
+        ],
+        "type": "object"
+      },
+      "DiscountCode": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "maxUses": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "percent": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "ACTIVO",
+              "AGOTADO",
+              "APAGADO"
+            ],
+            "type": "string"
+          },
+          "usedCount": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "percent",
+          "maxUses",
+          "usedCount",
+          "isActive",
+          "state",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "DiscountCodes": {
+        "additionalProperties": false,
+        "properties": {
+          "codes": {
+            "items": {
+              "$ref": "#/components/schemas/DiscountCode"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "codes"
         ],
         "type": "object"
       },
@@ -1993,6 +2362,9 @@
             ],
             "nullable": true
           },
+          "promo": {
+            "$ref": "#/components/schemas/ProductPromo"
+          },
           "sort": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
@@ -2015,6 +2387,7 @@
           "isActive",
           "isSoldOut",
           "featuredRank",
+          "promo",
           "variants",
           "modifierGroupIds"
         ],
@@ -2714,6 +3087,31 @@
         ],
         "type": "object"
       },
+      "ProductPromo": {
+        "additionalProperties": false,
+        "nullable": true,
+        "properties": {
+          "kind": {
+            "enum": [
+              "DOS_X_UNO",
+              "DESCUENTO",
+              "COMBO"
+            ],
+            "type": "string"
+          },
+          "percent": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "percent"
+        ],
+        "type": "object"
+      },
       "PublicCarta": {
         "additionalProperties": false,
         "properties": {
@@ -2837,6 +3235,9 @@
             "nullable": true,
             "type": "string"
           },
+          "discount": {
+            "$ref": "#/components/schemas/RequestDiscount"
+          },
           "expiresAt": {
             "type": "string"
           },
@@ -2891,6 +3292,7 @@
           "openOrderNumber",
           "customerName",
           "totalCop",
+          "discount",
           "createdAt",
           "expiresAt",
           "lines"
@@ -2942,6 +3344,9 @@
         "properties": {
           "createdAt": {
             "type": "string"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/RequestDiscount"
           },
           "expiresAt": {
             "type": "string"
@@ -2998,6 +3403,7 @@
           "totalCop",
           "orderNumber",
           "rejectReason",
+          "discount",
           "createdAt",
           "expiresAt",
           "lines"
@@ -3165,6 +3571,394 @@
           "costCop",
           "marginBp",
           "items"
+        ],
+        "type": "object"
+      },
+      "RequestDiscount": {
+        "additionalProperties": false,
+        "nullable": true,
+        "properties": {
+          "amountCop": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "percent": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "percent",
+          "amountCop"
+        ],
+        "type": "object"
+      },
+      "Reservation": {
+        "additionalProperties": false,
+        "properties": {
+          "arriveBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "people": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDIENTE",
+              "CONFIRMADA",
+              "LLEGO",
+              "CANCELADA",
+              "NO_VINO",
+              "LIBERADA"
+            ],
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "tableId": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "customerName",
+          "people",
+          "table",
+          "date",
+          "time",
+          "startsAt",
+          "endsAt",
+          "arriveBy",
+          "tableId",
+          "phone",
+          "notes",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "ReservationPublic": {
+        "additionalProperties": false,
+        "properties": {
+          "arriveBy": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "people": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDIENTE",
+              "CONFIRMADA",
+              "LLEGO",
+              "CANCELADA",
+              "NO_VINO",
+              "LIBERADA"
+            ],
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "customerName",
+          "people",
+          "table",
+          "date",
+          "time",
+          "startsAt",
+          "endsAt",
+          "arriveBy"
+        ],
+        "type": "object"
+      },
+      "ReservationSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "arriveBeforeMin": {
+            "maximum": 120,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "closeTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "days": {
+            "pattern": "^[0-6]*$",
+            "type": "string"
+          },
+          "durationMin": {
+            "maximum": 480,
+            "minimum": 30,
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "maxDays": {
+            "maximum": 180,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxParty": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minAdvanceMin": {
+            "maximum": 10080,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "openTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "slotMin": {
+            "maximum": 120,
+            "minimum": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "minAdvanceMin",
+          "durationMin",
+          "maxDays",
+          "openTime",
+          "closeTime",
+          "days",
+          "slotMin",
+          "maxParty",
+          "arriveBeforeMin"
+        ],
+        "type": "object"
+      },
+      "ReservationSettingsView": {
+        "additionalProperties": false,
+        "properties": {
+          "arriveBeforeMin": {
+            "maximum": 120,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "closeTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "days": {
+            "pattern": "^[0-6]*$",
+            "type": "string"
+          },
+          "durationMin": {
+            "maximum": 480,
+            "minimum": 30,
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "maxDays": {
+            "maximum": 180,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxParty": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minAdvanceMin": {
+            "maximum": 10080,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "openTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "slotMin": {
+            "maximum": 120,
+            "minimum": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "minAdvanceMin",
+          "durationMin",
+          "maxDays",
+          "openTime",
+          "closeTime",
+          "days",
+          "slotMin",
+          "maxParty",
+          "arriveBeforeMin"
+        ],
+        "type": "object"
+      },
+      "ReservationSlots": {
+        "additionalProperties": false,
+        "properties": {
+          "closedReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "slots": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "tables": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "time": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "time",
+                "tables"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "closedReason",
+          "slots"
+        ],
+        "type": "object"
+      },
+      "ReservationTables": {
+        "additionalProperties": false,
+        "properties": {
+          "tables": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "seats": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "zone": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "seats",
+                "zone"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "tables"
+        ],
+        "type": "object"
+      },
+      "Reservations": {
+        "additionalProperties": false,
+        "properties": {
+          "reservations": {
+            "items": {
+              "$ref": "#/components/schemas/Reservation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "reservations"
         ],
         "type": "object"
       },
@@ -4160,6 +4954,9 @@
           "name": {
             "type": "string"
           },
+          "promo": {
+            "$ref": "#/components/schemas/ProductPromo"
+          },
           "variants": {
             "items": {
               "additionalProperties": false,
@@ -4174,12 +4971,19 @@
                   "maximum": 9007199254740991,
                   "minimum": -9007199254740991,
                   "type": "integer"
+                },
+                "regularPriceCop": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "nullable": true,
+                  "type": "integer"
                 }
               },
               "required": [
                 "id",
                 "name",
-                "priceCop"
+                "priceCop",
+                "regularPriceCop"
               ],
               "type": "object"
             },
@@ -4191,6 +4995,7 @@
           "name",
           "description",
           "isSoldOut",
+          "promo",
           "variants",
           "modifierGroupIds"
         ],
@@ -6793,6 +7598,234 @@
         ]
       }
     },
+    "/api/delivery/settings": {
+      "get": {
+        "operationId": "DeliverySettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryInfo"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "DeliverySettings"
+        ]
+      },
+      "put": {
+        "operationId": "DeliverySettingsController_save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "feeCop": {
+                    "maximum": 200000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "minOrderCop": {
+                    "maximum": 2000000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "whatsapp": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "zones": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "feeCop": {
+                          "maximum": 200000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "name": {
+                          "maxLength": 60,
+                          "minLength": 2,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "feeCop"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 80,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "enabled",
+                  "whatsapp",
+                  "feeCop",
+                  "minOrderCop",
+                  "zones"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryInfo"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "DeliverySettings"
+        ]
+      }
+    },
+    "/api/discount-codes": {
+      "get": {
+        "operationId": "DiscountsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCodes"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      },
+      "post": {
+        "operationId": "DiscountsController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "maxUses": {
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "percent": {
+                    "maximum": 100,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "code",
+                  "percent",
+                  "maxUses"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCode"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      }
+    },
+    "/api/discount-codes/{id}": {
+      "put": {
+        "operationId": "DiscountsController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "isActive": {
+                    "type": "boolean"
+                  },
+                  "maxUses": {
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "isActive"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCode"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      }
+    },
     "/api/events": {
       "get": {
         "operationId": "RealtimeController_events",
@@ -8814,6 +9847,30 @@
                     "maxLength": 80,
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "promo": {
+                    "additionalProperties": false,
+                    "nullable": true,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "DOS_X_UNO",
+                          "DESCUENTO",
+                          "COMBO"
+                        ],
+                        "type": "string"
+                      },
+                      "percent": {
+                        "maximum": 90,
+                        "minimum": 1,
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
                   }
                 },
                 "type": "object"
@@ -10872,6 +11929,210 @@
         ]
       }
     },
+    "/api/public/carta/{code}/descuentos/{codigo}": {
+      "get": {
+        "operationId": "DiscountsPublicController_check",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountCheck"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "DiscountsPublic"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/domicilios": {
+      "get": {
+        "operationId": "QrPublicController_deliveryInfo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryInfo"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "QrPublic"
+        ]
+      },
+      "post": {
+        "operationId": "QrPublicController_submitDelivery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "maxLength": 120,
+                    "minLength": 5,
+                    "type": "string"
+                  },
+                  "cashForCop": {
+                    "maximum": 5000000,
+                    "minimum": 0,
+                    "nullable": true,
+                    "type": "integer"
+                  },
+                  "customerName": {
+                    "maxLength": 80,
+                    "minLength": 2,
+                    "type": "string"
+                  },
+                  "discountCode": {
+                    "maxLength": 30,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "key": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "lines": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "modifierIds": {
+                          "default": [],
+                          "items": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        },
+                        "notes": {
+                          "maxLength": 140,
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "qty": {
+                          "maximum": 99,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "variantId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "variantId",
+                        "qty"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 30,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "payment": {
+                    "enum": [
+                      "EFECTIVO",
+                      "TRANSFERENCIA",
+                      "TARJETA"
+                    ],
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "reference": {
+                    "maxLength": 120,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "zone": {
+                    "maxLength": 60,
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "customerName",
+                  "phone",
+                  "address",
+                  "payment",
+                  "lines"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryRequestPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "QrPublic"
+        ]
+      }
+    },
     "/api/public/carta/{code}/mesa/{token}": {
       "get": {
         "operationId": "QrPublicController_table",
@@ -10972,6 +12233,11 @@
                 "properties": {
                   "customerName": {
                     "maxLength": 80,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "discountCode": {
+                    "maxLength": 30,
                     "nullable": true,
                     "type": "string"
                   },
@@ -11129,6 +12395,269 @@
         ]
       }
     },
+    "/api/public/carta/{code}/reservas": {
+      "get": {
+        "operationId": "ReservationsPublicController_info",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationSettingsView"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      },
+      "post": {
+        "operationId": "ReservationsPublicController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "customerName": {
+                    "maxLength": 80,
+                    "minLength": 2,
+                    "type": "string"
+                  },
+                  "date": {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  "key": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "notes": {
+                    "maxLength": 200,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "people": {
+                    "maximum": 50,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "tableId": {
+                    "format": "uuid",
+                    "nullable": true,
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "time": {
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "date",
+                  "time",
+                  "people",
+                  "customerName",
+                  "phone"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/reservas/horarios": {
+      "get": {
+        "operationId": "ReservationsPublicController_slots",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fecha",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "personas",
+            "required": true,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationSlots"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/reservas/mesas": {
+      "get": {
+        "operationId": "ReservationsPublicController_tables",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fecha",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hora",
+            "required": true,
+            "schema": {
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "personas",
+            "required": true,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationTables"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      }
+    },
+    "/api/public/carta/{code}/reservas/{id}": {
+      "get": {
+        "operationId": "ReservationsPublicController_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationsPublic"
+        ]
+      }
+    },
     "/api/public/fotos/{file}": {
       "get": {
         "operationId": "MediaController_file",
@@ -11191,6 +12720,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QrRequests"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "QrRequests"
+        ]
+      }
+    },
+    "/api/qr-requests/domicilios": {
+      "get": {
+        "operationId": "QrRequestsController_deliveries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryRequests"
                 }
               }
             },
@@ -11463,6 +13013,215 @@
         },
         "tags": [
           "Reports"
+        ]
+      }
+    },
+    "/api/reservations": {
+      "get": {
+        "operationId": "ReservationsController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fecha",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reservations"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
+        ]
+      }
+    },
+    "/api/reservations/settings": {
+      "get": {
+        "operationId": "ReservationSettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationSettingsView"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationSettings"
+        ]
+      },
+      "put": {
+        "operationId": "ReservationSettingsController_save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservationSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationSettingsView"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "ReservationSettings"
+        ]
+      }
+    },
+    "/api/reservations/{id}/arrived": {
+      "post": {
+        "operationId": "ReservationsController_arrived",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
+        ]
+      }
+    },
+    "/api/reservations/{id}/cancel": {
+      "post": {
+        "operationId": "ReservationsController_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
+        ]
+      }
+    },
+    "/api/reservations/{id}/confirm": {
+      "post": {
+        "operationId": "ReservationsController_confirm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
+        ]
+      }
+    },
+    "/api/reservations/{id}/no-show": {
+      "post": {
+        "operationId": "ReservationsController_noShow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationPublic"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Reservations"
         ]
       }
     },

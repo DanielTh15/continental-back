@@ -33,8 +33,9 @@ import { effectiveTenantId } from '../../core/auth/principal';
  *  - qr: solicitudes desde la carta (mesero).
  *  - caja: turno, pagos y domicilios (caja y administración).
  *  - ajustes: configuración del restaurante (colores de la cocina, etc.).
+ *  - reservas: reservas desde la carta (mesero, caja y administración).
  */
-export type Topic = 'pedidos' | 'qr' | 'caja' | 'ajustes';
+export type Topic = 'pedidos' | 'qr' | 'caja' | 'ajustes' | 'reservas';
 
 interface Change {
   tenantId: string;

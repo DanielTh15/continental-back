@@ -37,6 +37,8 @@ import {
   cartaPrincipalSchema,
   publicCartaSchema,
 } from '../../core/api/contract';
+import { promoOf } from '../menu/menu.service';
+import { promoPrice } from '../orders/orders.service';
 
 /**
  * Carta pública: lo que ve el cliente sin iniciar sesión. SOLO lectura y SOLO lo que se le puede
@@ -153,6 +155,8 @@ export class PublicMenuService {
           isSoldOut: products.isSoldOut,
           featuredRank: products.featuredRank,
           sort: products.sort,
+          promoKind: products.promoKind,
+          promoPct: products.promoPct,
         })
         .from(products)
         .where(and(eq(products.tenantId, t), eq(products.isActive, true)));
@@ -245,14 +249,24 @@ export class PublicMenuService {
               description: p.description,
               photo: imageUrls(p.photoKey),
               isSoldOut: p.isSoldOut,
+              promo: promoOf(p.promoKind, p.promoPct),
               variants: vars
                 .filter((v) => v.productId === p.id)
                 .sort(bySort)
-                .map((v) => ({
-                  id: v.id,
-                  name: v.name,
-                  priceCop: v.priceCop,
-                })),
+                .map((v) => {
+                  const priceCop = promoPrice(
+                    v.priceCop,
+                    p.promoKind,
+                    p.promoPct,
+                  );
+                  return {
+                    id: v.id,
+                    name: v.name,
+                    priceCop,
+                    regularPriceCop:
+                      priceCop !== v.priceCop ? v.priceCop : null,
+                  };
+                }),
               modifierGroupIds: links
                 .filter(
                   (l) => l.productId === p.id && visibleGroups.has(l.groupId),

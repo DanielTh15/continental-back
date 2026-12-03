@@ -1,0 +1,651 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "29e96ce0-3890-4350-83b8-df7f2a9596d1",
+  "prevIds": [
+    "f0b3612d-6bcf-4c19-ae37-6624b110f064"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "discount_codes"
+      ],
+      "writes": [
+        "s|tbl|pos.discount_codes",
+        "n|tbl|pos.discount_codes",
+        "e|tbl|pos.discount_codes",
+        "n|rel|pos.discount_codes",
+        "n|type|pos.discount_codes",
+        "n|rel|pos.discount_codes_pkey",
+        "n|rel|pos.discount_codes_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "products",
+        "promo_kind"
+      ],
+      "writes": [
+        "s|col|pos.products.promo_kind",
+        "n|col|pos.products.promo_kind",
+        "e|col|pos.products.promo_kind"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "products",
+        "promo_pct"
+      ],
+      "writes": [
+        "s|col|pos.products.promo_pct",
+        "n|col|pos.products.promo_pct",
+        "e|col|pos.products.promo_pct"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "qr_requests",
+        "discount_code_id"
+      ],
+      "writes": [
+        "s|col|pos.qr_requests.discount_code_id",
+        "n|col|pos.qr_requests.discount_code_id",
+        "e|col|pos.qr_requests.discount_code_id"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "qr_requests",
+        "discount_code"
+      ],
+      "writes": [
+        "s|col|pos.qr_requests.discount_code",
+        "n|col|pos.qr_requests.discount_code",
+        "e|col|pos.qr_requests.discount_code"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "qr_requests",
+        "discount_pct"
+      ],
+      "writes": [
+        "s|col|pos.qr_requests.discount_pct",
+        "n|col|pos.qr_requests.discount_pct",
+        "e|col|pos.qr_requests.discount_pct"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "qr_requests",
+        "discount_cop"
+      ],
+      "writes": [
+        "s|col|pos.qr_requests.discount_cop",
+        "n|col|pos.qr_requests.discount_cop",
+        "e|col|pos.qr_requests.discount_cop"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "discount_codes",
+        "discount_codes_code_uq"
+      ],
+      "writes": [
+        "s|idx|pos.discount_codes_code_uq",
+        "n|idx|pos.discount_codes_code_uq",
+        "e|idx|pos.discount_codes_code_uq",
+        "n|rel|pos.discount_codes_code_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.discount_codes",
+        "n|sch|pos",
+        "n|col|pos.discount_codes.tenant_id",
+        "n|col|pos.discount_codes.code"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "discount_codes"
+      ],
+      "writes": [
+        "s|fk|pos.discount_codes.discount_codes_tenant_id_tenants_id_fkey",
+        "n|fk|pos.discount_codes.discount_codes_tenant_id_tenants_id_fkey",
+        "e|fk|pos.discount_codes.discount_codes_tenant_id_tenants_id_fkey",
+        "n|con|pos.discount_codes.discount_codes_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.discount_codes",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.discount_codes.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "qr_requests"
+      ],
+      "writes": [
+        "s|fk|pos.qr_requests.qr_requests_discount_code_fk",
+        "n|fk|pos.qr_requests.qr_requests_discount_code_fk",
+        "e|fk|pos.qr_requests.qr_requests_discount_code_fk",
+        "n|con|pos.qr_requests.qr_requests_discount_code_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos",
+        "n|tbl|pos.discount_codes",
+        "n|sch|pos",
+        "n|col|pos.qr_requests.discount_code_id",
+        "n|col|pos.qr_requests.tenant_id",
+        "n|col|pos.discount_codes.id",
+        "n|col|pos.discount_codes.tenant_id",
+        "e|uniqueness|pos.discount_codes.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "products"
+      ],
+      "writes": [
+        "s|ck|pos.products.products_promo",
+        "n|ck|pos.products.products_promo",
+        "e|ck|pos.products.products_promo",
+        "n|con|pos.products.products_promo"
+      ],
+      "reads": [
+        "n|tbl|pos.products",
+        "n|sch|pos",
+        "n|col|pos.products.promo_kind",
+        "n|col|pos.products.promo_pct"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "qr_requests"
+      ],
+      "writes": [
+        "s|ck|pos.qr_requests.qr_requests_discount",
+        "n|ck|pos.qr_requests.qr_requests_discount",
+        "e|ck|pos.qr_requests.qr_requests_discount",
+        "n|con|pos.qr_requests.qr_requests_discount"
+      ],
+      "reads": [
+        "n|tbl|pos.qr_requests",
+        "n|sch|pos",
+        "n|col|pos.qr_requests.discount_pct",
+        "n|col|pos.qr_requests.discount_cop",
+        "n|col|pos.qr_requests.total_cop",
+        "n|col|pos.qr_requests.discount_code_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "discount_codes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "products",
+        "name": "promo_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "products",
+        "name": "promo_pct",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "percent",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "max_uses",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "used_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "discount_code_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "discount_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "discount_pct",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "discount_cop",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "discount_codes_code_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "discount_codes_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_discount_code_fk",
+        "nameExplicit": true,
+        "columns": [
+          "discount_code_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "discount_codes",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "discount_codes_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "discount_codes_id_tenant",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "tenant_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "products",
+        "name": "products_promo",
+        "value": "(\"promo_kind\" is null and \"promo_pct\" is null) or (\"promo_kind\" in ('DOS_X_UNO', 'COMBO') and \"promo_pct\" is null) or (\"promo_kind\" = 'DESCUENTO' and \"promo_pct\" between 1 and 90)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "discount_codes_percent",
+        "value": "\"percent\" between 1 and 100",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "discount_codes_uses",
+        "value": "\"max_uses\" >= 1 and \"used_count\" >= 0 and \"used_count\" <= \"max_uses\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "discount_codes",
+        "name": "discount_codes_code",
+        "value": "\"code\" ~ '^[A-Z0-9][A-Z0-9_-]{2,23}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "qr_requests",
+        "name": "qr_requests_discount",
+        "value": "\"discount_pct\" between 0 and 100 and \"discount_cop\" >= 0 and \"discount_cop\" <= \"total_cop\" and (\"discount_code_id\" is null) = (\"discount_pct\" = 0)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

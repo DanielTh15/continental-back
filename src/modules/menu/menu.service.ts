@@ -166,6 +166,8 @@ export class MenuService {
           isActive: products.isActive,
           isSoldOut: products.isSoldOut,
           featuredRank: products.featuredRank,
+          promoKind: products.promoKind,
+          promoPct: products.promoPct,
         })
         .from(products)
         .where(eq(products.tenantId, tenantId));
@@ -228,8 +230,9 @@ export class MenuService {
           ...c,
           products: (productsOf.get(c.id) ?? [])
             .sort(bySort)
-            .map(({ photoKey, ...p }) => ({
+            .map(({ photoKey, promoKind, promoPct, ...p }) => ({
               ...p,
+              promo: promoOf(promoKind, promoPct),
               photo: imageUrls(photoKey),
               variants: (variantsOf.get(p.id) ?? []).sort(bySort).map((v) => ({
                 id: v.id,
@@ -436,6 +439,15 @@ export class MenuService {
           ? { description: input.description }
           : {}),
         ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+        ...(input.promo !== undefined
+          ? {
+              promoKind: input.promo?.kind ?? null,
+              promoPct:
+                input.promo?.kind === 'DESCUENTO'
+                  ? (input.promo.percent ?? null)
+                  : null,
+            }
+          : {}),
       };
       if (Object.keys(changes).length > 0)
         await tx.update(products).set(changes).where(eq(products.id, id));
@@ -621,6 +633,8 @@ export class MenuService {
         isActive: products.isActive,
         isSoldOut: products.isSoldOut,
         featuredRank: products.featuredRank,
+        promoKind: products.promoKind,
+        promoPct: products.promoPct,
       })
       .from(products)
       .where(and(eq(products.id, id), eq(products.tenantId, tenantId)));
@@ -645,9 +659,10 @@ export class MenuService {
         ),
       )
       .orderBy(asc(productModifierGroups.sort));
-    const { photoKey, ...rest } = p;
+    const { photoKey, promoKind, promoPct, ...rest } = p;
     return {
       ...rest,
+      promo: promoOf(promoKind, promoPct),
       photo: imageUrls(photoKey),
       variants: variants.sort(bySort),
       modifierGroupIds: links.map((l) => l.groupId),
@@ -997,3 +1012,16 @@ const pickCategory = (r: typeof menuCategories.$inferSelect) => ({
   sort: r.sort,
   isActive: r.isActive,
 });
+
+/** La promoción del producto como la ven las pantallas (null si no tiene). */
+export function promoOf(
+  kind: string | null,
+  pct: number | null,
+): {
+  kind: 'DOS_X_UNO' | 'DESCUENTO' | 'COMBO';
+  percent: number | null;
+} | null {
+  if (kind !== 'DOS_X_UNO' && kind !== 'DESCUENTO' && kind !== 'COMBO')
+    return null;
+  return { kind, percent: kind === 'DESCUENTO' ? pct : null };
+}

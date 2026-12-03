@@ -85,6 +85,21 @@ const notFound = () =>
 
 const natural = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
 
+/** Precio con la promoción DESCUENTO aplicada (redondeado a la centena, como se cobra). */
+export function promoPrice(
+  priceCop: number,
+  kind: string | null,
+  pct: number | null,
+): number {
+  if (kind !== 'DESCUENTO' || !pct) return priceCop;
+  return Math.round((priceCop * (100 - pct)) / 100 / 100) * 100;
+}
+
+/** En promoción: con 2x1, descuento o combo, o en una categoría «Promociones». */
+export function isPromo(kind: string | null, categoryName: string): boolean {
+  return !!kind || /^promo/i.test(categoryName.trim());
+}
+
 export interface PricedLine {
   id: string;
   input: LineInput;
@@ -96,6 +111,8 @@ export interface PricedLine {
   modifiersCop: number;
   lineTotalCop: number;
   mods: { id: string; name: string; priceDeltaCop: number; qty: number }[];
+  /** En promoción (2x1, descuento, combo o en la categoría Promociones): sin códigos de descuento. */
+  promo: boolean;
 }
 
 /**
@@ -912,6 +929,8 @@ export class OrdersService {
         productName: products.name,
         productActive: products.isActive,
         soldOut: products.isSoldOut,
+        promoKind: products.promoKind,
+        promoPct: products.promoPct,
         categoryName: menuCategories.name,
         categoryActive: menuCategories.isActive,
         stationId: menuCategories.stationId,
@@ -992,16 +1011,22 @@ export class OrdersService {
           );
       }
       const modifiersCop = mods.reduce((s, m) => s + m.priceDeltaCop, 0);
+      const unitPriceCop = promoPrice(v.priceCop, v.promoKind, v.promoPct);
       return {
         id: newId(),
         input: line,
         stationId: v.stationId,
-        productName: v.productName,
+        // 2x1: la cocina ve «(2x1)» y prepara dos por cada uno.
+        productName:
+          v.promoKind === 'DOS_X_UNO'
+            ? `${v.productName} (2x1)`
+            : v.productName,
         variantName: v.name,
         categoryName: v.categoryName,
-        unitPriceCop: v.priceCop,
+        unitPriceCop,
         modifiersCop,
-        lineTotalCop: line.qty * (v.priceCop + modifiersCop),
+        lineTotalCop: line.qty * (unitPriceCop + modifiersCop),
+        promo: isPromo(v.promoKind, v.categoryName),
         mods: [...new Set(mods)].map((m) => ({
           id: m.modifierId,
           name: m.modifierName,

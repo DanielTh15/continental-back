@@ -1,0 +1,970 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f0b3612d-6bcf-4c19-ae37-6624b110f064",
+  "prevIds": [
+    "550888b8-1d9d-4673-b773-b1ac8f829d47"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "pos",
+        "reservations"
+      ],
+      "writes": [
+        "s|tbl|pos.reservations",
+        "n|tbl|pos.reservations",
+        "e|tbl|pos.reservations",
+        "n|rel|pos.reservations",
+        "n|type|pos.reservations",
+        "n|rel|pos.reservations_pkey",
+        "n|rel|pos.reservations_id_tenant"
+      ],
+      "reads": [
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservations_enabled"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservations_enabled",
+        "n|col|pos.tenant_settings.reservations_enabled",
+        "e|col|pos.tenant_settings.reservations_enabled"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservation_min_advance_min"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservation_min_advance_min",
+        "n|col|pos.tenant_settings.reservation_min_advance_min",
+        "e|col|pos.tenant_settings.reservation_min_advance_min"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservation_duration_min"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservation_duration_min",
+        "n|col|pos.tenant_settings.reservation_duration_min",
+        "e|col|pos.tenant_settings.reservation_duration_min"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservation_max_days"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservation_max_days",
+        "n|col|pos.tenant_settings.reservation_max_days",
+        "e|col|pos.tenant_settings.reservation_max_days"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservation_open_time"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservation_open_time",
+        "n|col|pos.tenant_settings.reservation_open_time",
+        "e|col|pos.tenant_settings.reservation_open_time"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservation_close_time"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservation_close_time",
+        "n|col|pos.tenant_settings.reservation_close_time",
+        "e|col|pos.tenant_settings.reservation_close_time"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservation_days"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservation_days",
+        "n|col|pos.tenant_settings.reservation_days",
+        "e|col|pos.tenant_settings.reservation_days"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservation_slot_min"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservation_slot_min",
+        "n|col|pos.tenant_settings.reservation_slot_min",
+        "e|col|pos.tenant_settings.reservation_slot_min"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservation_max_party"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservation_max_party",
+        "n|col|pos.tenant_settings.reservation_max_party",
+        "e|col|pos.tenant_settings.reservation_max_party"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "pos",
+        "tenant_settings",
+        "reservation_arrive_before_min"
+      ],
+      "writes": [
+        "s|col|pos.tenant_settings.reservation_arrive_before_min",
+        "n|col|pos.tenant_settings.reservation_arrive_before_min",
+        "e|col|pos.tenant_settings.reservation_arrive_before_min"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "reservations",
+        "reservations_client_key_uq"
+      ],
+      "writes": [
+        "s|idx|pos.reservations_client_key_uq",
+        "n|idx|pos.reservations_client_key_uq",
+        "e|idx|pos.reservations_client_key_uq",
+        "n|rel|pos.reservations_client_key_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.reservations",
+        "n|sch|pos",
+        "n|col|pos.reservations.tenant_id",
+        "n|col|pos.reservations.client_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "reservations",
+        "reservations_number_uq"
+      ],
+      "writes": [
+        "s|idx|pos.reservations_number_uq",
+        "n|idx|pos.reservations_number_uq",
+        "e|idx|pos.reservations_number_uq",
+        "n|rel|pos.reservations_number_uq"
+      ],
+      "reads": [
+        "n|tbl|pos.reservations",
+        "n|sch|pos",
+        "n|col|pos.reservations.tenant_id",
+        "n|col|pos.reservations.number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "pos",
+        "reservations",
+        "reservations_starts_idx"
+      ],
+      "writes": [
+        "s|idx|pos.reservations_starts_idx",
+        "n|idx|pos.reservations_starts_idx",
+        "e|idx|pos.reservations_starts_idx",
+        "n|rel|pos.reservations_starts_idx"
+      ],
+      "reads": [
+        "n|tbl|pos.reservations",
+        "n|sch|pos",
+        "n|col|pos.reservations.tenant_id",
+        "n|col|pos.reservations.starts_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "reservations"
+      ],
+      "writes": [
+        "s|fk|pos.reservations.reservations_tenant_id_tenants_id_fkey",
+        "n|fk|pos.reservations.reservations_tenant_id_tenants_id_fkey",
+        "e|fk|pos.reservations.reservations_tenant_id_tenants_id_fkey",
+        "n|con|pos.reservations.reservations_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|pos.reservations",
+        "n|sch|pos",
+        "n|tbl|pos.tenants",
+        "n|sch|pos",
+        "n|col|pos.reservations.tenant_id",
+        "n|col|pos.tenants.id",
+        "e|uniqueness|pos.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "pos",
+        "reservations"
+      ],
+      "writes": [
+        "s|fk|pos.reservations.reservations_table_id_fk",
+        "n|fk|pos.reservations.reservations_table_id_fk",
+        "e|fk|pos.reservations.reservations_table_id_fk",
+        "n|con|pos.reservations.reservations_table_id_fk"
+      ],
+      "reads": [
+        "n|tbl|pos.reservations",
+        "n|sch|pos",
+        "n|tbl|pos.dining_tables",
+        "n|sch|pos",
+        "n|col|pos.reservations.table_id",
+        "n|col|pos.reservations.tenant_id",
+        "n|col|pos.dining_tables.id",
+        "n|col|pos.dining_tables.tenant_id",
+        "e|uniqueness|pos.dining_tables.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "pos",
+        "tenant_settings"
+      ],
+      "writes": [
+        "s|ck|pos.tenant_settings.settings_reservations",
+        "n|ck|pos.tenant_settings.settings_reservations",
+        "e|ck|pos.tenant_settings.settings_reservations",
+        "n|con|pos.tenant_settings.settings_reservations"
+      ],
+      "reads": [
+        "n|tbl|pos.tenant_settings",
+        "n|sch|pos",
+        "n|col|pos.tenant_settings.reservation_min_advance_min",
+        "n|col|pos.tenant_settings.reservation_duration_min",
+        "n|col|pos.tenant_settings.reservation_max_days",
+        "n|col|pos.tenant_settings.reservation_open_time",
+        "n|col|pos.tenant_settings.reservation_close_time",
+        "n|col|pos.tenant_settings.reservation_days",
+        "n|col|pos.tenant_settings.reservation_slot_min",
+        "n|col|pos.tenant_settings.reservation_max_party",
+        "n|col|pos.tenant_settings.reservation_arrive_before_min"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "name": "reservations",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservations_enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservation_min_advance_min",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "120",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservation_duration_min",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "120",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservation_max_days",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "30",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservation_open_time",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'12:00'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservation_close_time",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'21:00'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservation_days",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0123456'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservation_slot_min",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "30",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservation_max_party",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "12",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "reservation_arrive_before_min",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "15",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "table_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "customer_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "party_size",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "starts_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "ends_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'PENDIENTE'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "client_key",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "decided_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "decided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_client_key_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "client_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_number_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_starts_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "starts_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_table_id_fk",
+        "nameExplicit": true,
+        "columns": [
+          "table_id",
+          "tenant_id"
+        ],
+        "schemaTo": "pos",
+        "tableTo": "dining_tables",
+        "columnsTo": [
+          "id",
+          "tenant_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_id_tenant",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "tenant_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "tenant_settings",
+        "name": "settings_reservations",
+        "value": "\"reservation_min_advance_min\" between 0 and 10080 and \"reservation_duration_min\" between 30 and 480 and \"reservation_max_days\" between 1 and 180 and \"reservation_open_time\" ~ '^[0-2][0-9]:[0-5][0-9]$' and \"reservation_close_time\" ~ '^[0-2][0-9]:[0-5][0-9]$' and \"reservation_close_time\" > \"reservation_open_time\" and \"reservation_days\" ~ '^[0-6]*$' and \"reservation_slot_min\" between 10 and 120 and \"reservation_max_party\" between 1 and 50 and \"reservation_arrive_before_min\" between 0 and 120",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_status",
+        "value": "\"status\" in ('PENDIENTE', 'CONFIRMADA', 'LLEGO', 'CANCELADA', 'NO_VINO')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_times",
+        "value": "\"ends_at\" > \"starts_at\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_party",
+        "value": "\"party_size\" between 1 and 50",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "reservations",
+        "name": "reservations_texts",
+        "value": "char_length(\"customer_name\") between 2 and 80 and char_length(\"phone\") <= 20 and (\"notes\" is null or char_length(\"notes\") <= 200)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

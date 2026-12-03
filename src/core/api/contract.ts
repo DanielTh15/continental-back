@@ -171,6 +171,14 @@ export const menuVariantSchema = obj({
   isActive: z.boolean(),
 }).meta({ id: 'MenuVariant' });
 
+/** Promoción del producto: 2x1, descuento (con su %) o combo. Sin códigos de descuento. */
+export const productPromoSchema = obj({
+  kind: z.enum(['DOS_X_UNO', 'DESCUENTO', 'COMBO']),
+  percent: z.number().int().nullable(),
+})
+  .nullable()
+  .meta({ id: 'ProductPromo' });
+
 export const menuProductSchema = obj({
   id,
   categoryId: id,
@@ -183,6 +191,7 @@ export const menuProductSchema = obj({
   isSoldOut: z.boolean(),
   /** Puesto en el carrusel de la carta pública (1 a 5), o null si no está destacado. */
   featuredRank: z.number().int().nullable(),
+  promo: productPromoSchema,
   variants: z.array(menuVariantSchema),
   /** Grupos de adicionales activos para este producto, en su orden. */
   modifierGroupIds: z.array(id),
@@ -280,7 +289,14 @@ export const paymentMethodSchema = obj({
 
 // ---- Mesero ------------------------------------------------------------------------------------
 
-const sellVariant = obj({ id, name: z.string(), priceCop: z.number().int() });
+/** `priceCop` ya trae la promoción; `regularPriceCop` es el precio sin ella (para tacharlo). */
+const sellVariant = obj({
+  id,
+  name: z.string(),
+  priceCop: z.number().int(),
+  regularPriceCop: z.number().int().nullable(),
+});
+
 const sellModifierGroup = obj({
   id,
   name: z.string(),
@@ -296,6 +312,7 @@ export const waiterProductSchema = obj({
   name: z.string(),
   description: z.string().nullable(),
   isSoldOut: z.boolean(),
+  promo: productPromoSchema,
   variants: z.array(sellVariant),
   modifierGroupIds: z.array(id),
 }).meta({ id: 'WaiterProduct' });
@@ -343,6 +360,7 @@ export const publicCartaProductSchema = obj({
   description: z.string().nullable(),
   photo: imageUrlsSchema.nullable(),
   isSoldOut: z.boolean(),
+  promo: productPromoSchema,
   variants: z.array(sellVariant),
   modifierGroupIds: z.array(id),
 }).meta({ id: 'CartaProduct' });
@@ -403,6 +421,15 @@ const qrRequestLineSchema = obj({
 }).meta({ id: 'QrRequestLine' });
 
 /** Lo que ve el cliente de su pedido: espera al mesero, aprobado (en cocina), rechazado o vencido. */
+/** Código de descuento usado en un pedido de la carta: cuánto descuenta de los platos. */
+export const requestDiscountSchema = obj({
+  code: z.string(),
+  percent: z.number().int(),
+  amountCop: z.number().int(),
+})
+  .nullable()
+  .meta({ id: 'RequestDiscount' });
+
 export const qrRequestPublicSchema = obj({
   id,
   /** Número corto del pedido (se reinicia cada día) para tenerlo a mano. */
@@ -412,6 +439,8 @@ export const qrRequestPublicSchema = obj({
   totalCop: z.number().int(),
   orderNumber: z.number().int().nullable(),
   rejectReason: z.string().nullable(),
+  /** `totalCop` son los platos sin el descuento del código. */
+  discount: requestDiscountSchema,
   createdAt: z.string(),
   expiresAt: z.string(),
   /** El detalle de lo pedido, con las adiciones de cada plato. */
@@ -440,6 +469,7 @@ export const qrRequestsSchema = obj({
       openOrderNumber: z.number().int().nullable(),
       customerName: z.string().nullable(),
       totalCop: z.number().int(),
+      discount: requestDiscountSchema,
       createdAt: z.string(),
       expiresAt: z.string(),
       lines: z.array(qrRequestLineSchema),
@@ -452,6 +482,68 @@ export const qrSettingsViewSchema = obj({
   ttlMin: z.number().int(),
   maxPending: z.number().int(),
 }).meta({ id: 'QrSettings' });
+
+// ---- Domicilios por link (experimental) -------------------------------------------------------
+
+const deliveryZoneSchema = obj({
+  name: z.string(),
+  feeCop: z.number().int(),
+}).meta({ id: 'DeliveryZone' });
+
+/** Lo que ve el cliente al abrir el link de domicilios (null en whatsapp si no está configurado). */
+export const deliveryInfoSchema = obj({
+  enabled: z.boolean(),
+  whatsapp: z.string().nullable(),
+  /** Costo del domicilio cuando no hay barrios configurados (o el barrio no está en la lista). */
+  feeCop: z.number().int(),
+  minOrderCop: z.number().int(),
+  zones: z.array(deliveryZoneSchema),
+}).meta({
+  id: 'DeliveryInfo',
+  description: 'Domicilios por link (experimental).',
+});
+
+/** Ajustes de Administración (lo mismo que ve el cliente). */
+export const deliverySettingsViewSchema = deliveryInfoSchema;
+
+const deliveryDataSchema = obj({
+  phone: z.string(),
+  address: z.string(),
+  zone: z.string().nullable(),
+  reference: z.string().nullable(),
+  payment: z.enum(['EFECTIVO', 'TRANSFERENCIA', 'TARJETA']),
+  cashForCop: z.number().int().nullable(),
+}).meta({ id: 'DeliveryData' });
+
+/** El domicilio enviado: lo que el cliente ve y lo que va en el mensaje de WhatsApp. */
+export const deliveryRequestPublicSchema = obj({
+  ...qrRequestPublicSchema.shape,
+  customerName: z.string().nullable(),
+  delivery: deliveryDataSchema,
+  /** `totalCop` son los platos; aquí el domicilio y el total a pagar. */
+  deliveryFeeCop: z.number().int(),
+  grandTotalCop: z.number().int(),
+  whatsapp: z.string().nullable(),
+}).meta({ id: 'DeliveryRequestPublic' });
+
+/** Domicilios por confirmar, para la caja. */
+export const deliveryRequestsSchema = obj({
+  requests: z.array(
+    obj({
+      id,
+      ticket: z.number().int().nullable(),
+      customerName: z.string().nullable(),
+      delivery: deliveryDataSchema,
+      totalCop: z.number().int(),
+      deliveryFeeCop: z.number().int(),
+      discount: requestDiscountSchema,
+      grandTotalCop: z.number().int(),
+      createdAt: z.string(),
+      expiresAt: z.string(),
+      lines: z.array(qrRequestLineSchema),
+    }).meta({ id: 'DeliveryRequest' }),
+  ),
+}).meta({ id: 'DeliveryRequests' });
 
 // ---- Puntos Continental ---------------------------------------------------------------------
 

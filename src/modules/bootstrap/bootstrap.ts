@@ -31,6 +31,8 @@ import { readTheme, type ThemeView } from '../tenants/theme.repository';
 import { Responde } from '../../core/api/responde';
 import { waiterBootstrapSchema } from '../../core/api/contract';
 import type { z } from 'zod';
+import { promoOf } from '../menu/menu.service';
+import { promoPrice } from '../orders/orders.service';
 
 /** Lo que el celular del mesero necesita para trabajar (y guardar en caché): solo lo activo. */
 /** Contrato: src/core/api/contract.ts. */
@@ -140,14 +142,24 @@ export class BootstrapService {
                 name: p.name,
                 description: p.description,
                 isSoldOut: p.isSoldOut,
+                promo: promoOf(p.promoKind, p.promoPct),
                 variants: vars
                   .filter((v) => v.productId === p.id)
                   .sort(bySort)
-                  .map((v) => ({
-                    id: v.id,
-                    name: v.name,
-                    priceCop: v.priceCop,
-                  })),
+                  .map((v) => {
+                    const priceCop = promoPrice(
+                      v.priceCop,
+                      p.promoKind,
+                      p.promoPct,
+                    );
+                    return {
+                      id: v.id,
+                      name: v.name,
+                      priceCop,
+                      regularPriceCop:
+                        priceCop !== v.priceCop ? v.priceCop : null,
+                    };
+                  }),
                 modifierGroupIds: links
                   .filter(
                     (l) => l.productId === p.id && activeGroups.has(l.groupId),
