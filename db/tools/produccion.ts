@@ -25,6 +25,11 @@ import { crearAlmacenamiento } from '../../src/modules/media/storage';
 import { readCartaJson } from '../seeds/carta/load-carta';
 import { sembrarRestaurante } from '../seeds/restaurante';
 import { loadDotEnv } from './env';
+import {
+  aplicarAjustesIniciales,
+  encenderPuntos,
+  leerAjustesIniciales,
+} from './ajustes-iniciales';
 import { runMigrations } from './migrate';
 import { crearUsuariosExtra, leerUsuariosExtra } from './usuarios-extra';
 
@@ -225,6 +230,21 @@ async function main() {
   if (extra.length > 0)
     console.log(
       `Usuarios creados con la clave inicial (piden cambiarla al entrar): ${extra.join(', ')}.`,
+    );
+  if (
+    (env.PUNTOS ?? '1').trim() !== '0' &&
+    (await encenderPuntos(cx.owner, codigoCarta))
+  )
+    console.log(
+      'Puntos Continental encendidos (el botón «Regístrate» aparece en la carta).',
+    );
+  const ajustes = leerAjustesIniciales(env);
+  if (
+    ajustes &&
+    (await aplicarAjustesIniciales(cx.owner, codigoCarta, ajustes))
+  )
+    console.log(
+      `Domicilios por WhatsApp encendidos (${ajustes.whatsapp}, domicilio ${ajustes.costoCop}, mínimo ${ajustes.minimoCop})${ajustes.reservas ? ' y reservas encendidas' : ''}.`,
     );
   if (process.argv.includes('--solo-preparar')) return;
 

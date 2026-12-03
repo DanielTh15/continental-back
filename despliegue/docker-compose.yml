@@ -40,6 +40,13 @@ services:
       CARTA_PRINCIPAL: ${CARTA_PRINCIPAL:-continental}
       MESAS_INICIALES: ${MESAS_INICIALES:-10}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      # Opcionales (ver db/tools/usuarios-extra.ts y ajustes-iniciales.ts)
+      USUARIOS_EXTRA: ${USUARIOS_EXTRA:-}
+      DOMICILIOS_WHATSAPP: ${DOMICILIOS_WHATSAPP:-}
+      DOMICILIOS_COSTO: ${DOMICILIOS_COSTO:-}
+      DOMICILIOS_MINIMO: ${DOMICILIOS_MINIMO:-}
+      RESERVAS: ${RESERVAS:-1}
+      PUNTOS: ${PUNTOS:-1}
     volumes:
       - fotos:/data/media
 
