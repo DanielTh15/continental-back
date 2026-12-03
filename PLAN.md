@@ -773,6 +773,8 @@ Despliegue en la nube, facturación electrónica DIAN y varias sedes con interfa
 
 ---
 
+> **Adelantado 2026-12-03 (pedido del dueño): permisos por persona.** En Administración → Usuarios el administrador enciende o apaga permisos a cada cajero, mesero o cocina; el super administrador, en Restaurantes → «Usuarios y permisos», también a los administradores. 13 permisos (mesas, reservas, cocina, caja, gastos, puntos, informes, carta, salón, inventario, nómina, contingencia, ajustes); cada rol trae los suyos y `memberships.permissions` guarda solo las excepciones. «Usuarios» queda siempre del administrador. Cambiar el rol devuelve los permisos a los del rol nuevo. Pendiente: que el menú de la persona se actualice solo al instante (hoy al renovar la sesión o recargar; la API ya aplica el cambio en la siguiente petición), y revisar pantallas de Administración que lean datos de otra zona cuando se le dan a alguien sin rol de administrador.
+
 ## 7. Pruebas automáticas
 
 | Capa | Herramienta | Qué cubre |
