@@ -1,12 +1,11 @@
 /**
- * Enciende los domicilios por WhatsApp (y las reservas) del restaurante principal la primera vez que
+ * Enciende los domicilios por WhatsApp del restaurante principal la primera vez que
  * llega DOMICILIOS_WHATSAPP. Después todo se maneja en Administración: como solo se aplica mientras el
  * restaurante no tiene número de WhatsApp, un reinicio nunca pisa lo que cambió el administrador.
  *
  *   DOMICILIOS_WHATSAPP=3001234567   (10 dígitos de Colombia, o con indicativo: 573001234567)
  *   DOMICILIOS_COSTO=4000            (costo general del domicilio, pesos; por defecto 4.000)
  *   DOMICILIOS_MINIMO=20000          (pedido mínimo, pesos; por defecto 20.000)
- *   RESERVAS=1                       (0 para dejarlas apagadas; por defecto encendidas)
  */
 import { Client } from 'pg';
 
@@ -14,7 +13,6 @@ export interface AjustesIniciales {
   whatsapp: string;
   costoCop: number;
   minimoCop: number;
-  reservas: boolean;
 }
 
 const pesos = (v: string | undefined, porDefecto: number, nombre: string) => {
@@ -40,7 +38,6 @@ export function leerAjustesIniciales(
     whatsapp,
     costoCop: pesos(env.DOMICILIOS_COSTO, 4000, 'DOMICILIOS_COSTO'),
     minimoCop: pesos(env.DOMICILIOS_MINIMO, 20000, 'DOMICILIOS_MINIMO'),
-    reservas: (env.RESERVAS ?? '1').trim() !== '0',
   };
 }
 
@@ -58,11 +55,10 @@ export async function aplicarAjustesIniciales(
           set delivery_web_enabled = true,
               delivery_whatsapp = $2,
               delivery_fee_default_cop = $3,
-              delivery_min_order_cop = $4,
-              reservations_enabled = $5
+              delivery_min_order_cop = $4
          from pos.tenants t
         where t.id = ts.tenant_id and t.public_code = $1 and ts.delivery_whatsapp is null`,
-      [codigoCarta, a.whatsapp, a.costoCop, a.minimoCop, a.reservas],
+      [codigoCarta, a.whatsapp, a.costoCop, a.minimoCop],
     );
     return (r.rowCount ?? 0) > 0;
   } finally {
@@ -88,6 +84,47 @@ export async function encenderPuntos(
       [codigoCarta],
     );
     return (r.rowCount ?? 0) > 0;
+  } finally {
+    await c.end();
+  }
+}
+
+/**
+ * Reservas encendidas desde el primer día (RESERVAS=0 para no hacerlo): así la carta pregunta
+ * «¿Qué quieres hacer?» aunque los domicilios aún no tengan número. Se aplica UNA sola vez (queda
+ * anotado en pos_meta.arranque_aplicado): si el administrador las apaga, un reinicio no las prende.
+ */
+export async function encenderReservas(
+  ownerUrl: string,
+  codigoCarta: string,
+): Promise<boolean> {
+  const c = new Client({ connectionString: ownerUrl });
+  await c.connect();
+  try {
+    await c.query('begin');
+    await c.query(
+      `create table if not exists pos_meta.arranque_aplicado (
+         clave text primary key,
+         aplicado_en timestamptz not null default now())`,
+    );
+    const nuevo = await c.query(
+      `insert into pos_meta.arranque_aplicado (clave) values ($1) on conflict do nothing`,
+      [`reservas:${codigoCarta}`],
+    );
+    let hecho = false;
+    if ((nuevo.rowCount ?? 0) > 0) {
+      const r = await c.query(
+        `update pos.tenant_settings ts set reservations_enabled = true
+           from pos.tenants t where t.id = ts.tenant_id and t.public_code = $1`,
+        [codigoCarta],
+      );
+      hecho = (r.rowCount ?? 0) > 0;
+    }
+    await c.query('commit');
+    return hecho;
+  } catch (e) {
+    await c.query('rollback').catch(() => undefined);
+    throw e;
   } finally {
     await c.end();
   }

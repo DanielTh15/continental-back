@@ -13,20 +13,17 @@ describe('ajustes iniciales de domicilios', () => {
       whatsapp: '573001234567',
       costoCop: 4000,
       minimoCop: 20000,
-      reservas: true,
     });
     expect(
       leerAjustesIniciales({
         DOMICILIOS_WHATSAPP: '+57 300-123-4567',
         DOMICILIOS_COSTO: '5.000',
         DOMICILIOS_MINIMO: '$25.000',
-        RESERVAS: '0',
       }),
     ).toEqual({
       whatsapp: '573001234567',
       costoCop: 5000,
       minimoCop: 25000,
-      reservas: false,
     });
   });
 

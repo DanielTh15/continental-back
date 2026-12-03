@@ -28,8 +28,10 @@ import { loadDotEnv } from './env';
 import {
   aplicarAjustesIniciales,
   encenderPuntos,
+  encenderReservas,
   leerAjustesIniciales,
 } from './ajustes-iniciales';
+import { ponerFotosEjemplo } from './fotos-ejemplo';
 import { runMigrations } from './migrate';
 import { crearUsuariosExtra, leerUsuariosExtra } from './usuarios-extra';
 
@@ -238,13 +240,28 @@ async function main() {
     console.log(
       'Puntos Continental encendidos (el botón «Regístrate» aparece en la carta).',
     );
+  if (
+    (env.RESERVAS ?? '1').trim() !== '0' &&
+    (await encenderReservas(cx.owner, codigoCarta))
+  )
+    console.log(
+      'Reservas encendidas (la carta pregunta «¿Qué quieres hacer?» al entrar).',
+    );
+  if ((env.FOTOS_EJEMPLO ?? '1').trim() !== '0') {
+    const fotos = await ponerFotosEjemplo(
+      cx.owner,
+      codigoCarta,
+      env.MEDIA_DIR || 'storage/media',
+    );
+    if (fotos > 0) console.log(`Fotos de ejemplo puestas en ${fotos} platos.`);
+  }
   const ajustes = leerAjustesIniciales(env);
   if (
     ajustes &&
     (await aplicarAjustesIniciales(cx.owner, codigoCarta, ajustes))
   )
     console.log(
-      `Domicilios por WhatsApp encendidos (${ajustes.whatsapp}, domicilio ${ajustes.costoCop}, mínimo ${ajustes.minimoCop})${ajustes.reservas ? ' y reservas encendidas' : ''}.`,
+      `Domicilios por WhatsApp encendidos (${ajustes.whatsapp}, domicilio ${ajustes.costoCop}, mínimo ${ajustes.minimoCop}).`,
     );
   if (process.argv.includes('--solo-preparar')) return;
 
