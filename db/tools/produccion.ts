@@ -26,6 +26,7 @@ import { readCartaJson } from '../seeds/carta/load-carta';
 import { sembrarRestaurante } from '../seeds/restaurante';
 import { loadDotEnv } from './env';
 import { runMigrations } from './migrate';
+import { crearUsuariosExtra, leerUsuariosExtra } from './usuarios-extra';
 
 export const ROL_DUENO = 'pos_owner';
 export const ROL_APP = 'pos_app';
@@ -213,6 +214,18 @@ async function main() {
       ? `Restaurante creado: ${r.productos} productos y ${r.mesas} mesas. Usuarios «super» y «admin» con la clave inicial (piden cambiarla al entrar).`
       : 'La base ya tiene restaurante: no se cambió nada.',
   );
+  const extra = await crearUsuariosExtra(
+    cx.owner,
+    leerUsuariosExtra(env.USUARIOS_EXTRA),
+    {
+      clave: env.ADMIN_CLAVE_INICIAL ?? '',
+      codigoCarta,
+    },
+  );
+  if (extra.length > 0)
+    console.log(
+      `Usuarios creados con la clave inicial (piden cambiarla al entrar): ${extra.join(', ')}.`,
+    );
   if (process.argv.includes('--solo-preparar')) return;
 
   const api = spawn(process.execPath, [resolve(__dirname, '../../dist/main')], {
