@@ -725,14 +725,14 @@ export class ExpensesController {
 
   /** La caja registra gastos del día; el administrador ve todos y anula. */
   @Get()
-  @Can(AccessPolicy, 'cashier')
+  @Can(AccessPolicy, 'expenses')
   @Responde(z.object({ expenses: z.array(expenseViewSchema) }))
   list(@Query({ schema: rangeQuery }) q: Range) {
     return this.bo.expenses(q);
   }
 
   @Post()
-  @Can(AccessPolicy, 'cashier')
+  @Can(AccessPolicy, 'expenses')
   @Avisa('caja')
   @Responde(z.object({ id }), { status: 201 })
   add(@Body({ schema: expenseInputSchema }) body: ExpenseInput) {
@@ -740,7 +740,7 @@ export class ExpensesController {
   }
 
   @Post(':id/void')
-  @Can(AccessPolicy, 'tenantAdmin')
+  @Can(AccessPolicy, 'payroll')
   @Avisa('caja')
   @Responde(z.object({ id }), { status: 201 })
   void(
@@ -752,7 +752,7 @@ export class ExpensesController {
 }
 
 @Controller('payroll')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'payroll')
 export class PayrollController {
   constructor(private readonly bo: BackofficeService) {}
 
@@ -805,7 +805,7 @@ export class PayrollController {
 }
 
 @Controller('reports')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'reports')
 export class ReportsController {
   constructor(private readonly bo: BackofficeService) {}
 

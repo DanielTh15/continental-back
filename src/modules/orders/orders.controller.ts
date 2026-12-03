@@ -52,8 +52,9 @@ function idempotencyKey(raw: string | undefined): string {
 }
 
 /** Pedidos: el mesero los toma; la caja y el administrador también. */
+/** Ver pedidos: mesero y caja. Tomar y cambiar pedidos: permiso «Mesas y pedidos». */
 @Controller('orders')
-@Can(AccessPolicy, 'waiter')
+@Can(AccessPolicy, 'ordersView')
 export class OrdersController {
   constructor(private readonly orders: OrdersService) {}
 
@@ -65,6 +66,7 @@ export class OrdersController {
 
   /** Crear un pedido. Cabecera Idempotency-Key (uuid): repetir el envío devuelve el mismo pedido. */
   @Avisa('pedidos')
+  @Can(AccessPolicy, 'waiter')
   @Post()
   @Responde(orderSchema, { status: 201 })
   create(
@@ -82,6 +84,7 @@ export class OrdersController {
 
   /** Agregar platos (un envío nuevo a cocina), también con Idempotency-Key. */
   @Avisa('pedidos')
+  @Can(AccessPolicy, 'waiter')
   @Post(':id/lines')
   @Responde(orderSchema, { status: 201 })
   addLines(
@@ -93,6 +96,7 @@ export class OrdersController {
   }
 
   @Avisa('pedidos')
+  @Can(AccessPolicy, 'waiter')
   @Post(':id/request-bill')
   @HttpCode(200)
   @Responde(orderSchema)
@@ -101,6 +105,7 @@ export class OrdersController {
   }
 
   @Avisa('pedidos')
+  @Can(AccessPolicy, 'waiter')
   @Post(':id/lines/:lineId/void')
   @HttpCode(200)
   @Responde(orderSchema)
@@ -114,6 +119,7 @@ export class OrdersController {
 
   /** "Salió": el plato llegó a la mesa. */
   @Avisa('pedidos')
+  @Can(AccessPolicy, 'waiter')
   @Post(':id/lines/:lineId/deliver')
   @HttpCode(200)
   @Responde(orderSchema)
@@ -126,6 +132,7 @@ export class OrdersController {
 
   /** Mover el pedido a otra mesa (una) o unir mesas (varias). */
   @Avisa('pedidos')
+  @Can(AccessPolicy, 'waiter')
   @Post(':id/tables')
   @HttpCode(200)
   @Responde(orderSchema)

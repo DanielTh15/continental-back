@@ -149,7 +149,7 @@ export class SettingsController {
   }
 
   @Put()
-  @Can(AccessPolicy, 'tenantAdmin')
+  @Can(AccessPolicy, 'settings')
   @Avisa('ajustes')
   @Responde(settingsSchema)
   save(@Body({ schema: settingsSchema }) body: Settings) {

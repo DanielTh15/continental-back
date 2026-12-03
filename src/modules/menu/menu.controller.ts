@@ -57,7 +57,7 @@ import {
 
 /** Carta del restaurante: la administra su administrador (en modo soporte, solo lectura). */
 @Controller('menu')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'menu')
 export class MenuController {
   constructor(private readonly menu: MenuService) {}
 

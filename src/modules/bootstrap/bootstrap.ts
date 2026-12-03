@@ -223,7 +223,7 @@ const etagOf = (version: string) => `W/"${version}"`;
  * cuerpo (una consulta corta). Así la carta abre al instante desde la caché y solo baja si cambió.
  */
 @Controller('bootstrap')
-@Can(AccessPolicy, 'waiter')
+@Can(AccessPolicy, 'bootstrap')
 export class BootstrapController {
   constructor(private readonly bootstrap: BootstrapService) {}
 

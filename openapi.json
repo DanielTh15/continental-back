@@ -3087,6 +3087,101 @@
         ],
         "type": "object"
       },
+      "PermissionCatalog": {
+        "additionalProperties": false,
+        "properties": {
+          "permissions": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "group": {
+                  "enum": [
+                    "dia",
+                    "admin"
+                  ],
+                  "type": "string"
+                },
+                "hint": {
+                  "type": "string"
+                },
+                "key": {
+                  "$ref": "#/components/schemas/PermissionKey"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "group",
+                "label",
+                "hint"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "roleDefaults": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/PermissionKey"
+              },
+              "type": "array"
+            },
+            "required": [
+              "ADMIN",
+              "CAJERO",
+              "MESERO",
+              "COCINA"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "permissions",
+          "roleDefaults"
+        ],
+        "type": "object"
+      },
+      "PermissionKey": {
+        "enum": [
+          "mesas",
+          "reservas",
+          "cocina",
+          "caja",
+          "gastos",
+          "puntos",
+          "informes",
+          "carta",
+          "salon",
+          "inventario",
+          "nomina",
+          "contingencia",
+          "ajustes"
+        ],
+        "type": "string"
+      },
+      "PermissionMap": {
+        "additionalProperties": {
+          "type": "boolean"
+        },
+        "required": [
+          "mesas",
+          "reservas",
+          "cocina",
+          "caja",
+          "gastos",
+          "puntos",
+          "informes",
+          "carta",
+          "salon",
+          "inventario",
+          "nomina",
+          "contingencia",
+          "ajustes"
+        ],
+        "type": "object"
+      },
       "ProductPromo": {
         "additionalProperties": false,
         "nullable": true,
@@ -4044,6 +4139,9 @@
               "mustChangePassword": {
                 "type": "boolean"
               },
+              "permissions": {
+                "$ref": "#/components/schemas/PermissionMap"
+              },
               "role": {
                 "$ref": "#/components/schemas/DisplayRole"
               },
@@ -4056,7 +4154,8 @@
               "username",
               "fullName",
               "role",
-              "mustChangePassword"
+              "mustChangePassword",
+              "permissions"
             ],
             "type": "object"
           }
@@ -4453,6 +4552,12 @@
           "createdAt": {
             "type": "string"
           },
+          "customized": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionKey"
+            },
+            "type": "array"
+          },
           "fullName": {
             "type": "string"
           },
@@ -4469,6 +4574,9 @@
           "mustChangePassword": {
             "type": "boolean"
           },
+          "permissions": {
+            "$ref": "#/components/schemas/PermissionMap"
+          },
           "role": {
             "$ref": "#/components/schemas/DisplayRole"
           },
@@ -4484,7 +4592,9 @@
           "isActive",
           "mustChangePassword",
           "lastLoginAt",
-          "createdAt"
+          "createdAt",
+          "permissions",
+          "customized"
         ],
         "type": "object"
       },
@@ -11403,6 +11513,27 @@
         ]
       }
     },
+    "/api/platform/permissions": {
+      "get": {
+        "operationId": "PlatformController_permissionCatalog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionCatalog"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
     "/api/platform/support": {
       "post": {
         "operationId": "PlatformController_enterSupport",
@@ -11649,6 +11780,105 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreatedAdmin"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/api/platform/tenants/{id}/members": {
+      "get": {
+        "operationId": "PlatformController_members",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StaffMember"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/api/platform/tenants/{id}/members/{userId}/permissions": {
+      "put": {
+        "operationId": "PlatformController_setMemberPermissions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "permissions": {
+                    "additionalProperties": {
+                      "type": "boolean"
+                    },
+                    "default": {},
+                    "type": "object"
+                  },
+                  "reset": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
                 }
               }
             },
@@ -13352,6 +13582,27 @@
         ]
       }
     },
+    "/api/staff/permissions": {
+      "get": {
+        "operationId": "StaffController_catalog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionCatalog"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      }
+    },
     "/api/staff/{id}": {
       "patch": {
         "operationId": "StaffController_update",
@@ -13387,6 +13638,60 @@
                       "COCINA"
                     ],
                     "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            },
+            "description": "Correcto"
+          }
+        },
+        "tags": [
+          "Staff"
+        ]
+      }
+    },
+    "/api/staff/{id}/permissions": {
+      "put": {
+        "operationId": "StaffController_setPermissions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "permissions": {
+                    "additionalProperties": {
+                      "type": "boolean"
+                    },
+                    "default": {},
+                    "type": "object"
+                  },
+                  "reset": {
+                    "type": "boolean"
                   }
                 },
                 "type": "object"

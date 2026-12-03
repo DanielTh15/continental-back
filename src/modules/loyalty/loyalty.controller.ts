@@ -112,7 +112,7 @@ export class CustomerController {
 
 /** La caja (o el administrador) lee el código del cliente para sumar o canjear puntos. */
 @Controller('loyalty')
-@Can(AccessPolicy, 'cashier')
+@Can(AccessPolicy, 'loyalty')
 export class LoyaltyController {
   constructor(private readonly loyalty: LoyaltyService) {}
 
@@ -145,7 +145,7 @@ export class LoyaltyController {
 
 /** Administración → Puntos Continental: encender y las reglas. */
 @Controller('loyalty/settings')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'settings')
 export class LoyaltySettingsController {
   constructor(private readonly loyalty: LoyaltyService) {}
 

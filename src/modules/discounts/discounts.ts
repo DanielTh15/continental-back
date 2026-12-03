@@ -294,7 +294,7 @@ export class DiscountsPublicController {
 
 /** Administración → Códigos de descuento (admin, o el superadministrador en modo soporte). */
 @Controller('discount-codes')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'menu')
 export class DiscountsController {
   constructor(private readonly svc: DiscountsService) {}
 

@@ -140,6 +140,11 @@ export const memberships = pos.table(
     tenantId: tenantRef().references(() => tenants.id),
     branchId: uuid().notNull(),
     role: roleEnum().notNull(),
+    /** Excepciones a los permisos del rol (ver core/auth/permissions.ts), p. ej. {"inventario": true}. */
+    permissions: jsonb()
+      .$type<Record<string, boolean>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     isActive: isActive(),
     createdAt: createdAt(),
   },

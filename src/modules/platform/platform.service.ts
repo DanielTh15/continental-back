@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AuthenticationContext, PasswordHasher } from '@nestjs/authentication';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { AuditService } from '../../core/audit/audit.service';
 import { temporaryPassword } from '../../core/auth/passwords';
 import type { Database } from '../../core/db/database';
@@ -28,6 +28,9 @@ import {
   tenantSummarySchema,
 } from '../../core/api/contract';
 import type { z } from 'zod';
+import type { SetPermissions } from '../users/staff.schemas';
+import { permissionView, type StaffMember } from '../users/staff.service';
+import { cleanOverrides, overridesFor } from '../../core/auth/permissions';
 
 export const SUPPORT_MINUTES = 60;
 
@@ -197,6 +200,98 @@ export class PlatformService {
       },
     });
     return { userId, username: input.username };
+  }
+
+  private members(tx: Tx, tenantId: string) {
+    return tx
+      .select({
+        id: users.id,
+        username: users.username,
+        fullName: users.fullName,
+        role: memberships.role,
+        isActive: memberships.isActive,
+        permissions: memberships.permissions,
+        mustChangePassword: users.mustChangePassword,
+        lastLoginAt: users.lastLoginAt,
+        createdAt: users.createdAt,
+      })
+      .from(memberships)
+      .innerJoin(users, eq(users.id, memberships.userId))
+      .where(eq(memberships.tenantId, tenantId))
+      .$dynamic();
+  }
+
+  private memberView(
+    r: Awaited<ReturnType<PlatformService['members']>>[number],
+  ): StaffMember {
+    return {
+      id: r.id,
+      username: r.username,
+      fullName: r.fullName,
+      role: r.role,
+      isActive: r.isActive,
+      mustChangePassword: r.mustChangePassword,
+      lastLoginAt: r.lastLoginAt?.toISOString() ?? null,
+      createdAt: r.createdAt.toISOString(),
+      ...permissionView(r.role, r.permissions),
+    };
+  }
+
+  /** Todas las personas de un restaurante (administradores incluidos), con sus permisos. */
+  async listMembers(tenantId: string): Promise<StaffMember[]> {
+    return inPlatform(this.db, this.actorId(), async (tx) => {
+      const rows = await this.members(tx, tenantId).orderBy(
+        asc(users.fullName),
+      );
+      return rows.map((r) => this.memberView(r));
+    });
+  }
+
+  /** El super administrador enciende o apaga permisos a cualquiera del restaurante, también a los administradores. */
+  async setMemberPermissions(
+    tenantId: string,
+    userId: string,
+    input: SetPermissions,
+  ): Promise<StaffMember> {
+    return inPlatform(this.db, this.actorId(), async (tx) => {
+      const [before] = await this.members(tx, tenantId)
+        .where(and(eq(memberships.tenantId, tenantId), eq(users.id, userId)))
+        .for('update');
+      if (!before)
+        throw new BusinessError(
+          'NO_ENCONTRADO',
+          'No encontramos a esa persona en ese restaurante.',
+          404,
+        );
+      const next = input.reset
+        ? {}
+        : overridesFor(
+            before.role,
+            input.permissions,
+            cleanOverrides(before.permissions),
+          );
+      await tx
+        .update(memberships)
+        .set({ permissions: next })
+        .where(
+          and(
+            eq(memberships.userId, userId),
+            eq(memberships.tenantId, tenantId),
+          ),
+        );
+      await this.audit.record(tx, {
+        tenantId,
+        action: 'PERMISOS_CAMBIADOS',
+        entity: 'users',
+        entityId: userId,
+        before: { permissions: cleanOverrides(before.permissions) },
+        after: { permissions: next },
+      });
+      const [after] = await this.members(tx, tenantId).where(
+        and(eq(memberships.tenantId, tenantId), eq(users.id, userId)),
+      );
+      return this.memberView(after!);
+    });
   }
 
   /** Desactivar no borra nada: su personal queda fuera al instante (se revisa en cada petición). */

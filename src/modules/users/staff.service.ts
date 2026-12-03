@@ -14,7 +14,15 @@ import { memberships, type Role, users } from '../../core/db/schema';
 import { inTenant, pgErrorCode, type Tx } from '../../core/db/tx';
 import { BusinessError } from '../../core/errors/business-error';
 import { newId } from '../../core/ids';
-import type { CreateStaff, UpdateStaff } from './staff.schemas';
+import type { CreateStaff, SetPermissions, UpdateStaff } from './staff.schemas';
+import {
+  cleanOverrides,
+  effectivePermissions,
+  overridesFor,
+  PERMISSION_KEYS,
+  PERMISSIONS,
+  ROLE_DEFAULTS,
+} from '../../core/auth/permissions';
 import { staffMemberSchema } from '../../core/api/contract';
 import type { z } from 'zod';
 
@@ -44,6 +52,7 @@ export class StaffService {
         fullName: users.fullName,
         role: memberships.role,
         isActive: memberships.isActive,
+        permissions: memberships.permissions,
         mustChangePassword: users.mustChangePassword,
         lastLoginAt: users.lastLoginAt,
         createdAt: users.createdAt,
@@ -58,12 +67,14 @@ export class StaffService {
     fullName: string;
     role: Role;
     isActive: boolean;
+    permissions: unknown;
     mustChangePassword: boolean;
     lastLoginAt: Date | null;
     createdAt: Date;
   }): StaffMember {
     return {
       ...r,
+      ...permissionView(r.role, r.permissions),
       lastLoginAt: r.lastLoginAt?.toISOString() ?? null,
       createdAt: r.createdAt.toISOString(),
     };
@@ -178,7 +189,10 @@ export class StaffService {
         await tx
           .update(memberships)
           .set({
-            ...(input.role !== undefined ? { role: input.role } : {}),
+            // Rol nuevo: vuelve a los permisos de ese rol.
+            ...(input.role !== undefined && input.role !== before.role
+              ? { role: input.role, permissions: {} }
+              : {}),
             ...(input.isActive !== undefined
               ? { isActive: input.isActive }
               : {}),
@@ -221,6 +235,48 @@ export class StaffService {
     return member.member;
   }
 
+  /** Qué permisos hay y cuáles trae cada rol (para armar la pantalla). */
+  catalog() {
+    return permissionCatalog();
+  }
+
+  /** Enciende o apaga permisos de una persona del restaurante (no a sí mismo ni a otro administrador). */
+  async setPermissions(
+    id: string,
+    input: SetPermissions,
+  ): Promise<StaffMember> {
+    const scope = this.scope();
+    return inTenant(this.db, scope, async (tx) => {
+      const before = await this.target(tx, scope.tenantId, id);
+      const next = input.reset
+        ? {}
+        : overridesFor(
+            before.role,
+            input.permissions,
+            cleanOverrides(before.permissions),
+          );
+      await tx
+        .update(memberships)
+        .set({ permissions: next })
+        .where(
+          and(
+            eq(memberships.userId, id),
+            eq(memberships.tenantId, scope.tenantId),
+          ),
+        );
+      await this.audit.record(tx, {
+        tenantId: scope.tenantId,
+        action: 'PERMISOS_CAMBIADOS',
+        entity: 'users',
+        entityId: id,
+        before: { permissions: cleanOverrides(before.permissions) },
+        after: { permissions: next },
+      });
+      const [after] = await this.select(tx).where(eq(users.id, id));
+      return this.view(after!);
+    });
+  }
+
   /** Clave temporal nueva: la persona la cambia al entrar y sus sesiones abiertas se cierran. */
   async resetPassword(id: string): Promise<{ temporaryPassword: string }> {
     const scope = this.scope();
@@ -246,4 +302,29 @@ export class StaffService {
     await this.tokens.revokeAll(id);
     return { temporaryPassword: password };
   }
+}
+
+/** Permisos efectivos de una membresía y cuáles se apartan de su rol. */
+export function permissionView(role: Role, stored: unknown) {
+  const overrides = cleanOverrides(stored);
+  const permissions = effectivePermissions(role, overrides);
+  const defaults = new Set<string>(ROLE_DEFAULTS[role]);
+  return {
+    permissions,
+    customized: PERMISSION_KEYS.filter(
+      (k) => permissions[k] !== defaults.has(k),
+    ),
+  };
+}
+
+export function permissionCatalog() {
+  return {
+    permissions: PERMISSIONS.map((p) => ({ ...p })),
+    roleDefaults: {
+      ADMIN: [...ROLE_DEFAULTS.ADMIN],
+      CAJERO: [...ROLE_DEFAULTS.CAJERO],
+      MESERO: [...ROLE_DEFAULTS.MESERO],
+      COCINA: [...ROLE_DEFAULTS.COCINA],
+    },
+  };
 }

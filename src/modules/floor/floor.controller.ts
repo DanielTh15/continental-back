@@ -39,7 +39,7 @@ import { z } from 'zod';
 
 /** Salón (zonas y mesas): lo arma el administrador (en modo soporte, solo lectura). */
 @Controller('floor')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'floor')
 export class FloorController {
   constructor(private readonly floor: FloorService) {}
 

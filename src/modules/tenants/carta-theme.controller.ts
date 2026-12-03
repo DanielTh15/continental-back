@@ -173,7 +173,7 @@ export class CartaThemeService {
 
 /** Apariencia de la carta del cliente (aparte del tema del personal). Solo el administrador. */
 @Controller('theme/carta')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'settings')
 export class CartaThemeController {
   constructor(private readonly themes: CartaThemeService) {}
 

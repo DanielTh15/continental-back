@@ -1,5 +1,6 @@
 import type { Role } from '../db/schema';
 import type { TenantScope } from '../db/tx';
+import type { PermissionKey, PermissionMap } from './permissions';
 
 /**
  * Quién hace la petición. Se carga de la base en CADA petición (pos.auth_principal), así un cambio
@@ -19,6 +20,8 @@ export interface Principal {
   branchId: string | null;
   tenantName: string | null;
   tenantActive: boolean;
+  /** Permisos efectivos (los del rol más las excepciones de la persona). */
+  permissions: PermissionMap;
   /** Modo soporte vigente del super administrador (solo lectura). */
   support: {
     tenantId: string;
@@ -59,4 +62,17 @@ declare module '@nestjs/authentication' {
   interface AuthenticationTypes {
     user: Principal;
   }
+}
+
+/**
+ * ¿La persona tiene este permiso en su restaurante? El super administrador en modo soporte mira
+ * todo como un administrador (y el AccessGuard le impide escribir).
+ */
+export function hasPermission(
+  p: Principal | null,
+  key: PermissionKey,
+): boolean {
+  if (!p) return false;
+  if (p.isPlatformAdmin) return p.support !== null;
+  return p.tenantId !== null && p.permissions[key] === true;
 }

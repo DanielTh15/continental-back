@@ -131,7 +131,7 @@ export class QrPublicController {
 
 /** Pedidos de la carta por aprobar: el mesero (y la caja o el administrador) los atiende. */
 @Controller('qr-requests')
-@Can(AccessPolicy, 'waiter')
+@Can(AccessPolicy, 'ordersView')
 export class QrRequestsController {
   constructor(private readonly qr: QrOrdersService) {}
 
@@ -171,7 +171,7 @@ export class QrRequestsController {
 
 /** Administración → Pedidos desde la carta: encender, minutos para vencer y máximo por atender. */
 @Controller('qr/settings')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'floor')
 export class QrSettingsController {
   constructor(private readonly qr: QrOrdersService) {}
 
@@ -190,7 +190,7 @@ export class QrSettingsController {
 
 /** Administración → Domicilios por link (experimental). */
 @Controller('delivery/settings')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'settings')
 export class DeliverySettingsController {
   constructor(private readonly qr: QrOrdersService) {}
 

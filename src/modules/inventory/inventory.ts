@@ -777,7 +777,7 @@ const movesQuery = z.object({ ingredientId: id.optional() });
 
 /** Administración → Inventario. */
 @Controller('inventory')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'inventory')
 export class InventoryController {
   constructor(private readonly inv: InventoryService) {}
 

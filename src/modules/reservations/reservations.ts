@@ -639,7 +639,7 @@ export class ReservationsPublicController {
 
 /** Administración → Reservas. */
 @Controller('reservations/settings')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'settings')
 export class ReservationSettingsController {
   constructor(private readonly svc: ReservationsService) {}
 
@@ -659,7 +659,7 @@ export class ReservationSettingsController {
 
 /** El personal (mesero, caja o administrador) ve y atiende las reservas. */
 @Controller('reservations')
-@Can(AccessPolicy, 'waiter')
+@Can(AccessPolicy, 'reservations')
 export class ReservationsController {
   constructor(private readonly svc: ReservationsService) {}
 

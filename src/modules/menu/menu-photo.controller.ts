@@ -87,7 +87,7 @@ const IMAGE_ERRORS: Record<InvalidImageError['reason'], [string, string]> = {
  * WebP en dos tamaños y pierde sus metadatos (GPS incluido) antes de guardarse.
  */
 @Controller('menu/products/:id/photo')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'menu')
 export class MenuPhotoController {
   constructor(
     private readonly menu: MenuService,

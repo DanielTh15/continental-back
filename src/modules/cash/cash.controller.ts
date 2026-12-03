@@ -211,7 +211,7 @@ export class CashController {
 
 /** Administración de la caja: turnos, aprobar descuadres, informes X/Z y el PIN. */
 @Controller('cash-admin')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'reports')
 export class CashAdminController {
   constructor(private readonly cash: CashService) {}
 

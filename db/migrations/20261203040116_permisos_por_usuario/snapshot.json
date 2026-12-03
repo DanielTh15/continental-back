@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8597f820-d1ff-4b61-ac6d-9a6877723734",
+  "prevIds": ["29e96ce0-3890-4350-83b8-df7f2a9596d1"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "pos", "memberships", "permissions"],
+      "writes": [
+        "s|col|pos.memberships.permissions",
+        "n|col|pos.memberships.permissions",
+        "e|col|pos.memberships.permissions"
+      ],
+      "reads": ["n|tbl|pos.memberships", "n|sch|pos"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "pos",
+        "table": "memberships",
+        "name": "permissions",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

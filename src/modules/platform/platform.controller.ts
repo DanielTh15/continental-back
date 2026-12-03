@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { Can } from '@nestjs/authorization';
 import { AllowWriteInSupport } from '../../core/auth/access.decorators';
@@ -26,10 +27,17 @@ import { Responde } from '../../core/api/responde';
 import {
   createdAdminSchema,
   createdTenantSchema,
+  permissionCatalogSchema,
+  staffMemberSchema,
   supportSessionSchema,
   tenantSummarySchema,
 } from '../../core/api/contract';
 import { z } from 'zod';
+import {
+  type SetPermissions,
+  setPermissionsSchema,
+} from '../users/staff.schemas';
+import { permissionCatalog } from '../users/staff.service';
 
 /** Solo el super administrador. No ve cocina, inventario ni ventas: para eso, modo soporte. */
 @Controller('platform')
@@ -66,6 +74,28 @@ export class PlatformController {
     @Body({ schema: newAdminSchema }) body: NewAdmin,
   ) {
     return this.platform.addAdmin(id, body);
+  }
+
+  @Get('permissions')
+  @Responde(permissionCatalogSchema)
+  permissionCatalog() {
+    return permissionCatalog();
+  }
+
+  @Get('tenants/:id/members')
+  @Responde(z.array(staffMemberSchema))
+  members(@Param('id', { schema: uuidParam }) id: string) {
+    return this.platform.listMembers(id);
+  }
+
+  @Put('tenants/:id/members/:userId/permissions')
+  @Responde(staffMemberSchema)
+  setMemberPermissions(
+    @Param('id', { schema: uuidParam }) id: string,
+    @Param('userId', { schema: uuidParam }) userId: string,
+    @Body({ schema: setPermissionsSchema }) body: SetPermissions,
+  ) {
+    return this.platform.setMemberPermissions(id, userId, body);
   }
 
   @Post('support')

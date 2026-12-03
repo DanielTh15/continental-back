@@ -103,7 +103,7 @@ export class ThemeController {
 
   @Put()
   @Responde(themeViewSchema)
-  @Can(AccessPolicy, 'tenantAdmin')
+  @Can(AccessPolicy, 'settings')
   @Avisa('ajustes')
   update(@Body({ schema: updateThemeSchema }) body: UpdateTheme) {
     return this.themes.update(body);

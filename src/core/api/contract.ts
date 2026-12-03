@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PERMISSION_KEYS } from '../auth/permissions';
 
 /*
  * Contrato de las respuestas de la API: cada ruta declara aquí lo que devuelve (decorador
@@ -53,6 +54,31 @@ export const themeViewSchema = obj({
   version: z.number().int(),
 }).meta({ id: 'ThemeView' });
 
+export const permissionKeySchema = z
+  .enum(PERMISSION_KEYS)
+  .meta({ id: 'PermissionKey' });
+
+/** Permiso → encendido o apagado (todos los permisos, siempre). */
+export const permissionMapSchema = z
+  .record(permissionKeySchema, z.boolean())
+  .meta({ id: 'PermissionMap' });
+
+export const permissionCatalogSchema = obj({
+  permissions: z.array(
+    obj({
+      key: permissionKeySchema,
+      group: z.enum(['dia', 'admin']),
+      label: z.string(),
+      hint: z.string(),
+    }),
+  ),
+  /** Lo que trae cada rol por defecto. */
+  roleDefaults: z.record(
+    z.enum(['ADMIN', 'CAJERO', 'MESERO', 'COCINA']),
+    z.array(permissionKeySchema),
+  ),
+}).meta({ id: 'PermissionCatalog' });
+
 export const sessionViewSchema = obj({
   user: obj({
     id,
@@ -60,6 +86,8 @@ export const sessionViewSchema = obj({
     fullName: z.string(),
     role: displayRoleSchema,
     mustChangePassword: z.boolean(),
+    /** Permisos efectivos en su restaurante (el menú y las pantallas se arman con esto). */
+    permissions: permissionMapSchema,
   }),
   tenant: obj({ id, name: z.string(), active: z.boolean() }).nullable(),
   support: obj({
@@ -104,6 +132,10 @@ export const staffMemberSchema = obj({
   mustChangePassword: z.boolean(),
   lastLoginAt: isoDate.nullable(),
   createdAt: isoDate,
+  /** Permisos efectivos (los del rol con los cambios hechos a esta persona). */
+  permissions: permissionMapSchema,
+  /** Los permisos que se apartan de lo que trae su rol. */
+  customized: z.array(permissionKeySchema),
 }).meta({ id: 'StaffMember' });
 
 export const createdStaffSchema = obj({

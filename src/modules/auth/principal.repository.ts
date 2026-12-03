@@ -4,6 +4,10 @@ import { sql } from 'drizzle-orm';
 import type { Principal } from '../../core/auth/principal';
 import type { Database } from '../../core/db/database';
 import type { Role } from '../../core/db/schema';
+import {
+  cleanOverrides,
+  effectivePermissions,
+} from '../../core/auth/permissions';
 
 interface PrincipalRow extends Record<string, unknown> {
   user_id: string;
@@ -16,6 +20,7 @@ interface PrincipalRow extends Record<string, unknown> {
   tenant_id: string | null;
   branch_id: string | null;
   role: Role | null;
+  permissions: unknown;
   tenant_name: string | null;
   tenant_active: boolean | null;
   support_tenant_id: string | null;
@@ -74,6 +79,10 @@ export class PrincipalRepository {
       tokenVersion: r.token_version,
       mustChangePassword: r.must_change_password,
       role: r.role,
+      permissions: effectivePermissions(
+        r.is_platform_admin ? 'ADMIN' : r.role,
+        r.is_platform_admin ? {} : cleanOverrides(r.permissions),
+      ),
       tenantId: r.tenant_id,
       branchId: r.branch_id,
       tenantName: r.tenant_name,

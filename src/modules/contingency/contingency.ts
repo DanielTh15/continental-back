@@ -754,7 +754,7 @@ function withPrefix(e: unknown, what: string) {
 // ---- HTTP ---------------------------------------------------------------------------------------
 
 @Controller('contingency')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'contingency')
 export class ContingencyController {
   constructor(private readonly svc: ContingencyService) {}
 

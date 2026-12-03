@@ -209,7 +209,7 @@ const pick = (r: typeof paymentMethods.$inferSelect): PaymentMethodView => ({
 // ---- Rutas ----------------------------------------------------------------------------------------
 
 @Controller('payment-methods')
-@Can(AccessPolicy, 'tenantAdmin')
+@Can(AccessPolicy, 'settings')
 export class PaymentMethodsController {
   constructor(private readonly methods: PaymentMethodsService) {}
 

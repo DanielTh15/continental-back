@@ -140,6 +140,7 @@ export class AuthService {
         fullName: p.fullName,
         role: displayRole(p),
         mustChangePassword: p.mustChangePassword,
+        permissions: p.permissions,
       },
       tenant: p.tenantId
         ? { id: p.tenantId, name: p.tenantName ?? '', active: p.tenantActive }
